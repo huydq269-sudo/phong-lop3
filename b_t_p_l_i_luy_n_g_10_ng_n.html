@@ -11,8 +11,8 @@
 <link rel="icon" href="assets/v3/img/icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/core.css?v=3" />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/core.css?v=3.1" />
 <style>
   :root {
     --bg-top: #E9F4FC;
@@ -42,7 +42,7 @@
     --k-neutral-bd: #BDD0E2;
 
     --font-display: "Baloo 2", "Segoe UI", system-ui, -apple-system, sans-serif;
-    --font-ui: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-ui: "Nunito", "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
     --shadow-card: 0 6px 20px rgba(22, 50, 79, 0.07);
   }
 
@@ -251,17 +251,12 @@
     border-radius: 18px;
     border: 1.5px solid #A4D3EC;
     overflow: hidden;
-    background: linear-gradient(180deg, #B5E4FA 0%, #DCF3FD 62%, #E8F7FE 100%);
+    background: linear-gradient(180deg, rgba(181, 228, 250, 0.16) 0%, rgba(220, 243, 253, 0.08) 100%), url('assets/v3/img/bg-racetrack.webp') center/cover no-repeat;
     box-shadow: var(--shadow-card);
   }
 
   .track-bg-svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    pointer-events: none;
+    display: none;
   }
 
   .track-stats {
@@ -342,16 +337,16 @@
 
   .drive-lane {
     position: absolute;
-    inset: 0 64px 0 46px;
+    inset: 0 68px 0 58px;
     z-index: 5;
     pointer-events: none;
   }
 
   .car-wrap {
     position: absolute;
-    bottom: 5px;
+    bottom: 4px;
     left: var(--position, 0%);
-    width: 78px;
+    width: 104px;
     transform: translateX(-50%);
   }
 
@@ -359,15 +354,19 @@
     transition: left 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .car-svg {
+  .car-svg,
+  .car-img {
     display: block;
     width: 100%;
     height: auto;
-    filter: drop-shadow(0 2px 3px rgba(22, 50, 79, 0.25));
+    max-height: 54px;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.35));
     transform-origin: center bottom;
   }
 
-  .car-wrap.bounce .car-svg {
+  .car-wrap.bounce .car-svg,
+  .car-wrap.bounce .car-img {
     animation: carHop 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -1224,8 +1223,9 @@
   <div class="lesson-list" id="lesson-list"></div>
 </dialog>
 
-<script src="assets/v3/media/manifest-media.js?v=3"></script>
-<script src="assets/core.js?v=3"></script>
+<script src="assets/v3/media/manifest-media.js?v=3.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" crossorigin="anonymous"></script>
+<script src="assets/core.js?v=3.1"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
 <script>
   'use strict';
@@ -2567,12 +2567,15 @@
   function applyEquippedCarSkin() {
     const carEl = byId('car');
     if (!carEl || !window.HubV2) return;
-    const oldSvg = carEl.querySelector('.car-svg');
-    const html = window.HubV2.getCarSvg(window.HubV2.getEquippedCar());
+    const oldVisual = carEl.querySelector('.car-svg, .car-img');
+    const html = window.HubV2.getCarVisual
+      ? window.HubV2.getCarVisual(window.HubV2.getEquippedCar())
+      : window.HubV2.getCarSvg(window.HubV2.getEquippedCar());
     const tmp = document.createElement('div');
     tmp.innerHTML = html;
-    const newSvg = tmp.firstElementChild;
-    if (newSvg && oldSvg) oldSvg.replaceWith(newSvg);
+    const newVisual = tmp.firstElementChild;
+    if (newVisual && oldVisual) oldVisual.replaceWith(newVisual);
+    else if (newVisual) carEl.appendChild(newVisual);
   }
 
   if (window.HubV2) {

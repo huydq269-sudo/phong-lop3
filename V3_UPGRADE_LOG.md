@@ -1,6 +1,6 @@
 # Nhật Ký Nâng Cấp V3 — Game Hóa Đánh Boss + Cửa Hàng + PWA + Seedance 2.5 (`v3-gamification`)
 
-> Nhánh làm việc: `v3-gamification` (tách từ `main`, chưa merge, chưa push)
+> Nhánh làm việc: `v3-gamification` (đã merge vào `main` và push lên GitHub, commit `2aa09bc`)
 
 ---
 
@@ -89,4 +89,31 @@
   - PWA: `manifest.json` và `sw.js` + toàn bộ icon trả `HTTP 200`.
 - **Dọn dẹp & Trạng thái Git:**
   - Không còn file `.py` test tạm hoặc thư mục `assets/v3/media/raw/` trong `D:\Phong`.
-  - Toàn bộ thay đổi đang nằm an toàn trên nhánh `v3-gamification` (chưa merge vào `main`, chưa push lên GitHub để bạn kiểm duyệt trước).
+  - Toàn bộ thay đổi đã merge vào `main` và push lên GitHub (commit `2aa09bc`, nhánh `v3-gamification` trùng `main`, có thể xóa).
+
+
+---
+
+## V3.1 — Đại Tu Thẩm Mỹ Game Giáo Dục 3D AAA (Pixar / Brawl Stars / Duolingo Style)
+
+- **Trạng thái:** `DONE` (đã duyệt ảnh và đẩy lên nhánh `main` GitHub)
+- **Kiến trúc & Thư viện bổ sung:**
+  - Google Fonts `Baloo 2` (tiêu đề / nút bấm) + `Nunito` / `Be Vietnam Pro` trên cả 3 trang (`?v=3.1`).
+  - `gsap@3.12.5` (CDN `cdn.jsdelivr.net`, bọc `if (window.gsap)` có fallback CSS mượt khi offline).
+  - PWA [`sw.js`](sw.js): nâng `CACHE_NAME` lên `'phong-lop3-v3.1'` và cập nhật toàn bộ query `?v=3.1`.
+- **23 tài nguyên đồ họa 3D mới tách nền sạch (`rembg u2net`) trong `assets/v3/img/`:**
+  - **6 Siêu xe hướng phải (`<= 320px`):** `car-red.webp` (`12.5 KB`), `car-police.webp` (`14.9 KB`), `car-f1.webp` (`11.3 KB`), `car-tank.webp` (`22.1 KB`), `car-rocket.webp` (`12.5 KB`), `car-dragon.webp` (`16.8 KB`, *Siêu Xe Rồng Lửa* 450 Xu).
+  - **5 Huy hiệu Danh hiệu (`160x160`):** `rank-1.webp` (`8.8 KB`) → `rank-5.webp` (`10.8 KB`).
+  - **7 Biểu tượng UI & Điều hướng (`128x128`):** `ui-coin.webp` (`5.8 KB`), `ui-flame.webp` (`6.5 KB`), `ui-chest-closed.webp` (`6.2 KB`), `ui-chest-open.webp` (`8.0 KB`), `nav-ioe.webp` (`6.5 KB`), `nav-hk1.webp` (`7.8 KB`), `nav-typing.webp` (`7.5 KB`).
+  - **5 Phông nền Arena / Garage / Đường đua (`960x320`):** `bg-arena-dragon.webp` (`49.0 KB`), `bg-arena-slime.webp` (`61.9 KB`), `bg-arena-robot.webp` (`33.8 KB`), `banner-garage.webp` (`47.2 KB`), `bg-racetrack.webp` (`71.6 KB`).
+- **Cải tiến giao diện chính (`assets/core.css`, `assets/core.js`, 3 trang HTML, `styles.css`):**
+  - Topbar đồng bộ biểu tượng 3D thay toàn bộ `GB`/emoji.
+  - Modal **Cửa Hàng Siêu Cấp** nền Arcade Dark-Vibrant + header `banner-garage.webp` + lưới xe `3 × 2` vừa khít `1366x768` không cuộn dọc, bệ spotlight, nhãn cấp độ hiếm shimmer, 2 thanh chỉ số (*Tốc độ*, *Độ ngầu*), nút 3D nhấn lún; đồng bộ phong cách cho Avatar, Đổi Quà (giữ Khóa Phụ huynh) và Modal Nhiệm Vụ + Rương Kho Báu.
+  - **Đấu Trường Boss HUD:** lồng nền `bg-arena-*.webp`, phóng khung Boss `98px`, thanh HP chia 10 khúc có GSAP shake/tween; cột trái HK1 nâng thành **🗺️ Bản Đồ 30 Ải** với số thứ tự tròn + 3 ngôi sao đánh giá, vá triệt để lỗi dính chữ đồng hồ `40:00 | ↓40p`.
+  - **Bé Tập Lái:** thay đường đua nền `bg-racetrack.webp` + 6 xe 3D `.webp`, giữ nguyên `#hands-overlay` và `scrollHeight = 768` trên `1366x768`.
+- **Kết quả kiểm thử Playwright sau tinh chỉnh (`pw_test_v31.py`, Desktop `1366x768` & Mobile `390x844`):**
+  - `CONSOLE_ERRORS: []`, `HTTP_ERRORS: []`.
+  - Cả 3 trang Desktop & Mobile `overflowX: false`, mọi `<img>` hiển thị có `naturalWidth > 0`, Boss `<video>` đạt `readyState = 4`.
+  - Typing `1366x768`: `scrollHeight = 768`, `#hands-overlay` hiển thị chuẩn, đổi sang `car-dragon.webp` thành công.
+  - Shop `1366x768`: `6` xe xếp `3 × 2` (`dialogNeedsScroll = false`, `dialogHeight = 702px`).
+  - HK1 `1366x768`: `timerDisplayRight (988) <= timerModeLeft (994)` (không cấn chữ), `30` ải Bản đồ sao, không còn chữ `Chưa làm`.

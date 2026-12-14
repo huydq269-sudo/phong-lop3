@@ -19,7 +19,7 @@
   --radius: 16px;
   --shadow: 0 6px 20px rgba(26, 53, 80, 0.07);
   --font-display: "Baloo 2", "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
-  --font-ui: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-ui: "Nunito", "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
 * {
@@ -181,11 +181,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   background: linear-gradient(180deg, #FFE47A 0%, #FFCA3A 100%);
   color: var(--text);
   border: 1.5px solid var(--gold-edge);
-  border-bottom-width: 3px;
-  border-radius: 10px;
-  padding: 6px 12px;
+  border-bottom-width: 4px;
+  border-radius: 12px;
+  padding: 6px 13px;
+  font-family: var(--font-display);
   font-weight: 800;
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   cursor: pointer;
   white-space: nowrap;
   min-height: 36px;
@@ -196,39 +197,57 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   background: linear-gradient(180deg, #FFEC9E 0%, #FFD455 100%);
 }
 
+.primary-btn:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
 .secondary-btn {
   background: var(--surface);
   color: var(--text);
   border: 1.5px solid #B1D4EC;
-  border-bottom-width: 3px;
-  border-radius: 10px;
-  padding: 6px 11px;
-  font-weight: 700;
+  border-bottom-width: 4px;
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-weight: 800;
   font-size: 0.82rem;
   cursor: pointer;
   white-space: nowrap;
   min-height: 36px;
+  transition: background 0.15s, transform 0.1s;
 }
 
 .secondary-btn:hover {
   background: #EEF6FE;
 }
 
+.secondary-btn:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
 .success-btn {
   background: linear-gradient(180deg, #4ADE80 0%, #22C55E 100%);
   color: #fff;
   border: 1.5px solid #15803D;
-  border-bottom-width: 3px;
-  border-radius: 11px;
-  padding: 8px 16px;
+  border-bottom-width: 4px;
+  border-radius: 13px;
+  padding: 8px 18px;
+  font-family: var(--font-display);
   font-weight: 800;
-  font-size: 0.9rem;
+  font-size: 0.94rem;
   cursor: pointer;
   min-height: 38px;
+  transition: background 0.15s, transform 0.1s;
 }
 
 .success-btn:hover {
   background: linear-gradient(180deg, #6EE79D 0%, #2BD066 100%);
+}
+
+.success-btn:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
 }
 
 .utils-menu {
@@ -371,25 +390,28 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   justify-content: space-between;
   gap: 8px;
   padding: 9px 11px;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  background: var(--surface-alt);
+  border-radius: 12px;
+  border: 1.5px solid #D9EAF7;
+  border-bottom-width: 3px;
+  background: #FAFCFF;
   cursor: pointer;
   text-align: left;
   font-size: 0.86rem;
+  font-weight: 700;
   color: var(--text);
   transition: all 0.15s;
 }
 
 .nav-item:hover {
-  border-color: #bfdbfe;
+  border-color: #7CBDE5;
   background: var(--primary-soft);
 }
 
 .nav-item.active {
-  background: var(--primary);
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  border-color: #1E40AF;
   color: #fff;
-  font-weight: 600;
+  font-weight: 800;
 }
 
 .nav-item .nav-title {

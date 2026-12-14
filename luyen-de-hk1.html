@@ -11,8 +11,8 @@
   <link rel="icon" href="assets/v3/img/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/core.css?v=3" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/core.css?v=3.1" />
   <style>
     :root {
       --bg: #EBF4FC;
@@ -36,7 +36,7 @@
       --radius: 16px;
       --shadow: 0 6px 20px rgba(26, 53, 80, 0.07);
       --font-display: "Baloo 2", "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
-      --font-ui: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-ui: "Nunito", "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -171,61 +171,80 @@
       padding: 5px 8px;
       border: 1.5px solid var(--line);
       border-radius: 9px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       background: var(--surface-soft);
-      width: 118px;
+      width: 104px;
     }
 
-    .student-inputs input.input-class { width: 58px; }
+    .student-inputs input.input-class { width: 52px; }
 
     .pill-info {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       background: var(--surface-soft);
       border: 1.5px solid var(--line);
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 0.8rem;
-      font-weight: 700;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    #timer-display {
+      display: inline-block;
+      min-width: 50px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      color: #1E3A8A;
+      flex-shrink: 0;
     }
 
     .mini-btn {
-      border: none;
+      border: 1px solid #BFDBFE;
       background: var(--primary-soft);
       color: var(--primary);
-      border-radius: 7px;
+      border-radius: 8px;
       min-width: 26px;
       min-height: 26px;
       padding: 3px 8px;
       font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
+
+    .mini-btn:hover { background: #DBEAFE; }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
-      padding: 6px 11px;
-      border-radius: 10px;
+      padding: 6px 12px;
+      border-radius: 12px;
       border: 1.5px solid #B1D4EC;
-      border-bottom-width: 3px;
+      border-bottom-width: 4px;
       background: #FFFFFF;
       font-size: 0.82rem;
-      font-weight: 700;
+      font-weight: 800;
       text-decoration: none;
       white-space: nowrap;
       transition: background-color 140ms ease, transform 100ms ease;
     }
 
     .btn:hover { background: #EEF6FE; }
-    .btn:active { transform: translateY(1px); }
+    .btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
 
     .btn-primary {
       background: linear-gradient(180deg, #FFE47A 0%, #FFCA3A 100%);
       border-color: var(--gold-edge);
+      font-family: var(--font-display);
       color: var(--ink);
     }
 
@@ -236,6 +255,8 @@
     .btn-submit {
       background: linear-gradient(180deg, #4ADE80 0%, #22C55E 100%);
       border-color: #15803D;
+      font-family: var(--font-display);
+      font-size: 0.92rem;
       color: #FFFFFF;
     }
     .btn-submit:hover {
@@ -346,47 +367,98 @@
       align-content: start;
     }
 
-    .nav-item {
+    .nav-item.stage-item {
       width: 100%;
       text-align: left;
-      padding: 8px 10px;
-      border-radius: 11px;
+      padding: 7px 10px;
+      border-radius: 13px;
       border: 1.5px solid #DCEAF5;
+      border-bottom-width: 3px;
       background: #FAFCFF;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
-      transition: background-color 140ms ease, border-color 140ms ease;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
     }
 
-    .nav-item:hover {
+    .nav-item.stage-item:hover {
       background: #EDF6FF;
       border-color: var(--line-strong);
+      transform: translateX(2px);
     }
 
-    .nav-item.active {
-      background: #E4F2FF;
-      border-color: #2B7FD9;
-      border-width: 2px;
+    .nav-item.stage-item.active {
+      background: linear-gradient(135deg, #DBEAFE 0%, #EFF6FF 100%);
+      border-color: #2563EB;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.14);
     }
 
-    .nav-badge {
-      font-size: 0.76rem;
+    .stage-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .stage-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #E2EEF8;
+      color: #1E3A8A;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
       font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #EAF2FA;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    .nav-badge.done {
+    .nav-item.stage-item.active .stage-num {
+      background: #2563EB;
+      color: #FFFFFF;
+    }
+
+    .nav-item.stage-item.cleared .stage-num {
+      background: #22C55E;
+      color: #FFFFFF;
+    }
+
+    .stage-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stage-stars {
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      color: #CBD5E1;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .stage-stars.lit {
+      color: #F59E0B;
+      text-shadow: 0 1px 0 rgba(180, 83, 9, 0.25);
+    }
+
+    .stage-stars .star-off {
+      color: #CBD5E1;
+    }
+
+    .stage-prog-dot {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
       background: var(--green-soft);
       color: var(--green);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .sidebar-footer {
@@ -1422,8 +1494,8 @@
           <button id="print-btn" type="button" role="menuitem">🖨️ In đề / Lưu PDF</button>
           <button id="export-json-btn" type="button" role="menuitem">💾 Xuất sao lưu (.json)</button>
           <button id="import-json-btn" type="button" role="menuitem">📂 Nhập khôi phục (.json)</button>
-          <a href="index.html" role="menuitem">🇬🇧 Luyện thi IOE Tiếng Anh</a>
-          <a href="b_t_p_l_i_luy_n_g_10_ng_n.html" role="menuitem">⌨️ Tập gõ 10 ngón</a>
+          <a href="index.html" role="menuitem"><img class="hub-ico" src="assets/v3/img/nav-ioe.webp" alt=""> Luyện thi IOE Tiếng Anh</a>
+          <a href="b_t_p_l_i_luy_n_g_10_ng_n.html" role="menuitem"><img class="hub-ico" src="assets/v3/img/nav-typing.webp" alt=""> Tập gõ 10 ngón</a>
         </div>
       </div>
       <input id="import-json-input" type="file" accept=".json,application/json" hidden />
@@ -1500,11 +1572,12 @@
     <canvas id="math-scratch-canvas" class="scratch-canvas"></canvas>
   </div>
 
-  <script src="assets/v3/media/manifest-media.js?v=3"></script>
-  <script src="assets/core.js?v=3"></script>
+  <script src="assets/v3/media/manifest-media.js?v=3.1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" crossorigin="anonymous"></script>
+  <script src="assets/core.js?v=3.1"></script>
   <script src="https://cdn.jsdelivr.net/npm/diff@7.0.0/dist/diff.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
-  <script src="exams-data.js?v=3"></script>
+  <script src="exams-data.js?v=3.1"></script>
   <script>
     'use strict';
 
@@ -2597,6 +2670,35 @@
       return frag;
     }
 
+    function buildStageStatusNode(subj, exam) {
+      const cnt = countFilledInExam(subj, exam.num);
+      const submitted = !!state.submitted[examKey(subj, exam.num)];
+      if (submitted) {
+        const grade = computeExamGrade(subj, exam);
+        const starsCount = grade.score10 >= 9 ? 3 : (grade.score10 >= 7 ? 2 : (grade.score10 >= 5 ? 1 : 0));
+        const sp = el('span', {
+          className: 'stage-stars' + (starsCount > 0 ? ' lit' : ''),
+          title: `Điểm tự chấm: ${grade.score10.toFixed(1)} / 10`
+        });
+        const on = document.createTextNode('★'.repeat(starsCount));
+        sp.appendChild(on);
+        if (starsCount < 3) {
+          sp.appendChild(el('span', { className: 'star-off', text: '☆'.repeat(3 - starsCount) }));
+        }
+        return { node: sp, cleared: starsCount > 0 };
+      }
+      if (cnt > 0) {
+        return {
+          node: el('span', { className: 'stage-prog-dot', text: `${cnt} mục ✓` }),
+          cleared: false
+        };
+      }
+      return {
+        node: el('span', { className: 'stage-stars', text: '☆☆☆', title: 'Ải mới chưa chinh phục' }),
+        cleared: false
+      };
+    }
+
     function updateProgressOnly() {
       const subj = state.subject;
       const list = DATA[subj] || [];
@@ -2613,15 +2715,15 @@
       const pct = list.length ? Math.round((doneSubj / list.length) * 100) : 0;
       document.getElementById('subject-bar').style.width = `${pct}%`;
 
+      const examByNum = new Map(list.map(e => [e.num, e]));
       document.querySelectorAll('#exam-nav .nav-item').forEach(btn => {
         const n = Number(btn.dataset.num);
-        const cnt = countFilledInExam(subj, n);
-        const submitted = !!state.submitted[examKey(subj, n)];
-        const badge = btn.querySelector('.nav-badge');
-        if (badge) {
-          badge.textContent = submitted ? 'Đã nộp ✓' : (cnt > 0 ? `${cnt} mục ✓` : 'Chưa làm');
-          badge.classList.toggle('done', cnt > 0 || submitted);
-        }
+        const exam = examByNum.get(n);
+        if (!exam) return;
+        const { node, cleared } = buildStageStatusNode(subj, exam);
+        btn.classList.toggle('cleared', cleared);
+        const oldBadge = btn.querySelector('.stage-stars, .stage-prog-dot, .nav-badge');
+        if (oldBadge) oldBadge.replaceWith(node);
       });
     }
 
@@ -2629,24 +2731,21 @@
       const subj = state.subject;
       const list = DATA[subj] || [];
       const curNum = state.examNum[subj];
-      document.getElementById('sidebar-title').textContent = subj === 'tv' ? '30 Đề Tiếng Việt' : '30 Đề Toán';
+      document.getElementById('sidebar-title').textContent = subj === 'tv' ? '🗺️ Bản Đồ 30 Ải Tiếng Việt' : '🗺️ Bản Đồ 30 Ải Toán';
 
       const nav = document.getElementById('exam-nav');
       nav.replaceChildren(...list.map(exam => {
-        const cnt = countFilledInExam(subj, exam.num);
-        const submitted = !!state.submitted[examKey(subj, exam.num)];
+        const { node, cleared } = buildStageStatusNode(subj, exam);
         const btn = el('button', {
           type: 'button',
-          className: 'nav-item' + (exam.num === curNum ? ' active' : ''),
+          className: 'nav-item stage-item' + (exam.num === curNum ? ' active' : '') + (cleared ? ' cleared' : ''),
           'data-num': String(exam.num)
         });
-        btn.append(
-          el('span', { text: exam.title }),
-          el('span', {
-            className: 'nav-badge' + (cnt > 0 || submitted ? ' done' : ''),
-            text: submitted ? 'Đã nộp ✓' : (cnt > 0 ? `${cnt} mục ✓` : 'Chưa làm')
-          })
-        );
+        const left = el('span', { className: 'stage-left' }, [
+          el('span', { className: 'stage-num', text: String(exam.num).padStart(2, '0') }),
+          el('span', { className: 'stage-title', text: exam.title })
+        ]);
+        btn.append(left, node);
         btn.addEventListener('click', () => {
           switchExam(subj, exam.num);
         });

@@ -9,11 +9,11 @@
   };
 
   const RANKS = [
-    { name: 'Tân Binh', min: 0, ring: '#94A3B8', badge: '🌱' },
-    { name: 'Tay Đua Nhí', min: 100, ring: '#38BDF8', badge: '🏎️' },
-    { name: 'Chiến Binh Lớp 3', min: 300, ring: '#A78BFA', badge: '⚔️' },
-    { name: 'Siêu Nhân Tri Thức', min: 600, ring: '#FBBF24', badge: '⚡' },
-    { name: 'Trùm Cuối Vũ Trụ', min: 1000, ring: '#F43F5E', badge: '👑' }
+    { name: 'Tân Binh', min: 0, ring: '#94A3B8', badge: '🌱', img: 'assets/v3/img/rank-1.webp' },
+    { name: 'Tay Đua Nhí', min: 100, ring: '#38BDF8', badge: '🏎️', img: 'assets/v3/img/rank-2.webp' },
+    { name: 'Chiến Binh Lớp 3', min: 300, ring: '#A78BFA', badge: '⚔️', img: 'assets/v3/img/rank-3.webp' },
+    { name: 'Siêu Nhân Tri Thức', min: 600, ring: '#FBBF24', badge: '⚡', img: 'assets/v3/img/rank-4.webp' },
+    { name: 'Trùm Cuối Vũ Trụ', min: 1000, ring: '#F43F5E', badge: '👑', img: 'assets/v3/img/rank-5.webp' }
   ];
 
   const AVATARS_CATALOG = [
@@ -25,11 +25,12 @@
   ];
 
   const CARS_CATALOG = [
-    { id: 'car-red', name: 'Xe Đua Đỏ', cost: 0, desc: 'Xe đua kinh điển' },
-    { id: 'car-police', name: 'Xe Cảnh Sát Siêu Tốc', cost: 60, desc: 'Đèn còi xanh đỏ nhấp nháy' },
-    { id: 'car-f1', name: 'Siêu Xe F1 Tia Chớp', cost: 120, desc: 'Vệt tia chớp vàng rực rỡ' },
-    { id: 'car-tank', name: 'Xe Tăng Robot', cost: 200, desc: 'Pháo tháp & khói dày cực ngầu' },
-    { id: 'car-rocket', name: 'Phi Thuyền Tên Lửa', cost: 320, desc: 'Động cơ phản lực cầu vồng' }
+    { id: 'car-red', name: 'Xe Đua Đỏ', cost: 0, rarity: 'common', rarityLabel: 'Thường', speed: 60, cool: 65, img: 'assets/v3/img/car-red.webp', desc: 'Siêu xe thể thao đỏ sọc vàng kinh điển' },
+    { id: 'car-police', name: 'Xe Cảnh Sát Siêu Tốc', cost: 60, rarity: 'rare', rarityLabel: 'Hiếm', speed: 74, cool: 78, img: 'assets/v3/img/car-police.webp', desc: 'Đèn còi xanh đỏ tương lai rực rỡ' },
+    { id: 'car-f1', name: 'Siêu Xe F1 Tia Chớp', cost: 120, rarity: 'epic', rarityLabel: 'Sử Thi', speed: 90, cool: 86, img: 'assets/v3/img/car-f1.webp', desc: 'Công thức 1 vàng xanh khí động học' },
+    { id: 'car-tank', name: 'Xe Tăng Robot', cost: 200, rarity: 'epic', rarityLabel: 'Sử Thi', speed: 70, cool: 92, img: 'assets/v3/img/car-tank.webp', desc: 'Pháo tháp năng lượng lam siêu ngầu' },
+    { id: 'car-rocket', name: 'Phi Thuyền Tên Lửa', cost: 320, rarity: 'legendary', rarityLabel: 'Huyền Thoại', speed: 98, cool: 96, img: 'assets/v3/img/car-rocket.webp', desc: 'Đuôi phản lực cầu vồng siêu thanh' },
+    { id: 'car-dragon', name: 'Siêu Xe Rồng Lửa', cost: 450, rarity: 'legendary', rarityLabel: 'Huyền Thoại', speed: 100, cool: 100, img: 'assets/v3/img/car-dragon.webp', desc: 'Cánh gió vây rồng phát lửa cam rực rỡ' }
   ];
 
   const DEFAULT_REWARDS = [
@@ -221,7 +222,9 @@
 
   function updateCoinsUI() {
     document.querySelectorAll('.hub-coins-badge').forEach(node => {
-      node.textContent = `🪙 ${hubState.coins} Xu`;
+      const valNode = node.querySelector('.hub-coins-val');
+      if (valNode) valNode.textContent = `${hubState.coins} Xu`;
+      else node.textContent = `${hubState.coins} Xu`;
     });
     const rankInfo = getRankInfo();
     const av = getEquippedAvatarObj();
@@ -229,8 +232,14 @@
       if (img.getAttribute('src') !== av.img) img.src = av.img;
       img.style.setProperty('--rank-ring', rankInfo.current.ring);
     });
+    document.querySelectorAll('.hub-rank-ico').forEach(img => {
+      if (img.getAttribute('src') !== rankInfo.current.img) img.src = rankInfo.current.img;
+      img.alt = rankInfo.current.name;
+    });
     document.querySelectorAll('.hub-streak-chip').forEach(node => {
-      node.textContent = `🔥 ${hubState.streak?.count || 0}`;
+      const val = node.querySelector('.hub-streak-val');
+      if (val) val.textContent = `${hubState.streak?.count || 0}`;
+      else node.textContent = `${hubState.streak?.count || 0}`;
     });
   }
 
@@ -347,11 +356,23 @@
     playFanfareSound();
   }
 
+  function getCarObj(carId) {
+    return CARS_CATALOG.find(c => c.id === carId) || CARS_CATALOG[0];
+  }
+
+  function getCarVisual(carId) {
+    const car = getCarObj(carId);
+    return `<img class="car-img" src="${car.img}" alt="${car.name}">`;
+  }
+
   function buildFallbackVisual(fallbackImg, fallbackCarId) {
     if (fallbackCarId) {
-      const wrap = document.createElement('div');
-      wrap.innerHTML = getCarSvg(fallbackCarId);
-      return wrap.firstElementChild;
+      const car = getCarObj(fallbackCarId);
+      const img = document.createElement('img');
+      img.src = car.img;
+      img.alt = car.name;
+      img.className = 'car-cutscene-img bounce';
+      return img;
     }
     const img = document.createElement('img');
     img.src = fallbackImg || 'assets/v3/img/avatar-hero.webp';
@@ -609,15 +630,15 @@
     backdrop.className = 'hub-v3-backdrop';
 
     const dialog = document.createElement('div');
-    dialog.className = 'hub-v3-dialog';
+    dialog.className = 'hub-v3-dialog hub-arcade';
 
     const head = document.createElement('div');
     head.className = 'hub-v3-dialog-head';
-    head.innerHTML = '<h2>🎯 Nhiệm Vụ Hôm Nay &amp; Danh Hiệu</h2>';
+    head.innerHTML = `<h2><img class="hub-ico-lg" src="assets/v3/img/ui-flame.webp" alt=""> Nhiệm Vụ Hôm Nay &amp; Danh Hiệu</h2>`;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'hub-v3-close';
-    closeBtn.textContent = 'Đóng';
+    closeBtn.textContent = '✕ Đóng';
     closeBtn.addEventListener('click', () => backdrop.remove());
     head.appendChild(closeBtn);
 
@@ -628,53 +649,78 @@
     const avImg = document.createElement('img');
     avImg.src = av.img;
     avImg.alt = av.name;
+    avImg.className = 'hub-mission-av';
     avImg.style.setProperty('--rank-ring', rank.current.ring);
+
+    const rkImg = document.createElement('img');
+    rkImg.src = rank.current.img;
+    rkImg.alt = rank.current.name;
+    rkImg.className = 'hub-mission-rank-badge';
 
     const infoDiv = document.createElement('div');
     infoDiv.style.flex = '1';
+    infoDiv.style.minWidth = '200px';
     infoDiv.innerHTML = `
-      <div style="font-weight:800;font-size:1.06rem;">${rank.current.badge} Hạng hiện tại: ${rank.current.name}</div>
-      <div style="font-size:0.86rem;color:#475569;">
+      <div class="hub-rank-title">Hạng hiện tại: ${rank.current.name}</div>
+      <div class="hub-rank-sub">
         Tích lũy: <strong>${rank.lifetimeCoins} Xu</strong> ·
-        ${rank.next ? `Còn <strong>${rank.next.min - rank.lifetimeCoins} Xu</strong> lên ${rank.next.badge} ${rank.next.name}` : 'Đã đạt hạng cao nhất!'}
-        · 🔥 Streak: <strong>${hubState.streak.count} ngày</strong>
+        ${rank.next ? `Còn <strong>${rank.next.min - rank.lifetimeCoins} Xu</strong> lên ${rank.next.name}` : 'Đã đạt hạng cao nhất!'}
+        · Chuỗi: <strong>${hubState.streak.count} ngày</strong>
       </div>
       <div class="hub-v3-progress-track"><div class="hub-v3-progress-fill" style="width:${rank.progressPct}%"></div></div>
     `;
-    banner.append(avImg, infoDiv);
+    banner.append(avImg, rkImg, infoDiv);
 
     const d = hubState.daily;
     const missions = [
-      { title: '🇬🇧 Làm đúng 10 câu IOE', cur: Math.min(10, d.ioeCorrect), target: 10, bonus: '+15 🪙', done: d.claimed.ioe_10 },
-      { title: '⌨️ Hoàn thành 1 bài Gõ 10 ngón / Từ yếu', cur: Math.min(1, d.typingDone), target: 1, bonus: '+15 🪙', done: d.claimed.typing_1 },
-      { title: '📘 Nộp 1 đề Toán hoặc Tiếng Việt HK1', cur: Math.min(1, d.hk1Done), target: 1, bonus: '+20 🪙', done: d.claimed.hk1_1 }
+      { icon: 'assets/v3/img/nav-ioe.webp', title: 'Làm đúng 10 câu IOE Tiếng Anh', cur: Math.min(10, d.ioeCorrect), target: 10, bonus: '+15 Xu', done: d.claimed.ioe_10 },
+      { icon: 'assets/v3/img/nav-typing.webp', title: 'Hoàn thành 1 bài Gõ 10 ngón / Từ yếu', cur: Math.min(1, d.typingDone), target: 1, bonus: '+15 Xu', done: d.claimed.typing_1 },
+      { icon: 'assets/v3/img/nav-hk1.webp', title: 'Nộp 1 đề Toán hoặc Tiếng Việt HK1', cur: Math.min(1, d.hk1Done), target: 1, bonus: '+20 Xu', done: d.claimed.hk1_1 }
     ];
 
     const listWrap = document.createElement('div');
-    listWrap.style.cssText = 'display:grid;gap:8px;';
+    listWrap.style.cssText = 'display:grid;gap:9px;';
     missions.forEach(m => {
+      const pct = Math.min(100, Math.round((m.cur / m.target) * 100));
       const row = document.createElement('div');
       row.className = 'hub-v3-mission-row' + (m.done ? ' done' : '');
       row.innerHTML = `
-        <div><strong>${m.title}</strong><div style="font-size:0.82rem;color:#475569;">Tiến độ: ${m.cur} / ${m.target}</div></div>
-        <span style="font-weight:800;color:${m.done ? '#15803D' : '#B45309'};">${m.done ? '✅ Đã nhận ' + m.bonus : 'Thưởng ' + m.bonus}</span>
+        <div class="hub-mission-left">
+          <img class="hub-mission-ico" src="${m.icon}" alt="">
+          <div style="flex:1;min-width:0;">
+            <strong class="hub-mission-title">${m.title}</strong>
+            <div class="hub-mission-meta">Tiến độ: ${m.cur} / ${m.target}</div>
+            <div class="hub-mini-bar"><span style="width:${pct}%"></span></div>
+          </div>
+        </div>
+        <span class="hub-mission-reward ${m.done ? 'done' : ''}">
+          <img class="hub-ico-sm" src="assets/v3/img/ui-coin.webp" alt="">
+          ${m.done ? '✅ Đã nhận ' + m.bonus : 'Thưởng ' + m.bonus}
+        </span>
       `;
       listWrap.appendChild(row);
     });
 
     const doneCnt = missions.filter(m => m.done).length;
     const chestNote = document.createElement('div');
-    chestNote.style.cssText = 'padding:10px 12px;border-radius:12px;background:#FFFBEB;border:1.5px solid #FCD34D;font-size:0.88rem;font-weight:700;color:#92400E;';
-    chestNote.textContent = doneCnt >= 3
-      ? '🏆 Tuyệt vời! Hôm nay bé đã xong 3/3 nhiệm vụ và mở Rương Vàng (+25 🪙)!'
-      : `💡 Hoàn thành từ 2/3 nhiệm vụ để thắp sáng 🔥 Streak hôm nay (${doneCnt}/3); xong 3/3 mở Rương Vàng (+25 🪙)!`;
+    chestNote.className = 'hub-chest-card' + (doneCnt >= 3 ? ' open' : '');
+    const chestImg = doneCnt >= 3 ? 'assets/v3/img/ui-chest-open.webp' : 'assets/v3/img/ui-chest-closed.webp';
+    chestNote.innerHTML = `
+      <img class="hub-chest-img" src="${chestImg}" alt="Rương Vàng">
+      <div>
+        <strong>${doneCnt >= 3 ? 'Rương Vàng Đã Mở (+25 Xu)!' : `Rương Kho Báu Ngày (${doneCnt}/3)`}</strong>
+        <div class="hub-chest-sub">${doneCnt >= 3
+          ? 'Tuyệt vời! Hôm nay bé đã xong 3/3 nhiệm vụ và thắp sáng ngọn lửa Streak!'
+          : 'Xong từ 2/3 nhiệm vụ để giữ 🔥 Streak; hoàn thành 3/3 mở Rương Vàng (+25 Xu)!'}</div>
+      </div>
+    `;
 
     const rankRow = document.createElement('div');
-    rankRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;font-size:0.78rem;';
+    rankRow.className = 'hub-ranks-ladder';
     RANKS.forEach((rk, i) => {
       const tag = document.createElement('span');
-      tag.style.cssText = `padding:3px 9px;border-radius:999px;border:1px solid ${i <= rank.index ? rk.ring : '#CBD5E1'};background:${i === rank.index ? '#FEF08A' : '#F8FAFC'};font-weight:700;`;
-      tag.textContent = `${rk.badge} ${rk.name} (${rk.min}+)`;
+      tag.className = 'hub-rank-pill' + (i === rank.index ? ' current' : (i < rank.index ? ' unlocked' : ''));
+      tag.innerHTML = `<img src="${rk.img}" alt=""> <span>${rk.name} (${rk.min}+)</span>`;
       rankRow.appendChild(tag);
     });
 
@@ -682,9 +728,18 @@
     backdrop.appendChild(dialog);
     backdrop.addEventListener('click', e => { if (e.target === backdrop) backdrop.remove(); });
     document.body.appendChild(backdrop);
+
+    if (window.gsap) {
+      try {
+        window.gsap.fromTo(dialog.querySelectorAll('.hub-v3-mission-row, .hub-rank-pill'),
+          { y: 12, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.28, stagger: 0.04, ease: 'back.out(1.3)', clearProps: 'transform,opacity' }
+        );
+      } catch (_) {}
+    }
   }
 
-  /* ==================== 3-TAB SHOP MODAL ==================== */
+  /* ==================== 3-TAB ARCADE SHOP MODAL ==================== */
   function openShopModal(initialTab = 'cars') {
     let currentTab = initialTab;
     let backdrop = document.getElementById('hub-v3-shop-modal');
@@ -695,7 +750,7 @@
     backdrop.className = 'hub-v3-backdrop';
 
     const dialog = document.createElement('div');
-    dialog.className = 'hub-v3-dialog';
+    dialog.className = 'hub-v3-dialog hub-arcade hub-shop-dialog';
     backdrop.appendChild(dialog);
     backdrop.addEventListener('click', e => { if (e.target === backdrop) backdrop.remove(); });
     document.body.appendChild(backdrop);
@@ -704,14 +759,26 @@
       dialog.replaceChildren();
 
       const head = document.createElement('div');
-      head.className = 'hub-v3-dialog-head';
-      head.innerHTML = `<h2>🛒 Cửa Hàng Đổi Xu <span style="font-size:0.92rem;color:#B45309;">(Đang có: 🪙 ${hubState.coins} Xu)</span></h2>`;
+      head.className = 'hub-arcade-banner';
+      head.style.backgroundImage = "linear-gradient(105deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 27, 75, 0.72) 55%, rgba(15, 23, 42, 0.9) 100%), url('assets/v3/img/banner-garage.webp')";
+      head.innerHTML = `
+        <div class="hub-banner-left">
+          <div class="hub-banner-kicker">ARCADE GARAGE V3.1</div>
+          <h2 style="display:flex;align-items:center;gap:8px;"><img class="hub-ico-lg" src="assets/v3/img/ui-chest-open.webp" alt=""> Cửa Hàng Siêu Cấp</h2>
+        </div>
+        <div class="hub-banner-right">
+          <span class="hub-arcade-coin-pill">
+            <img class="hub-ico" src="assets/v3/img/ui-coin.webp" alt="">
+            <span>${hubState.coins} Xu</span>
+          </span>
+        </div>
+      `;
       const closeBtn = document.createElement('button');
       closeBtn.type = 'button';
       closeBtn.className = 'hub-v3-close';
-      closeBtn.textContent = 'Đóng';
+      closeBtn.textContent = '✕ Đóng';
       closeBtn.addEventListener('click', () => backdrop.remove());
-      head.appendChild(closeBtn);
+      head.querySelector('.hub-banner-right').appendChild(closeBtn);
 
       const tabs = document.createElement('div');
       tabs.className = 'hub-v3-tabs';
@@ -732,25 +799,37 @@
 
       if (currentTab === 'cars') {
         const grid = document.createElement('div');
-        grid.className = 'hub-v3-grid';
+        grid.className = 'hub-v3-grid hub-cars-grid';
         CARS_CATALOG.forEach(car => {
           const owned = hubState.ownedCars.includes(car.id);
           const equipped = hubState.equippedCar === car.id;
           const card = document.createElement('div');
-          card.className = 'hub-v3-card' + (equipped ? ' equipped' : '');
+          card.className = `hub-v3-card hub-car-card rarity-${car.rarity}${equipped ? ' equipped' : ''}`;
+
+          const topMeta = document.createElement('div');
+          topMeta.className = 'hub-card-top';
+          topMeta.innerHTML = `<span class="hub-rarity-pill ${car.rarity}">${car.rarityLabel}</span>${equipped ? '<span class="hub-equipped-tag">★ ĐANG LÁI</span>' : ''}`;
 
           const prev = document.createElement('div');
-          prev.className = 'hub-v3-preview';
-          prev.innerHTML = getCarSvg(car.id);
+          prev.className = 'hub-v3-preview hub-car-stage';
+          prev.innerHTML = `<div class="hub-spotlight" aria-hidden="true"></div><img class="hub-car-preview-img" src="${car.img}" alt="${car.name}">`;
 
           const title = document.createElement('div');
-          title.innerHTML = `<strong>${car.name}</strong><div style="font-size:0.78rem;color:#475569;">${car.desc}</div>`;
+          title.className = 'hub-card-info';
+          title.innerHTML = `<strong>${car.name}</strong><div class="hub-card-desc">${car.desc}</div>`;
+
+          const stats = document.createElement('div');
+          stats.className = 'hub-car-stats';
+          stats.innerHTML = `
+            <div class="hub-stat-row"><span>Tốc độ</span><div class="hub-stat-track"><i style="width:${car.speed}%"></i></div><b>${car.speed}</b></div>
+            <div class="hub-stat-row"><span>Độ ngầu</span><div class="hub-stat-track cool"><i style="width:${car.cool}%"></i></div><b>${car.cool}</b></div>
+          `;
 
           const btn = document.createElement('button');
           btn.type = 'button';
           if (equipped) {
             btn.className = 'hub-v3-btn green';
-            btn.textContent = '✅ Đang lái';
+            btn.textContent = '✅ Đang lái trên đường đua';
             btn.disabled = true;
           } else if (owned) {
             btn.className = 'hub-v3-btn';
@@ -764,7 +843,7 @@
             });
           } else {
             btn.className = 'hub-v3-btn gold';
-            btn.textContent = `🔓 Mở khóa (${car.cost} 🪙)`;
+            btn.innerHTML = `🔓 Mở khóa (${car.cost} <img class="hub-ico-sm" src="assets/v3/img/ui-coin.webp" alt="Xu">)`;
             btn.addEventListener('click', () => {
               const res = spendCoins(car.cost, `Mở khóa ${car.name}`);
               if (!res.ok) return;
@@ -777,31 +856,32 @@
                 mediaKey: 'car-turbo',
                 fallbackCarId: car.id,
                 title: `Mở Khóa ${car.name}!`,
-                subtitle: 'Siêu xe mới đã vào gara và sẵn sàng lăn bánh ở Bé Tập Lái!',
+                subtitle: 'Siêu xe 3D mới đã vào gara và sẵn sàng lăn bánh ở Bé Tập Lái!',
                 badgeText: '🏎️ SIÊU XE MỚI'
               });
             });
           }
 
-          card.append(prev, title, btn);
+          card.append(topMeta, prev, title, stats, btn);
           grid.appendChild(card);
         });
         body.appendChild(grid);
       } else if (currentTab === 'avatars') {
         const grid = document.createElement('div');
-        grid.className = 'hub-v3-grid';
+        grid.className = 'hub-v3-grid hub-avatars-grid';
         AVATARS_CATALOG.forEach(av => {
           const owned = hubState.ownedAvatars.includes(av.id);
           const equipped = hubState.equippedAvatar === av.id;
           const card = document.createElement('div');
-          card.className = 'hub-v3-card' + (equipped ? ' equipped' : '');
+          card.className = 'hub-v3-card hub-avatar-card' + (equipped ? ' equipped' : '');
 
           const prev = document.createElement('div');
-          prev.className = 'hub-v3-preview';
-          prev.innerHTML = `<img src="${av.img}" alt="${av.name}">`;
+          prev.className = 'hub-v3-preview hub-avatar-stage';
+          prev.innerHTML = `<div class="hub-spotlight" aria-hidden="true"></div><img src="${av.img}" alt="${av.name}">`;
 
           const title = document.createElement('div');
-          title.innerHTML = `<strong>${av.name}</strong><div style="font-size:0.78rem;color:#475569;">${av.desc}</div>`;
+          title.className = 'hub-card-info';
+          title.innerHTML = `<strong>${av.name}</strong><div class="hub-card-desc">${av.desc}</div>`;
 
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -821,7 +901,7 @@
             });
           } else {
             btn.className = 'hub-v3-btn gold';
-            btn.textContent = `🔓 Mua (${av.cost} 🪙)`;
+            btn.innerHTML = `🔓 Mua (${av.cost} <img class="hub-ico-sm" src="assets/v3/img/ui-coin.webp" alt="Xu">)`;
             btn.addEventListener('click', () => {
               const res = spendCoins(av.cost, `Mua Avatar ${av.name}`);
               if (!res.ok) return;
@@ -846,7 +926,7 @@
       } else {
         const topNote = document.createElement('div');
         topNote.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;';
-        topNote.innerHTML = `<span style="font-size:0.86rem;color:#475569;">Quà ngoài đời cần có bố mẹ nhập phép nhân xác nhận trước khi trừ Xu.</span>`;
+        topNote.innerHTML = `<span class="hub-reward-note">Quà ngoài đời cần có bố mẹ nhập phép nhân xác nhận trước khi trừ Xu.</span>`;
         const editBtn = document.createElement('button');
         editBtn.type = 'button';
         editBtn.className = 'hub-v3-btn soft';
@@ -859,13 +939,16 @@
         topNote.appendChild(editBtn);
 
         const grid = document.createElement('div');
-        grid.className = 'hub-v3-grid';
+        grid.className = 'hub-v3-grid hub-rewards-grid';
         hubState.rewards.forEach(rw => {
           const card = document.createElement('div');
-          card.className = 'hub-v3-card';
+          card.className = 'hub-v3-card hub-reward-card';
           card.innerHTML = `
-            <div style="font-size:2rem;text-align:center;">${rw.icon || '🎁'}</div>
-            <div><strong>${rw.title}</strong><div style="font-size:0.84rem;color:#B45309;font-weight:800;">Giá: ${rw.cost} 🪙</div></div>
+            <div class="hub-reward-icon">${rw.icon || '🎁'}</div>
+            <div class="hub-card-info">
+              <strong>${rw.title}</strong>
+              <div class="hub-reward-price"><img class="hub-ico-sm" src="assets/v3/img/ui-coin.webp" alt=""> ${rw.cost} Xu</div>
+            </div>
           `;
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -897,11 +980,10 @@
         });
 
         const hist = document.createElement('div');
-        hist.style.marginTop = '12px';
-        hist.innerHTML = `<strong style="font-size:0.88rem;">📜 Lịch sử đổi quà (${hubState.redeemHistory.length}):</strong>`;
+        hist.className = 'hub-redeem-hist';
+        hist.innerHTML = `<strong>📜 Lịch sử đổi quà (${hubState.redeemHistory.length}):</strong>`;
         if (hubState.redeemHistory.length) {
           const ul = document.createElement('ul');
-          ul.style.cssText = 'margin:6px 0 0;padding-left:18px;font-size:0.82rem;color:#475569;';
           hubState.redeemHistory.slice(0, 6).forEach(item => {
             const li = document.createElement('li');
             li.textContent = `${item.title} (-${item.cost} Xu) · ${item.redeemedAt}`;
@@ -914,6 +996,14 @@
       }
 
       dialog.append(head, tabs, body);
+      if (window.gsap) {
+        try {
+          window.gsap.fromTo(dialog.querySelectorAll('.hub-v3-card'),
+            { y: 14, opacity: 0, scale: 0.96 },
+            { y: 0, opacity: 1, scale: 1, duration: 0.28, stagger: 0.045, ease: 'back.out(1.4)', clearProps: 'transform,opacity' }
+          );
+        } catch (_) {}
+      }
     }
 
     renderShop();
@@ -1000,9 +1090,19 @@
   }
 
   /* ==================== BOSS ARENA HUD ==================== */
+  const ARENA_BG = {
+    'boss-dragon': 'assets/v3/img/bg-arena-dragon.webp',
+    'boss-slime': 'assets/v3/img/bg-arena-slime.webp',
+    'boss-robot': 'assets/v3/img/bg-arena-robot.webp'
+  };
+
   function createBossArena({ bossKey, bossName, bossSub, fallbackImg, hearts }) {
     const el = document.createElement('section');
-    el.className = 'hub-v3-boss-arena';
+    el.className = 'hub-v3-boss-arena hub-boss-bg';
+    const bgImg = ARENA_BG[bossKey];
+    if (bgImg) {
+      el.style.backgroundImage = `linear-gradient(100deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.56) 55%, rgba(15, 23, 42, 0.82) 100%), url('${bgImg}')`;
+    }
 
     const avBox = document.createElement('div');
     avBox.className = 'hub-v3-boss-avatar';
@@ -1040,7 +1140,7 @@
     nameEl.textContent = bossName;
 
     const rightSpan = document.createElement('span');
-    rightSpan.style.cssText = 'font-size:0.82rem;font-weight:800;color:#475569;';
+    rightSpan.className = 'hub-v3-boss-hp-meta';
     const hpText = document.createElement('span');
     hpText.textContent = '100% HP';
     const heartsSpan = document.createElement('span');
@@ -1052,7 +1152,7 @@
     top.append(nameEl, rightSpan);
 
     const sub = document.createElement('div');
-    sub.style.cssText = 'font-size:0.8rem;color:#475569;font-weight:600;';
+    sub.className = 'hub-v3-boss-sub';
     sub.textContent = bossSub || '';
 
     const track = document.createElement('div');
@@ -1060,14 +1160,25 @@
     const fill = document.createElement('div');
     fill.className = 'hub-v3-hp-fill';
     fill.style.width = '100%';
-    track.appendChild(fill);
+    const ticks = document.createElement('div');
+    ticks.className = 'hub-v3-hp-ticks';
+    ticks.setAttribute('aria-hidden', 'true');
+    track.append(fill, ticks);
 
     info.append(top, sub, track);
     el.append(avBox, info);
 
     function setProgress({ hpPercent, heartsLeft, damageText, critical }) {
       const clamped = Math.max(0, Math.min(100, Math.round(hpPercent)));
-      fill.style.width = `${clamped}%`;
+      if (window.gsap) {
+        try {
+          window.gsap.to(fill, { width: `${clamped}%`, duration: 0.45, ease: 'power2.out' });
+        } catch (_) {
+          fill.style.width = `${clamped}%`;
+        }
+      } else {
+        fill.style.width = `${clamped}%`;
+      }
       fill.classList.toggle('warn', clamped <= 60 && clamped > 30);
       fill.classList.toggle('crit', clamped <= 30);
       hpText.textContent = `${clamped}% HP`;
@@ -1080,6 +1191,11 @@
         el.classList.remove('hit');
         void el.offsetWidth;
         el.classList.add('hit');
+        if (window.gsap) {
+          try {
+            window.gsap.fromTo(el, { x: -7 }, { x: 0, duration: 0.42, ease: 'elastic.out(1.2, 0.35)', clearProps: 'transform' });
+          } catch (_) {}
+        }
         const pop = document.createElement('span');
         pop.className = 'hub-v3-dmg-float';
         pop.textContent = critical ? `⚡ CHÍ MẠNG ${damageText}` : damageText;
@@ -1283,9 +1399,9 @@
   /* ==================== SHARED NAVIGATION BAR ==================== */
   function buildNavMarkup(activePage, compact) {
     const pages = [
-      { id: 'ioe', href: 'index.html', label: '🇬🇧 IOE' },
-      { id: 'hk1', href: 'luyen-de-hk1.html', label: '📘 Toán & TV' },
-      { id: 'typing', href: 'b_t_p_l_i_luy_n_g_10_ng_n.html', label: '⌨️ Gõ 10 ngón' }
+      { id: 'ioe', href: 'index.html', icon: 'assets/v3/img/nav-ioe.webp', label: 'IOE' },
+      { id: 'hk1', href: 'luyen-de-hk1.html', icon: 'assets/v3/img/nav-hk1.webp', label: 'Toán & TV' },
+      { id: 'typing', href: 'b_t_p_l_i_luy_n_g_10_ng_n.html', icon: 'assets/v3/img/nav-typing.webp', label: 'Gõ 10 ngón' }
     ];
 
     const nav = document.createElement('nav');
@@ -1295,7 +1411,7 @@
       const a = document.createElement('a');
       a.href = p.href;
       a.className = 'hub-nav-pill' + (p.id === activePage ? ' active' : '');
-      a.textContent = p.label;
+      a.innerHTML = `<img class="hub-ico" src="${p.icon}" alt=""><span>${p.label}</span>`;
       if (p.id === activePage) a.setAttribute('aria-current', 'page');
       nav.appendChild(a);
     });
@@ -1310,19 +1426,19 @@
     profBtn.type = 'button';
     profBtn.className = 'hub-profile-btn';
     profBtn.title = 'Xem Nhiệm Vụ Hôm Nay & Danh Hiệu';
-    profBtn.innerHTML = `<img class="hub-avatar-ring" src="${av.img}" alt="Avatar" style="--rank-ring:${rank.current.ring}"><span class="hub-streak-chip">🔥 ${hubState.streak.count || 0}</span>`;
+    profBtn.innerHTML = `<img class="hub-avatar-ring" src="${av.img}" alt="Avatar" style="--rank-ring:${rank.current.ring}"><img class="hub-rank-ico" src="${rank.current.img}" alt="${rank.current.name}"><span class="hub-streak-chip"><img class="hub-ico-sm" src="assets/v3/img/ui-flame.webp" alt=""> <span class="hub-streak-val">${hubState.streak.count || 0}</span></span>`;
     profBtn.addEventListener('click', openMissionsModal);
 
     const coins = document.createElement('span');
     coins.className = 'hub-coins-badge';
     coins.title = 'Ví Xu tích lũy chung của cả 3 môn';
-    coins.textContent = `🪙 ${hubState.coins} Xu`;
+    coins.innerHTML = `<img class="hub-ico" src="assets/v3/img/ui-coin.webp" alt=""> <span class="hub-coins-val">${hubState.coins} Xu</span>`;
 
     const shopBtn = document.createElement('button');
     shopBtn.type = 'button';
     shopBtn.className = 'hub-shop-btn';
     shopBtn.title = 'Mở Cửa Hàng Đổi Xu';
-    shopBtn.textContent = compact ? '🛒 Shop' : '🛒 Cửa Hàng';
+    shopBtn.innerHTML = `<img class="hub-ico" src="assets/v3/img/ui-chest-open.webp" alt=""> <span>${compact ? 'Shop' : 'Cửa Hàng'}</span>`;
     shopBtn.addEventListener('click', () => openShopModal('cars'));
 
     const wrap = document.createElement('div');
@@ -1421,6 +1537,8 @@
     openMissionsModal,
     openShopModal,
     getCarSvg,
+    getCarVisual,
+    getCarObj,
     getEquippedCar: () => hubState.equippedCar || 'car-red',
     getEquippedAvatar: getEquippedAvatarObj,
     showCutscenePopup,

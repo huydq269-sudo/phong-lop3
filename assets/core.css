@@ -34,18 +34,50 @@
   flex-wrap: wrap;
 }
 
+.hub-ico {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.hub-ico-sm {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.hub-ico-lg {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.hub-rank-ico {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 .hub-nav-pill {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
+  gap: 5px;
+  padding: 4px 11px;
   border-radius: 999px;
   border: 1.5px solid #B6D7F0;
+  border-bottom-width: 3px;
   background: #FFFFFF;
   color: #1A3550;
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-family: "Baloo 2", "Nunito", "Be Vietnam Pro", system-ui, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
   transition: background-color 120ms ease, border-color 120ms ease, transform 100ms ease;
@@ -54,6 +86,12 @@
 .hub-nav-pill:hover {
   background: #EAF4FE;
   border-color: #7CBDE5;
+  transform: translateY(-1px);
+}
+
+.hub-nav-pill:active {
+  transform: translateY(1px);
+  border-bottom-width: 1.5px;
 }
 
 .hub-nav-pill.active {
@@ -121,6 +159,9 @@
 }
 
 .hub-streak-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   color: #C2410C;
   font-weight: 800;
 }
@@ -129,14 +170,15 @@
 .hub-shop-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
+  gap: 5px;
+  padding: 4px 11px;
   border-radius: 999px;
-  border: 1.5px solid #F59E0B;
-  background: linear-gradient(135deg, #FEF08A 0%, #FDBA74 100%);
-  color: #78350F;
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
-  font-size: 0.78rem;
+  border: 1.5px solid #D97706;
+  border-bottom-width: 3px;
+  background: linear-gradient(180deg, #FDE047 0%, #F59E0B 100%);
+  color: #451A03;
+  font-family: "Baloo 2", "Nunito", "Be Vietnam Pro", system-ui, sans-serif;
+  font-size: 0.82rem;
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
@@ -145,8 +187,13 @@
 }
 
 .hub-shop-btn:hover {
-  filter: brightness(1.03);
+  filter: brightness(1.04);
   transform: translateY(-1px);
+}
+
+.hub-shop-btn:active {
+  transform: translateY(1px);
+  border-bottom-width: 1.5px;
 }
 
 @keyframes hubShopGlow {
@@ -232,6 +279,19 @@
   padding: 0 7px;
   height: 29px;
   font-size: 0.72rem;
+  border-bottom-width: 2px;
+}
+.hub-v2-inline .hub-ico {
+  width: 15px;
+  height: 15px;
+}
+.hub-v2-inline .hub-ico-sm {
+  width: 13px;
+  height: 13px;
+}
+.hub-v2-inline .hub-rank-ico {
+  width: 18px;
+  height: 18px;
 }
 .hub-v2-inline .hub-coins-badge,
 .hub-v2-inline .hub-backup-btn,
@@ -246,8 +306,8 @@
   font-size: 0.72rem;
 }
 .hub-v2-inline .hub-avatar-ring {
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
 }
 
 /* Floating Combo Badge */
@@ -292,18 +352,82 @@
 }
 
 .hub-v3-dialog {
-  width: min(760px, 100%);
-  max-height: 90vh;
+  width: min(860px, 100%);
+  max-height: 92vh;
   overflow-y: auto;
   background: #FFFFFF;
   border: 2.5px solid #93C5FD;
-  border-radius: 22px;
-  box-shadow: 0 24px 56px rgba(15, 23, 42, 0.32);
+  border-radius: 24px;
+  box-shadow: 0 24px 56px rgba(15, 23, 42, 0.35);
   padding: 18px 20px;
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-family: "Nunito", "Be Vietnam Pro", system-ui, sans-serif;
   color: #16324F;
   display: grid;
   gap: 14px;
+}
+
+.hub-v3-dialog.hub-arcade {
+  background: linear-gradient(165deg, #0F172A 0%, #1E1B4B 52%, #172554 100%);
+  border: 2.5px solid #60A5FA;
+  color: #F8FAFC;
+  box-shadow: 0 28px 72px rgba(2, 6, 23, 0.72), 0 0 0 1px rgba(147, 197, 253, 0.25) inset;
+}
+
+.hub-v3-dialog.hub-shop-dialog {
+  padding: 13px 16px;
+  gap: 9px;
+}
+
+.hub-arcade-banner {
+  border-radius: 16px;
+  border: 2px solid rgba(250, 204, 21, 0.45);
+  padding: 9px 14px;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.hub-banner-kicker {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: #FDE047;
+  text-transform: uppercase;
+}
+
+.hub-arcade-banner h2 {
+  margin: 2px 0 0;
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.hub-banner-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hub-arcade-coin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FEF08A 0%, #F59E0B 100%);
+  border: 2px solid #B45309;
+  color: #451A03;
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
 }
 
 .hub-v3-dialog-head {
@@ -315,21 +439,40 @@
   padding-bottom: 10px;
 }
 
+.hub-arcade .hub-v3-dialog-head {
+  border-bottom-color: rgba(148, 163, 184, 0.28);
+}
+
 .hub-v3-dialog-head h2 {
   margin: 0;
   font-family: "Baloo 2", "Be Vietnam Pro", sans-serif;
-  font-size: 1.28rem;
+  font-size: 1.32rem;
   font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .hub-v3-close {
   border: 1.5px solid #CBD5E1;
+  border-bottom-width: 3px;
   background: #F8FAFC;
   color: #1E293B;
   border-radius: 999px;
-  padding: 5px 12px;
+  padding: 5px 13px;
   font-weight: 800;
   cursor: pointer;
+}
+
+.hub-arcade .hub-v3-close {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: #64748B;
+  color: #F8FAFC;
+}
+
+.hub-v3-close:active {
+  transform: translateY(2px);
+  border-bottom-width: 1.5px;
 }
 
 .hub-v3-tabs {
@@ -339,86 +482,254 @@
 }
 
 .hub-v3-tab {
-  padding: 7px 14px;
+  padding: 8px 16px;
   border-radius: 999px;
-  border: 1.5px solid #CBD5E1;
-  background: #F8FAFC;
-  color: #334155;
+  border: 1.5px solid #475569;
+  border-bottom-width: 4px;
+  background: #1E293B;
+  color: #CBD5E1;
+  font-family: "Baloo 2", "Nunito", sans-serif;
   font-weight: 800;
-  font-size: 0.86rem;
+  font-size: 0.92rem;
   cursor: pointer;
+  transition: transform 110ms ease, filter 120ms ease;
+}
+
+.hub-v3-tab:hover {
+  filter: brightness(1.12);
+}
+
+.hub-v3-tab:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
 }
 
 .hub-v3-tab.active {
-  background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+  background: linear-gradient(180deg, #38BDF8 0%, #2563EB 100%);
   border-color: #1D4ED8;
   color: #FFFFFF;
 }
 
 .hub-v3-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.hub-cars-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 740px) {
+  .hub-cars-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 490px) {
+  .hub-cars-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .hub-v3-card {
-  border: 1.5px solid #CFE2F5;
+  border: 2px solid #334155;
   border-radius: 16px;
-  background: #F8FBFF;
-  padding: 12px;
+  background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+  color: #F8FAFC;
+  padding: 9px 10px;
   display: grid;
-  gap: 8px;
+  gap: 6px;
   align-content: space-between;
+  box-shadow: 0 10px 22px rgba(2, 6, 23, 0.42);
+}
+
+.hub-v3-card.rarity-rare { border-color: #38BDF8; }
+.hub-v3-card.rarity-epic { border-color: #A855F7; }
+.hub-v3-card.rarity-legendary {
+  border-color: #F59E0B;
+  box-shadow: 0 10px 26px rgba(245, 158, 11, 0.25);
 }
 
 .hub-v3-card.equipped {
   border-color: #22C55E;
-  background: #F0FDF4;
-  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.22);
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.4), 0 12px 26px rgba(34, 197, 94, 0.25);
+}
+
+.hub-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.hub-rarity-pill {
+  position: relative;
+  overflow: hidden;
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.hub-rarity-pill.common { background: #475569; color: #F1F5F9; }
+.hub-rarity-pill.rare { background: #0284C7; color: #E0F2FE; }
+.hub-rarity-pill.epic { background: #7E22CE; color: #F3E8FF; }
+.hub-rarity-pill.legendary {
+  background: linear-gradient(135deg, #F59E0B 0%, #EF4444 100%);
+  color: #FFFBEB;
+}
+
+.hub-rarity-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.42) 50%, transparent 75%);
+  transform: translateX(-100%);
+  animation: hubShimmer 3.2s infinite;
+}
+
+@keyframes hubShimmer {
+  0%, 55% { transform: translateX(-120%); }
+  100% { transform: translateX(130%); }
+}
+
+.hub-equipped-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #4ADE80;
 }
 
 .hub-v3-preview {
-  height: 92px;
+  position: relative;
+  height: 76px;
   display: grid;
   place-items: center;
-  background: #FFFFFF;
+  background: radial-gradient(circle at 50% 62%, rgba(56, 189, 248, 0.34) 0%, rgba(15, 23, 42, 0.92) 74%);
   border-radius: 12px;
-  border: 1px solid #E2EEF8;
+  border: 1px solid rgba(148, 163, 184, 0.25);
   overflow: hidden;
-  padding: 6px;
+  padding: 5px;
 }
 
-.hub-v3-preview img {
-  width: 78px;
-  height: 78px;
+.hub-car-stage .hub-spotlight {
+  position: absolute;
+  bottom: 6px;
+  width: 82%;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(250, 204, 21, 0.45) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+.hub-car-preview-img {
+  position: relative;
+  z-index: 1;
+  width: 90%;
+  max-height: 64px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
+  transition: transform 200ms ease;
+}
+
+.hub-car-card:hover .hub-car-preview-img {
+  transform: translateY(-3px) scale(1.04);
+}
+
+.hub-avatar-stage img {
+  width: 82px;
+  height: 82px;
   border-radius: 50%;
   object-fit: cover;
+  border: 2.5px solid #60A5FA;
+  box-shadow: 0 0 18px rgba(96, 165, 250, 0.45);
 }
 
-.hub-v3-preview svg {
-  width: 118px;
-  height: 62px;
+.hub-card-info strong {
+  display: block;
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  font-size: 1rem;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+
+.hub-card-desc {
+  font-size: 0.77rem;
+  color: #CBD5E1;
+  margin-top: 2px;
+}
+
+.hub-car-stats {
+  display: grid;
+  gap: 5px;
+  font-size: 0.72rem;
+  color: #CBD5E1;
+}
+
+.hub-stat-row {
+  display: grid;
+  grid-template-columns: 52px 1fr 24px;
+  align-items: center;
+  gap: 6px;
+}
+
+.hub-stat-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+}
+
+.hub-stat-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #38BDF8 0%, #22C55E 100%);
+}
+
+.hub-stat-track.cool i {
+  background: linear-gradient(90deg, #F59E0B 0%, #EC4899 100%);
 }
 
 .hub-v3-btn {
-  padding: 7px 12px;
-  border-radius: 10px;
-  border: 1.5px solid #2563EB;
-  background: #2563EB;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 11px;
+  border: 1.5px solid #1D4ED8;
+  border-bottom-width: 4px;
+  background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
   color: #FFFFFF;
+  font-family: "Baloo 2", "Nunito", sans-serif;
   font-weight: 800;
   font-size: 0.82rem;
   cursor: pointer;
+  transition: transform 90ms ease, filter 120ms ease;
+}
+
+.hub-v3-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.hub-v3-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  border-bottom-width: 2px;
 }
 
 .hub-v3-btn.gold {
-  background: linear-gradient(180deg, #FBBF24 0%, #F59E0B 100%);
-  border-color: #D97706;
+  background: linear-gradient(180deg, #FDE047 0%, #F59E0B 100%);
+  border-color: #B45309;
   color: #451A03;
 }
 
 .hub-v3-btn.green {
-  background: #16A34A;
+  background: linear-gradient(180deg, #4ADE80 0%, #16A34A 100%);
   border-color: #15803D;
   color: #FFFFFF;
 }
@@ -436,23 +747,37 @@
 }
 
 .hub-v3-btn:disabled {
-  opacity: 0.55;
+  opacity: 0.72;
   cursor: not-allowed;
 }
 
+.hub-reward-note { font-size: 0.85rem; color: #CBD5E1; }
+.hub-reward-icon { font-size: 2.2rem; text-align: center; }
+.hub-reward-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.9rem;
+  color: #FDE047;
+  font-weight: 800;
+  margin-top: 4px;
+}
+.hub-redeem-hist { margin-top: 12px; font-size: 0.85rem; color: #CBD5E1; }
+.hub-redeem-hist ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.82rem; color: #94A3B8; }
+
 /* Missions & Ranks UI */
 .hub-v3-rank-banner {
-  background: linear-gradient(135deg, #EFF6FF 0%, #FEF9C3 100%);
-  border: 1.5px solid #93C5FD;
-  border-radius: 16px;
-  padding: 12px 14px;
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.65) 0%, rgba(76, 29, 149, 0.55) 100%);
+  border: 2px solid #60A5FA;
+  border-radius: 18px;
+  padding: 13px 15px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
-.hub-v3-rank-banner img {
+.hub-mission-av {
   width: 64px;
   height: 64px;
   border-radius: 50%;
@@ -460,17 +785,37 @@
   border: 3px solid var(--rank-ring, #3B82F6);
 }
 
+.hub-mission-rank-badge {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(250, 204, 21, 0.45));
+}
+
+.hub-rank-title {
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 1.12rem;
+  color: #FFFFFF;
+}
+
+.hub-rank-sub {
+  font-size: 0.85rem;
+  color: #E2E8F0;
+}
+
 .hub-v3-progress-track {
-  height: 10px;
+  height: 11px;
   border-radius: 999px;
-  background: #E2E8F0;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.35);
   overflow: hidden;
-  margin-top: 6px;
+  margin-top: 7px;
 }
 
 .hub-v3-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #3B82F6 0%, #F59E0B 100%);
+  background: linear-gradient(90deg, #38BDF8 0%, #FACC15 100%);
   border-radius: inherit;
 }
 
@@ -479,16 +824,134 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  border: 1.5px solid #DBEAFE;
-  background: #F8FAFC;
+  padding: 11px 13px;
+  border-radius: 15px;
+  border: 1.5px solid #334155;
+  background: rgba(30, 41, 59, 0.88);
   flex-wrap: wrap;
 }
 
 .hub-v3-mission-row.done {
+  border-color: #22C55E;
+  background: rgba(20, 83, 45, 0.55);
+}
+
+.hub-mission-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.hub-mission-ico {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.hub-mission-title {
+  color: #FFFFFF;
+  font-size: 0.94rem;
+}
+
+.hub-mission-meta {
+  font-size: 0.8rem;
+  color: #CBD5E1;
+}
+
+.hub-mini-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.75);
+  margin-top: 4px;
+  overflow: hidden;
+  max-width: 220px;
+}
+
+.hub-mini-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #38BDF8 0%, #22C55E 100%);
+}
+
+.hub-mission-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 800;
+  color: #FDE047;
+}
+
+.hub-mission-reward.done {
+  color: #4ADE80;
+}
+
+.hub-chest-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.55) 0%, rgba(180, 83, 9, 0.35) 100%);
+  border: 2px solid #F59E0B;
+  color: #FEF3C7;
+}
+
+.hub-chest-card.open {
+  background: linear-gradient(135deg, rgba(21, 128, 61, 0.55) 0%, rgba(234, 179, 8, 0.38) 100%);
   border-color: #4ADE80;
-  background: #F0FDF4;
+}
+
+.hub-chest-img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.hub-chest-sub {
+  font-size: 0.82rem;
+  color: #FDE68A;
+  margin-top: 2px;
+}
+
+.hub-ranks-ladder {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.hub-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #475569;
+  background: rgba(15, 23, 42, 0.75);
+  color: #CBD5E1;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.hub-rank-pill img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.hub-rank-pill.unlocked {
+  border-color: #38BDF8;
+  color: #E0F2FE;
+}
+
+.hub-rank-pill.current {
+  border-color: #FACC15;
+  background: rgba(234, 179, 8, 0.24);
+  color: #FEF08A;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.28);
 }
 
 /* Cutscene / Victory Popup */
@@ -545,16 +1008,19 @@
 
 /* ==================== BOSS ARENA HUD ==================== */
 .hub-v3-boss-arena {
-  background: linear-gradient(135deg, #EFF6FF 0%, #F5F3FF 55%, #FFFBEB 100%);
-  border: 2px solid #93C5FD;
-  border-radius: 18px;
-  padding: 12px 16px;
+  background: linear-gradient(135deg, #1E293B 0%, #312E81 60%, #1E1B4B 100%);
+  background-size: cover;
+  background-position: center;
+  border: 2.5px solid #60A5FA;
+  border-radius: 20px;
+  padding: 14px 18px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.1);
+  color: #FFFFFF;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
 }
 
 .hub-v3-boss-arena.hit {
@@ -569,16 +1035,16 @@
 }
 
 .hub-v3-boss-avatar {
-  width: 78px;
-  height: 78px;
-  border-radius: 16px;
-  background: #FFFFFF;
-  border: 2px solid #A5B4FC;
+  width: 98px;
+  height: 98px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 2.5px solid #FACC15;
   overflow: hidden;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.18);
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.32);
 }
 
 .hub-v3-boss-avatar video,
@@ -592,8 +1058,9 @@
   animation: hubBossFloat 2.4s ease-in-out infinite;
 }
 
-.hub-v3-boss-arena.defeated .hub-v3-boss-avatar img {
-  filter: grayscale(0.45);
+.hub-v3-boss-arena.defeated .hub-v3-boss-avatar img,
+.hub-v3-boss-arena.defeated .hub-v3-boss-avatar video {
+  filter: grayscale(0.55);
   opacity: 0.72;
 }
 
@@ -606,7 +1073,7 @@
   flex: 1;
   min-width: 0;
   display: grid;
-  gap: 6px;
+  gap: 7px;
 }
 
 .hub-v3-boss-top {
@@ -620,27 +1087,60 @@
 .hub-v3-boss-name {
   font-family: "Baloo 2", "Be Vietnam Pro", sans-serif;
   font-weight: 800;
-  font-size: 1.05rem;
-  color: #1E1B4B;
+  font-size: 1.2rem;
+  color: #FFFFFF;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.hub-v3-boss-hp-meta {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #FDE047;
+  background: rgba(15, 23, 42, 0.68);
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 204, 21, 0.4);
+}
+
+.hub-v3-boss-sub {
+  font-size: 0.84rem;
+  color: #E2E8F0;
+  font-weight: 600;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
 }
 
 .hub-v3-hp-track {
-  height: 14px;
+  position: relative;
+  height: 18px;
   border-radius: 999px;
-  background: #E2E8F0;
-  border: 1px solid #CBD5E1;
+  background: rgba(15, 23, 42, 0.82);
+  border: 2px solid rgba(255, 255, 255, 0.35);
   overflow: hidden;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
 }
 
 .hub-v3-hp-fill {
   height: 100%;
   border-radius: inherit;
-  background: #22C55E;
-  transition: width 450ms ease, background-color 300ms ease;
+  background: linear-gradient(90deg, #22C55E 0%, #4ADE80 100%);
+  transition: width 450ms ease, background 300ms ease;
 }
 
-.hub-v3-hp-fill.warn { background: #F59E0B; }
-.hub-v3-hp-fill.crit { background: #EF4444; }
+.hub-v3-hp-fill.warn { background: linear-gradient(90deg, #F59E0B 0%, #FACC15 100%); }
+.hub-v3-hp-fill.crit { background: linear-gradient(90deg, #DC2626 0%, #FB7185 100%); }
+
+.hub-v3-hp-ticks {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(10% - 1.5px),
+    rgba(15, 23, 42, 0.55) calc(10% - 1.5px),
+    rgba(15, 23, 42, 0.55) 10%
+  );
+  pointer-events: none;
+}
 
 .hub-v3-dmg-float {
   position: absolute;
@@ -648,9 +1148,9 @@
   right: 18px;
   font-family: "Baloo 2", "Be Vietnam Pro", sans-serif;
   font-weight: 800;
-  font-size: 1.08rem;
-  color: #DC2626;
-  text-shadow: 0 2px 0 #FFFFFF;
+  font-size: 1.16rem;
+  color: #FDE047;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
   pointer-events: none;
   animation: hubDmgRise 1.15s ease forwards;
 }
@@ -755,8 +1255,8 @@
     gap: 10px;
   }
   .hub-v3-boss-avatar {
-    width: 60px;
-    height: 60px;
+    width: 66px;
+    height: 66px;
   }
 }
 
