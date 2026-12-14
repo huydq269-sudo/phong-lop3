@@ -137,3 +137,15 @@
 - **Kết quả kiểm thử Playwright (`pw_test_v32.py`, Desktop `1366x768` & Mobile `390x844`):**
   - `CONSOLE_ERRORS: []`, `HTTP_ERRORS: []`, cả 3 trang Desktop & Mobile đạt `overflowX: false`, mọi `<img>` hiển thị có `naturalWidth > 0`, Typing giữ nguyên `scrollHeight = 768`.
   - Xác nhận Đề 1, 2, 10, 30 hiển thị 4 phiếu đọc khác nhau (`78–81 chữ`); nút 🎲 bốc thăm đổi phiếu và giữ trạng thái sau reload; đồng hồ đọc chạy `00:01+` & reset `00:00`; tích 3 tiêu chí cộng đủ `+3,0 / 10 điểm` khi nộp bài; tương thích ngược dữ liệu cũ `oral-done: "1"` tự lên `3 / 3 điểm`.
+
+---
+
+## V3.3 — Lưu nháp, chấm câu đã làm và Ôn 5 phút (14/12/2026)
+
+- **Trạng thái:** `DONE` (đã kiểm thử [`tests/verify_ioe_v33.py`](tests/verify_ioe_v33.py) và đẩy lên nhánh `main` GitHub)
+- **Tệp thay đổi / bổ sung:** [`app.js`](app.js), [`styles.css`](styles.css), [`index.html`](index.html), [`luyen-de-hk1.html`](luyen-de-hk1.html), [`b_t_p_l_i_luy_n_g_10_ng_n.html`](b_t_p_l_i_luy_n_g_10_ng_n.html), [`sw.js`](sw.js), [`tests/verify_ioe_v33.py`](tests/verify_ioe_v33.py), [`AGENTS.md`](AGENTS.md)
+- Thi thử lưu danh sách câu, thứ tự phương án trắc nghiệm, bài làm và số giây còn lại. **Tiếp tục bài thi** chạy lại đồng hồ sau khi đóng hoặc tải lại. **Làm đề mới** nhắc trước khi thay nháp. Nộp bài dọn đúng nháp của lần thi đó. Mở tiếp ở tab khác tạm dừng phiên cũ.
+- Khi còn câu trống, app hỏi trước khi chấm hoặc nộp. Điểm tính trên toàn bộ đề. Câu trống giữ kín đáp án. Khi làm tiếp phần luyện theo dạng, bé có thể chấm bổ sung. Sau khi nộp đề thi thử, bé có thể luyện riêng câu trống và điểm Boss của bài đã nộp giữ nguyên.
+- Mỗi đề có **25 câu từ đủ 16 dạng**. Dạng 12 có 2 câu cùng nhóm tranh. Dạng 13 có cả 5 câu cùng đoạn đọc hiểu trắc nghiệm. Dạng 14 có cả 5 câu cùng đoạn đọc hiểu đúng/sai. Mỗi dạng trong 13 dạng còn lại có 1 câu, kể cả Nghe hiểu. Trang chọn đề hiển thị đủ cơ cấu.
+- **Ôn 5 phút** chọn tối đa 5 câu đang có trong mục Săn lại câu sai. Xem lời giải sau khi trả lời. Dạng 1 có lý do riêng cho 20 câu. Các dạng khác có lời giải và hướng dẫn theo câu hoặc dạng. Câu sửa đúng rời danh sách ôn.
+- Cache và query của ba trang dùng `v3.3`. Chrome và Playwright qua localhost kiểm 50 đề, chấm 1/20, nộp 1/25, reload, đóng/mở và chuyển nháp giữa tab, ôn năm câu, kiểm hiển thị PC và mobile. Lượt kiểm cục bộ ghi nhận 0 lỗi Console và 0 mã HTTP từ 400. Lượt kiểm riêng service worker xác nhận cả ba trang mở ngoại tuyến với cache v3.3. Tài nguyên bên ngoài được thay bằng phản hồi thử để quá trình kiểm không gọi dịch vụ ngoài.

@@ -1,18 +1,18 @@
-const CACHE_NAME = 'phong-lop3-v3.2';
+const CACHE_NAME = 'phong-lop3-v3.3';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './luyen-de-hk1.html',
   './b_t_p_l_i_luy_n_g_10_ng_n.html',
-  './styles.css?v=3.2',
-  './assets/core.css?v=3.2',
-  './assets/core.js?v=3.2',
-  './assets/v3/media/manifest-media.js?v=3.2',
-  './config.js?v=3.2',
-  './data.js?v=3.2',
-  './app.js?v=3.2',
-  './read-aloud-data.js?v=3.2',
-  './exams-data.js?v=3.2',
+  './styles.css?v=3.3',
+  './assets/core.css?v=3.3',
+  './assets/core.js?v=3.3',
+  './assets/v3/media/manifest-media.js?v=3.3',
+  './config.js?v=3.3',
+  './data.js?v=3.3',
+  './app.js?v=3.3',
+  './read-aloud-data.js?v=3.3',
+  './exams-data.js?v=3.3',
   './manifest.json'
 ];
 
