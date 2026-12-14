@@ -111,3 +111,11 @@ Sau khi kiểm tra hài lòng, chạy lệnh sau tại `D:\Phong` để đẩy b
 ```powershell
 git -C "D:\Phong" add v2-upgrade; git -C "D:\Phong" commit -m "Add V2 connected learning hub inside v2-upgrade"; git -C "D:\Phong" push origin main
 ```
+
+---
+
+## ĐƯA BẢN V2 RA THƯ MỤC GỐC (`D:\Phong\`) — 2026-12-14
+
+- Đã sao lưu toàn bộ 7 file V1 gốc vào `backups/v1-root-backup/` (bị `.gitignore` bỏ qua, không đẩy lên Git).
+- Đã đồng bộ `index.html`, `styles.css`, `app.js`, `luyen-de-hk1.html`, `b_t_p_l_i_luy_n_g_10_ng_n.html`, `config.js`, `assets/core.js`, `assets/core.css` ra thư mục gốc `D:\Phong\`, chuẩn hóa toàn bộ đường dẫn `../assets/` thành `assets/` và tăng query cache-busting lên `?v=3`.
+- Vẫn giữ nguyên thư mục `v2-upgrade/` để link `/v2-upgrade/` tiếp tục hoạt động song song.

@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/core.css?v=3" />
   <style>
     :root {
       --bg: #EBF4FC;
@@ -280,6 +281,7 @@
 
     @media (max-width: 1240px) {
       .topbar { flex-wrap: wrap; }
+      .topbar-left, .topbar-right, .student-inputs { flex-wrap: wrap; max-width: 100%; }
       .brand p { display: none; }
     }
 
@@ -395,6 +397,7 @@
     .content-area {
       flex: 1;
       min-width: 0;
+      max-width: 100%;
       display: grid;
       gap: 16px;
       align-content: start;
@@ -599,6 +602,7 @@
     .inline-dots {
       display: inline-block;
       min-width: 160px;
+      max-width: 100%;
       width: clamp(140px, 34%, 340px);
       margin-inline: 5px;
       padding: 3px 10px;
@@ -1132,6 +1136,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
       padding-top: 4px;
     }
@@ -1206,13 +1211,138 @@
       .subject-switch { width: 100%; justify-content: center; }
       .subj-btn { flex: 1; text-align: center; font-size: 0.86rem; padding: 6px 10px; }
       .main-layout { padding: 12px 10px 24px; }
+      .section-card, .q-card, .reading-card, .exam-header-card { min-width: 0; max-width: 100%; }
       .section-card { padding: 14px 12px; }
       .reading-card { padding: 14px; }
+      .inline-dots { min-width: 110px; max-width: 100%; }
+      .inline-dots.wide { width: 100%; min-width: 0; max-width: 100%; }
+      .tts-bar { flex-wrap: wrap; }
+      .tts-bar .speed-group { margin-left: 0; flex-wrap: wrap; }
+    }
+
+    /* Phase 2: Dictation Diff & Math Scratchpad */
+    .dictation-diff-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .dictation-diff-result {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #CFE2F7;
+      background: #FAFDFE;
+      line-height: 1.8;
+      font-size: 0.96rem;
+    }
+
+    .diff-summary {
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .diff-ok {
+      color: #166534;
+      background: #DCFCE7;
+      padding: 1px 4px;
+      border-radius: 5px;
+    }
+
+    .diff-del {
+      color: #991B1B;
+      background: #FEE2E2;
+      text-decoration: line-through;
+      padding: 1px 4px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    .diff-ins {
+      color: #9A3412;
+      background: #FFEDD5;
+      border-bottom: 2px dashed #EA580C;
+      padding: 1px 4px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    .scratch-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 48;
+      border-radius: 999px;
+      padding: 10px 18px;
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.3);
+    }
+
+    .scratch-fab[hidden],
+    .scratch-drawer[hidden] {
+      display: none !important;
+    }
+
+    .scratch-drawer {
+      position: fixed;
+      right: 16px;
+      bottom: 72px;
+      z-index: 49;
+      width: min(560px, calc(100vw - 24px));
+      background: #FFFFFF;
+      border: 2px solid #93C5FD;
+      border-radius: 20px;
+      box-shadow: 0 18px 42px rgba(16, 42, 69, 0.24);
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .scratch-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scratch-title {
+      font-family: 'Baloo 2', 'Be Vietnam Pro', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+
+    .scratch-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ink-btn.active {
+      border-color: var(--blue-strong);
+      background: #EFF6FF;
+      box-shadow: inset 0 0 0 1px var(--blue-strong);
+    }
+
+    .scratch-canvas {
+      width: 100%;
+      height: 270px;
+      display: block;
+      border: 1.5px dashed #93C5FD;
+      border-radius: 12px;
+      background: #FFFDF7;
+      touch-action: none;
+      cursor: crosshair;
     }
 
     @media print {
       .topbar, .sidebar, .exam-header-card, .exam-header-actions, .exam-footer-nav,
-      .notebook-toolbar button, .tts-bar, .parent-bar, .grade-summary, .btn-submit, .toast-banner {
+      .notebook-toolbar button, .tts-bar, .parent-bar, .grade-summary, .btn-submit, .toast-banner,
+      .dictation-diff-bar, .dictation-diff-result, .scratch-fab, .scratch-drawer {
         display: none !important;
       }
       body { background: #FFFFFF; }
@@ -1352,7 +1482,24 @@
 
   <div id="toast-banner" class="toast-banner" hidden role="status"></div>
 
-  <script src="exams-data.js"></script>
+  <button id="math-scratch-fab" class="btn btn-primary scratch-fab" type="button" hidden>📝 Mở nháp</button>
+  <div id="math-scratch-drawer" class="scratch-drawer" hidden role="dialog" aria-label="Bảng nháp môn Toán">
+    <div class="scratch-head">
+      <span class="scratch-title">📝 Bảng nháp Toán (Vẽ tay / Chuột)</span>
+      <div class="scratch-controls">
+        <button id="scratch-ink-black" class="btn ink-btn active" type="button" data-color="#0F172A">⚫ Đen</button>
+        <button id="scratch-ink-red" class="btn ink-btn" type="button" data-color="#DC2626">🔴 Đỏ</button>
+        <button id="scratch-clear-btn" class="btn" type="button">🧹 Xóa sạch</button>
+        <button id="scratch-close-btn" class="btn" type="button">✖ Đóng</button>
+      </div>
+    </div>
+    <canvas id="math-scratch-canvas" class="scratch-canvas"></canvas>
+  </div>
+
+  <script src="assets/core.js?v=3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/diff@7.0.0/dist/diff.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
+  <script src="exams-data.js?v=3"></script>
   <script>
     'use strict';
 
@@ -2154,6 +2301,48 @@
         });
 
         dCard.append(createNotebookPad(subj, num, 'dictation', 'Con gõ lại đoạn văn Nghe – viết vào các dòng kẻ này...', 6, true));
+
+        const diffBar = el('div', { className: 'dictation-diff-bar' });
+        const diffBtn = el('button', { type: 'button', className: 'btn btn-primary', text: '🔍 Soi lỗi chính tả' });
+        const diffResult = el('div', { className: 'dictation-diff-result', hidden: true });
+        diffBar.append(diffBtn);
+        dCard.append(diffBar, diffResult);
+
+        diffBtn.addEventListener('click', () => {
+          const typed = String(getAns(subj, num, 'dictation') || '');
+          if (!typed.trim()) {
+            showToast('Con hãy gõ đoạn văn vào dòng kẻ phía trên trước khi soi lỗi nhé!');
+            return;
+          }
+          const expectedText = (exam.dictation.paragraphs || []).join('\n');
+          const res = computeDictationDiff(expectedText, typed);
+          diffResult.replaceChildren();
+          const summaryText = res.errorCount === 0
+            ? '🌟 Tuyệt vời! Không phát hiện lỗi chính tả nào so với đoạn mẫu.'
+            : `Phát hiện ${res.errorCount} chỗ khác với bản mẫu (xanh: đúng · đỏ gạch ngang: chữ mẫu thiếu/nhầm · cam: chữ gõ thừa/sai):`;
+          diffResult.append(el('div', { className: 'diff-summary', text: summaryText }));
+
+          const body = el('div');
+          for (const part of res.parts) {
+            if (part.removed) {
+              body.append(el('span', { className: 'diff-del', text: part.value }));
+            } else if (part.added) {
+              body.append(el('span', { className: 'diff-ins', text: part.value }));
+            } else {
+              body.append(el('span', { className: 'diff-ok', text: part.value }));
+            }
+          }
+          diffResult.append(body);
+          diffResult.hidden = false;
+
+          if (res.wrongWords.length && window.HubV2) {
+            for (const w of res.wrongWords) {
+              window.HubV2.addWeakWord(w, 'tv-dictation');
+            }
+            showToast(`📝 Đã lưu ${res.wrongWords.length} từ cần luyện lại vào kho Từ yếu!`);
+          }
+        });
+
         secB.append(dCard);
       }
 
@@ -2427,8 +2616,22 @@
     }
 
     function submitCurrentExam(subj, exam) {
-      state.submitted[examKey(subj, exam.num)] = true;
+      const key = examKey(subj, exam.num);
+      state.submitted[key] = true;
       saveState();
+      const gradeInfo = computeExamGrade(subj, exam);
+      if (window.HubV2) {
+        const baseRes = window.HubV2.addCoins(10, `Nộp bài ${exam.title}`, `hk1-submit:${key}`);
+        if (gradeInfo && gradeInfo.score10 >= 8.0) {
+          const bonusRes = window.HubV2.addCoins(20, `Đạt >= 8.0 điểm ${exam.title}`, `hk1-high:${key}`);
+          window.HubV2.fireConfetti();
+          if (bonusRes.added > 0 || baseRes.added > 0) {
+            showToast(`🎉 Xuất sắc! Đạt ${gradeInfo.score10.toFixed(1).replace('.', ',')}/10 điểm (+${baseRes.added + bonusRes.added} 🪙)`);
+          }
+        } else if (baseRes.added > 0) {
+          showToast(`✅ Đã nộp bài và nhận +${baseRes.added} 🪙!`);
+        }
+      }
       renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2539,6 +2742,7 @@
       renderWorkspace();
       updateProgressOnly();
       updateTimerDisplay();
+      syncMathScratchVisibility();
     }
 
     // Per-exam Timer (40-min countdown or count-up)
@@ -2695,16 +2899,24 @@
 
     // Init
     loadState();
+    if (window.HubV2) {
+      window.HubV2.mountNavBar('hk1', { mode: 'ribbon', target: document.body });
+      const hs = window.HubV2.getState();
+      if (!state.studentName && hs.studentName) state.studentName = hs.studentName;
+      if (!state.studentClass && hs.studentClass) state.studentClass = hs.studentClass;
+    }
     document.getElementById('student-name').value = state.studentName;
     document.getElementById('student-class').value = state.studentClass;
     document.getElementById('student-name').addEventListener('input', e => {
       state.studentName = e.target.value;
+      if (window.HubV2) window.HubV2.syncProfile(state.studentName, state.studentClass);
       const ph = document.getElementById('print-paper-header');
       if (ph) ph.replaceWith(createPrintHeader(state.subject, DATA[state.subject].find(x => x.num === state.examNum[state.subject])));
       saveState();
     });
     document.getElementById('student-class').addEventListener('input', e => {
       state.studentClass = e.target.value;
+      if (window.HubV2) window.HubV2.syncProfile(state.studentName, state.studentClass);
       const ph = document.getElementById('print-paper-header');
       if (ph) ph.replaceWith(createPrintHeader(state.subject, DATA[state.subject].find(x => x.num === state.examNum[state.subject])));
       saveState();
@@ -2828,6 +3040,181 @@
       if (document.hidden) stopSpeech();
     });
     window.addEventListener('beforeunload', stopSpeech);
+
+    function normalizeSpellToken(tok) {
+      return String(tok || '')
+        .replace(/^[.,!?;:"'“”‘’()\[\]…–—-]+|[.,!?;:"'“”‘’()\[\]…–—-]+$/g, '')
+        .trim();
+    }
+
+    function simpleWordDiff(expectedText, actualText) {
+      const a = String(expectedText || '').trim().split(/\s+/).filter(Boolean);
+      const b = String(actualText || '').trim().split(/\s+/).filter(Boolean);
+      const m = a.length;
+      const n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          if (a[i] === b[j]) dp[i][j] = 1 + dp[i + 1][j + 1];
+          else dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+        }
+      }
+      const parts = [];
+      let i = 0;
+      let j = 0;
+      while (i < m && j < n) {
+        if (a[i] === b[j]) {
+          parts.push({ value: a[i] + ' ', added: false, removed: false });
+          i++;
+          j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          parts.push({ value: a[i] + ' ', added: false, removed: true });
+          i++;
+        } else {
+          parts.push({ value: b[j] + ' ', added: true, removed: false });
+          j++;
+        }
+      }
+      while (i < m) parts.push({ value: a[i++] + ' ', added: false, removed: true });
+      while (j < n) parts.push({ value: b[j++] + ' ', added: true, removed: false });
+      return parts;
+    }
+
+    function computeDictationDiff(expectedText, actualText) {
+      const expectedTokens = String(expectedText || '').trim().split(/\s+/).filter(Boolean);
+      const actualTokens = String(actualText || '').trim().split(/\s+/).filter(Boolean);
+      let parts = null;
+      if (window.Diff && typeof window.Diff.diffArrays === 'function') {
+        try {
+          const arrParts = window.Diff.diffArrays(expectedTokens, actualTokens);
+          parts = arrParts.map(p => ({
+            value: (p.value || []).join(' ') + ' ',
+            added: !!p.added,
+            removed: !!p.removed
+          }));
+        } catch (_) {
+          parts = null;
+        }
+      }
+      if (!parts) {
+        parts = simpleWordDiff(expectedText, actualText);
+      }
+
+      let errorCount = 0;
+      const wrongSet = new Set();
+      for (const p of parts) {
+        if (!p.added && !p.removed) continue;
+        const words = String(p.value || '').trim().split(/\s+/).filter(Boolean);
+        if (!words.length) continue;
+        errorCount += words.length;
+        if (p.removed) {
+          for (const rawWord of words) {
+            const cleaned = normalizeSpellToken(rawWord);
+            if (cleaned && /[\p{L}]/u.test(cleaned)) {
+              wrongSet.add(cleaned);
+            }
+          }
+        }
+      }
+      return { parts, errorCount, wrongWords: Array.from(wrongSet) };
+    }
+
+    const scratchFab = document.getElementById('math-scratch-fab');
+    const scratchDrawer = document.getElementById('math-scratch-drawer');
+    const scratchCanvas = document.getElementById('math-scratch-canvas');
+    let scratchInkColor = '#0F172A';
+    let scratchDrawing = false;
+
+    function syncMathScratchVisibility() {
+      const isMath = state.subject === 'toan';
+      if (scratchFab) scratchFab.hidden = !isMath;
+      if (!isMath && scratchDrawer) scratchDrawer.hidden = true;
+    }
+
+    function ensureScratchCanvasSize() {
+      if (!scratchCanvas) return;
+      const rect = scratchCanvas.getBoundingClientRect();
+      const targetW = Math.max(260, Math.round(rect.width || 520));
+      const targetH = Math.max(180, Math.round(rect.height || 270));
+      if (scratchCanvas.width !== targetW || scratchCanvas.height !== targetH) {
+        scratchCanvas.width = targetW;
+        scratchCanvas.height = targetH;
+      }
+    }
+
+    if (scratchFab && scratchDrawer && scratchCanvas) {
+      const ctx = scratchCanvas.getContext('2d');
+      const getPos = evt => {
+        const rect = scratchCanvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return {
+          x: ((clientX - rect.left) / Math.max(1, rect.width)) * scratchCanvas.width,
+          y: ((clientY - rect.top) / Math.max(1, rect.height)) * scratchCanvas.height
+        };
+      };
+
+      const startStroke = evt => {
+        ensureScratchCanvasSize();
+        scratchDrawing = true;
+        const p = getPos(evt);
+        ctx.strokeStyle = scratchInkColor;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+
+      const moveStroke = evt => {
+        if (!scratchDrawing) return;
+        const p = getPos(evt);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+
+      const endStroke = () => {
+        if (!scratchDrawing) return;
+        scratchDrawing = false;
+        ctx.closePath();
+      };
+
+      scratchCanvas.addEventListener('pointerdown', evt => {
+        evt.preventDefault();
+        if (scratchCanvas.setPointerCapture) scratchCanvas.setPointerCapture(evt.pointerId);
+        startStroke(evt);
+      });
+      scratchCanvas.addEventListener('pointermove', evt => {
+        if (!scratchDrawing) return;
+        evt.preventDefault();
+        moveStroke(evt);
+      });
+      scratchCanvas.addEventListener('pointerup', endStroke);
+      scratchCanvas.addEventListener('pointercancel', endStroke);
+
+      scratchFab.addEventListener('click', () => {
+        scratchDrawer.hidden = !scratchDrawer.hidden;
+        if (!scratchDrawer.hidden) ensureScratchCanvasSize();
+      });
+
+      document.getElementById('scratch-close-btn').addEventListener('click', () => {
+        scratchDrawer.hidden = true;
+      });
+      document.getElementById('scratch-clear-btn').addEventListener('click', () => {
+        ctx.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+      });
+
+      const inkBtns = [
+        document.getElementById('scratch-ink-black'),
+        document.getElementById('scratch-ink-red')
+      ];
+      inkBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          scratchInkColor = btn.dataset.color || '#0F172A';
+          inkBtns.forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+    }
 
     renderAll();
   </script>

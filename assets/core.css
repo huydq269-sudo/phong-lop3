@@ -1,0 +1,201 @@
+/* Shared V2 Cross-App Navigation, Coins, Backup & Modal Styles */
+.hub-v2-ribbon {
+  position: sticky;
+  top: 0;
+  z-index: 35;
+  width: 100%;
+  background: linear-gradient(90deg, #E3F1FC 0%, #EEF7FF 60%, #FFF9E6 100%);
+  border-bottom: 1.5px solid #C2DDF0;
+  padding: 5px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hub-v2-ribbon ~ .topbar,
+.hub-v2-ribbon ~ .app-shell .topbar {
+  position: relative;
+  top: auto;
+}
+
+.hub-v2-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+}
+
+.hub-nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.hub-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #B6D7F0;
+  background: #FFFFFF;
+  color: #1A3550;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 100ms ease;
+}
+
+.hub-nav-pill:hover {
+  background: #EAF4FE;
+  border-color: #7CBDE5;
+}
+
+.hub-nav-pill.active {
+  background: linear-gradient(180deg, #FFE47A 0%, #FFCA3A 100%);
+  border-color: #C98A00;
+  color: #16324F;
+  font-weight: 800;
+}
+
+.hub-v2-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  position: relative;
+}
+
+.hub-coins-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #FFF7D6;
+  border: 1.5px solid #E2A914;
+  color: #7C4D00;
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hub-backup-wrap {
+  position: relative;
+}
+
+.hub-backup-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #9ECAE8;
+  background: #FFFFFF;
+  color: #1A3550;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hub-backup-btn:hover {
+  background: #EFF7FF;
+}
+
+.hub-backup-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 225px;
+  background: #FFFFFF;
+  border: 1.5px solid #8ECAE6;
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 12px 28px rgba(22, 50, 79, 0.18);
+  display: grid;
+  gap: 4px;
+  z-index: 95;
+}
+
+.hub-backup-menu button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #1A3550;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hub-backup-menu button:hover {
+  background: #EFF7FF;
+}
+
+.hub-v2-toast {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  z-index: 120;
+  background: #16324F;
+  color: #FFFFFF;
+  padding: 9px 15px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.28);
+  pointer-events: none;
+}
+
+/* Inline sizing inside typing app slim header */
+.hub-v2-inline .hub-nav-pill {
+  padding: 0 8px;
+  height: 30px;
+  font-size: 0.75rem;
+}
+.hub-v2-inline .hub-coins-badge,
+.hub-v2-inline .hub-backup-btn {
+  padding: 0 8px;
+  height: 30px;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 780px) {
+  .hub-v2-ribbon {
+    padding: 5px 10px;
+    gap: 5px;
+  }
+  .hub-nav-pill, .hub-coins-badge, .hub-backup-btn {
+    font-size: 0.72rem;
+    padding: 3px 8px;
+  }
+  .hub-v2-inline {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .hub-v2-inline .hub-nav-pill,
+  .hub-v2-inline .hub-coins-badge,
+  .hub-v2-inline .hub-backup-btn {
+    height: 28px;
+    font-size: 0.71rem;
+    padding: 0 7px;
+  }
+}
+
+@media print {
+  .hub-v2-ribbon, .hub-v2-inline, .hub-v2-toast {
+    display: none !important;
+  }
+}

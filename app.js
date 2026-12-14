@@ -6,9 +6,21 @@ const state = {
   studentClass: "",
   answers: {},      // { "secId-qId": value }
   checked: {},      // { secId: boolean }
+  wrongKeys: [],    // [ "secId-qId" ]
   showTranscripts: {}, // { qId: boolean }
   timerSeconds: 0,
   timerRunning: false
+};
+
+let activeViewMode = "section"; // 'section' | 'wrong-hunter' | 'mock-exam'
+let wrongHunterChecked = {};
+let mockSession = {
+  active: false,
+  submitted: false,
+  remainingSec: 1800,
+  items: [],
+  answers: {},
+  timerId: null
 };
 
 let timerInterval = null;
@@ -61,6 +73,7 @@ function loadState() {
     if (raw) {
       const parsed = JSON.parse(raw);
       Object.assign(state, parsed);
+      if (!Array.isArray(state.wrongKeys)) state.wrongKeys = [];
     }
   } catch (e) {
     console.warn("Could not load state:", e);
@@ -100,16 +113,20 @@ function getAllQuestions(section) {
   return [];
 }
 
-function isQuestionAnswered(section, q) {
-  const val = state.answers[qKey(section.id, q.id)];
+function isQuestionAnsweredWithMap(section, q, answerMap = state.answers) {
+  const val = answerMap[qKey(section.id, q.id)];
   if (val === undefined || val === null) return false;
   if (Array.isArray(val)) return val.length > 0;
   return String(val).trim() !== "";
 }
 
-function isQuestionCorrect(section, q) {
+function isQuestionAnswered(section, q) {
+  return isQuestionAnsweredWithMap(section, q, state.answers);
+}
+
+function isQuestionCorrectWithMap(section, q, answerMap = state.answers) {
   const key = qKey(section.id, q.id);
-  const val = state.answers[key];
+  const val = answerMap[key];
   if (val === undefined || val === null) return false;
 
   switch (section.type) {
@@ -143,6 +160,10 @@ function isQuestionCorrect(section, q) {
     default:
       return false;
   }
+}
+
+function isQuestionCorrect(section, q) {
+  return isQuestionCorrectWithMap(section, q, state.answers);
 }
 
 function getCorrectAnswerDisplay(section, q) {
@@ -200,6 +221,43 @@ function renderSidebar() {
   const nav = document.getElementById("section-nav");
   nav.innerHTML = "";
 
+  // 1. Pinned: 🔥 Săn lại câu sai
+  const huntBtn = document.createElement("button");
+  huntBtn.type = "button";
+  huntBtn.id = "nav-wrong-hunter";
+  huntBtn.className = `nav-item nav-item-hunt ${activeViewMode === "wrong-hunter" ? "active" : ""}`;
+  huntBtn.innerHTML = `
+    <span class="nav-title">🔥 Săn lại câu sai</span>
+    <span class="nav-badge" id="wrong-hunter-count">${state.wrongKeys.length}</span>
+  `;
+  huntBtn.addEventListener("click", () => {
+    stopIoeAudio();
+    activeViewMode = "wrong-hunter";
+    document.getElementById("sidebar").classList.remove("open");
+    renderAll();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  nav.appendChild(huntBtn);
+
+  // 2. Pinned: ⏱️ Thi thử 30 phút
+  const mockBtn = document.createElement("button");
+  mockBtn.type = "button";
+  mockBtn.id = "nav-mock-exam";
+  mockBtn.className = `nav-item nav-item-mock ${activeViewMode === "mock-exam" ? "active" : ""}`;
+  mockBtn.innerHTML = `
+    <span class="nav-title">⏱️ Thi thử 30 phút</span>
+    <span class="nav-badge">${mockSession.active ? (mockSession.submitted ? "Xong" : formatTime(mockSession.remainingSec)) : "25 câu"}</span>
+  `;
+  mockBtn.addEventListener("click", () => {
+    stopIoeAudio();
+    if (!mockSession.active) startNewMockSession();
+    activeViewMode = "mock-exam";
+    document.getElementById("sidebar").classList.remove("open");
+    renderAll();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  nav.appendChild(mockBtn);
+
   IOE_SECTIONS.forEach((sec) => {
     const qs = getAllQuestions(sec);
     const answeredCount = qs.filter((q) => isQuestionAnswered(sec, q)).length;
@@ -208,7 +266,7 @@ function renderSidebar() {
       : null;
 
     const btn = document.createElement("button");
-    btn.className = `nav-item ${sec.id === state.currentSectionId ? "active" : ""}`;
+    btn.className = `nav-item ${activeViewMode === "section" && sec.id === state.currentSectionId ? "active" : ""}`;
     btn.innerHTML = `
       <span class="nav-title">${sec.shortTitle}</span>
       <span class="nav-badge ${answeredCount === qs.length ? "done" : ""}">
@@ -217,6 +275,7 @@ function renderSidebar() {
     `;
     btn.addEventListener("click", () => {
       stopIoeAudio();
+      activeViewMode = "section";
       state.currentSectionId = sec.id;
       saveState();
       document.getElementById("sidebar").classList.remove("open");
@@ -245,8 +304,7 @@ function renderSectionHeader(section) {
   `;
 
   document.getElementById("check-section-btn").addEventListener("click", () => {
-    state.checked[section.id] = true;
-    saveState();
+    gradeAndSyncSections([section]);
     renderAll();
   });
 
@@ -293,8 +351,7 @@ function renderSectionFooter(section) {
     });
   }
   document.getElementById("check-section-btn-2").addEventListener("click", () => {
-    state.checked[section.id] = true;
-    saveState();
+    gradeAndSyncSections([section]);
     renderAll();
   });
 }
@@ -871,10 +928,7 @@ function renderSummaryModal() {
   `;
 
   document.getElementById("check-all-btn").addEventListener("click", () => {
-    IOE_SECTIONS.forEach((sec) => {
-      state.checked[sec.id] = true;
-    });
-    saveState();
+    gradeAndSyncSections(IOE_SECTIONS);
     renderAll();
     renderSummaryModal();
   });
@@ -965,6 +1019,7 @@ function handleImportFile(file) {
         studentClass: String(src.studentClass || ""),
         answers: src.answers || {},
         checked: src.checked || {},
+        wrongKeys: Array.isArray(src.wrongKeys) ? src.wrongKeys : [],
         showTranscripts: src.showTranscripts || {},
         timerSeconds: Number(src.timerSeconds) || 0,
         timerRunning: false
@@ -983,9 +1038,23 @@ function handleImportFile(file) {
 }
 
 function renderAll() {
+  renderSidebar();
+  if (activeViewMode === "wrong-hunter") {
+    const huntSec = { title: "🔥 Săn lại câu sai", shortTitle: "Săn câu sai", questions: [] };
+    syncPrintHeader(huntSec);
+    renderWrongHunterView();
+    updateStats();
+    return;
+  }
+  if (activeViewMode === "mock-exam") {
+    const mockSec = { title: "⏱️ Thi thử 30 phút IOE", shortTitle: "Thi thử", questions: [] };
+    syncPrintHeader(mockSec);
+    renderMockExamView();
+    updateStats();
+    return;
+  }
   const section = IOE_SECTIONS.find((s) => s.id === state.currentSectionId) || IOE_SECTIONS[0];
   syncPrintHeader(section);
-  renderSidebar();
   renderSectionHeader(section);
   renderQuestions(section);
   renderSectionFooter(section);
@@ -994,6 +1063,12 @@ function renderAll() {
 
 function init() {
   loadState();
+  if (window.HubV2) {
+    window.HubV2.mountNavBar("ioe", { mode: "ribbon", target: document.body });
+    const hs = window.HubV2.getState();
+    if (!state.studentName && hs.studentName) state.studentName = hs.studentName;
+    if (!state.studentClass && hs.studentClass) state.studentClass = hs.studentClass;
+  }
 
   const nameInput = document.getElementById("student-name");
   const classInput = document.getElementById("student-class");
@@ -1002,11 +1077,13 @@ function init() {
 
   nameInput.addEventListener("input", (e) => {
     state.studentName = e.target.value;
+    if (window.HubV2) window.HubV2.syncProfile(state.studentName, state.studentClass);
     syncPrintHeader(IOE_SECTIONS.find((s) => s.id === state.currentSectionId));
     saveState();
   });
   classInput.addEventListener("input", (e) => {
     state.studentClass = e.target.value;
+    if (window.HubV2) window.HubV2.syncProfile(state.studentName, state.studentClass);
     syncPrintHeader(IOE_SECTIONS.find((s) => s.id === state.currentSectionId));
     saveState();
   });
@@ -1043,6 +1120,8 @@ function init() {
         stopIoeAudio();
         state.answers = {};
         state.checked = {};
+        state.wrongKeys = [];
+        wrongHunterChecked = {};
         state.timerSeconds = 0;
         state.timerRunning = false;
         saveState();
@@ -1121,6 +1200,574 @@ function init() {
   syncTimerUI();
   startTimerLoop();
   renderAll();
+}
+
+function findQuestionByKey(key) {
+  const [secStr, ...rest] = String(key || "").split("-");
+  const secId = Number(secStr);
+  const qId = rest.join("-");
+  const section = IOE_SECTIONS.find((s) => s.id === secId);
+  if (!section) return null;
+  if (section.questions) {
+    const q = section.questions.find((item) => String(item.id) === qId);
+    if (q) return { section, group: null, q, key };
+  }
+  if (section.groups) {
+    for (const g of section.groups) {
+      const q = g.questions.find((item) => String(item.id) === qId);
+      if (q) return { section, group: g, q, key };
+    }
+  }
+  return null;
+}
+
+function extractWeakWordCandidates(section, q) {
+  const out = [];
+  if (section.type === "mcq" || section.type === "odd" || section.type === "grouped-mcq") {
+    const opt = String(q.options?.[q.answer] || "").trim();
+    if (opt && opt.length <= 28 && /[a-zA-Z]{2,}/.test(opt)) out.push(opt);
+  } else if (section.type === "fill" || section.type === "image-text") {
+    const ans = String(q.answers?.[0] || "").trim();
+    if (ans && ans.length <= 24 && /[a-zA-Z]{2,}/.test(ans)) out.push(ans);
+  } else if (section.type === "matching") {
+    const w = String(q.word || "").trim();
+    if (w && w.length <= 24 && /[a-zA-Z]{2,}/.test(w)) out.push(w);
+  } else if (section.type === "mistake") {
+    const fix = String(q.fix || "").trim();
+    if (fix && fix.length <= 24 && /[a-zA-Z]{2,}/.test(fix)) out.push(fix);
+  } else if (section.type === "listening") {
+    if (q.kind === "mcq") {
+      const opt = String(q.options?.[q.answer] || "").trim();
+      if (opt && opt.length <= 28 && /[a-zA-Z]{2,}/.test(opt)) out.push(opt);
+    } else if (q.kind === "text" && q.answers?.[0]) {
+      const ans = String(q.answers[0] || "").trim();
+      if (ans && ans.length <= 24 && /[a-zA-Z]{2,}/.test(ans)) out.push(ans);
+    }
+  }
+  return out;
+}
+
+function gradeAndSyncSections(sections) {
+  let coinsGained = 0;
+  let newWrongCount = 0;
+  sections.forEach((sec) => {
+    state.checked[sec.id] = true;
+    const qs = getAllQuestions(sec);
+    qs.forEach((q) => {
+      const key = qKey(sec.id, q.id);
+      if (!isQuestionAnswered(sec, q)) return;
+      if (isQuestionCorrect(sec, q)) {
+        const idx = state.wrongKeys.indexOf(key);
+        if (idx !== -1) state.wrongKeys.splice(idx, 1);
+        if (window.HubV2) {
+          const r = window.HubV2.addCoins(2, "Đúng câu IOE", "ioe-q:" + key);
+          coinsGained += r.added;
+        }
+      } else {
+        if (!state.wrongKeys.includes(key)) {
+          state.wrongKeys.push(key);
+          newWrongCount++;
+        }
+        if (window.HubV2) {
+          extractWeakWordCandidates(sec, q).forEach((w) => window.HubV2.addWeakWord(w, "ioe"));
+        }
+      }
+    });
+  });
+  saveState();
+  if (coinsGained > 0) {
+    showToast(`🪙 Tuyệt vời! Con nhận thêm +${coinsGained} Xu từ các câu làm đúng!`);
+  } else if (newWrongCount > 0) {
+    showToast(`🔥 Đã đưa ${newWrongCount} câu chưa đúng vào mục "Săn lại câu sai"!`);
+  }
+}
+
+function renderStandaloneQuestionCard(item, { answerMap, isChecked, onAnswerChange, lockOnChecked, extraFooter }) {
+  const { section, group, q } = item;
+  const key = qKey(section.id, q.id);
+  const ok = isChecked ? isQuestionCorrectWithMap(section, q, answerMap) : null;
+  const card = document.createElement("div");
+  card.className = `q-card ${isChecked ? (ok ? "correct" : "incorrect") : ""}`;
+
+  const secTag = document.createElement("div");
+  secTag.className = "q-sec-tag";
+  secTag.textContent = section.shortTitle;
+  card.appendChild(secTag);
+
+  const rawPrompt = section.type === "odd" ? "Chọn từ khác loại:"
+    : section.type === "fill" ? `${q.before} <span class="blank-slot"></span> ${q.after}`
+    : section.type === "matching" ? `<strong>${q.word}</strong>`
+    : section.type === "reorder-words" ? "Sắp xếp các từ sau thành câu đúng:"
+    : section.type === "mistake" ? q.sentence
+    : section.type === "reorder-dialogue" ? "Sắp xếp thứ tự hội thoại (1 → 4):"
+    : section.type === "listening" ? `<span style="color:var(--text-muted);font-size:0.85rem;">[${q.part}]</span><br/>${q.prompt}`
+    : q.prompt;
+
+  const top = document.createElement("div");
+  top.className = "q-top";
+  top.innerHTML = `
+    <div class="q-prompt"><span class="q-num">Câu ${q.id}</span>${rawPrompt}</div>
+    ${isChecked ? `<span class="q-status ${ok ? "ok" : "bad"}">${ok ? "✓ Đúng" : "✗ Sai"}</span>` : ""}
+  `;
+  card.appendChild(top);
+
+  // Inline image / passage context for grouped or image-text items
+  if ((group && (group.image || group.passage)) || section.image) {
+    const ctx = document.createElement("div");
+    ctx.className = "mock-context";
+    const imgSrc = (group && group.image) || section.image;
+    if (imgSrc) {
+      const img = document.createElement("img");
+      img.src = imgSrc;
+      img.alt = section.title;
+      img.addEventListener("click", () => openImageModal(imgSrc));
+      ctx.appendChild(img);
+    }
+    if (group && group.passage) {
+      const p = document.createElement("p");
+      p.style.margin = imgSrc ? "8px 0 0" : "0";
+      p.textContent = group.passage;
+      ctx.appendChild(p);
+    }
+    card.appendChild(ctx);
+  }
+
+  if (section.type === "listening") {
+    const audioBar = document.createElement("div");
+    audioBar.className = "audio-bar";
+    const play2x = document.createElement("button");
+    play2x.type = "button";
+    play2x.className = "audio-btn";
+    play2x.textContent = "🔊 Nghe 2 lần";
+    play2x.addEventListener("click", () => speakText(q.transcript, 2, 0.92, `assets/audio/ioe/q${q.id}.mp3`));
+    audioBar.appendChild(play2x);
+    card.appendChild(audioBar);
+  }
+
+  const val = answerMap[key];
+  const letters = ["A", "B", "C", "D"];
+
+  if (section.type === "mcq" || section.type === "odd" || section.type === "grouped-mcq" || (section.type === "listening" && q.kind === "mcq")) {
+    const showLetters = section.type !== "odd";
+    const grid = document.createElement("div");
+    grid.className = "options-grid";
+    q.options.forEach((optText, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      let cls = "opt-btn";
+      if (val === idx) cls += " selected";
+      if (isChecked) {
+        if (idx === q.answer) cls += " opt-correct";
+        else if (val === idx && idx !== q.answer) cls += " opt-wrong";
+      }
+      btn.className = cls;
+      btn.disabled = Boolean(lockOnChecked && isChecked);
+      btn.innerHTML = `${showLetters ? `<span class="opt-letter">${letters[idx]}</span>` : ""}<span>${optText}</span>`;
+      btn.addEventListener("click", () => {
+        answerMap[key] = idx;
+        onAnswerChange(true);
+      });
+      grid.appendChild(btn);
+    });
+    card.appendChild(grid);
+  } else if (section.type === "grouped-tf" || (section.type === "listening" && q.kind === "tf")) {
+    const grid = document.createElement("div");
+    grid.className = "options-grid";
+    [{ v: "T", label: "True (Đúng)" }, { v: "F", label: "False (Sai)" }].forEach((it) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      let cls = "opt-btn";
+      if (val === it.v) cls += " selected";
+      if (isChecked) {
+        if (it.v === q.answer) cls += " opt-correct";
+        else if (val === it.v && it.v !== q.answer) cls += " opt-wrong";
+      }
+      btn.className = cls;
+      btn.disabled = Boolean(lockOnChecked && isChecked);
+      btn.innerHTML = `<span class="opt-letter">${it.v}</span><span>${it.label}</span>`;
+      btn.addEventListener("click", () => {
+        answerMap[key] = it.v;
+        onAnswerChange(true);
+      });
+      grid.appendChild(btn);
+    });
+    card.appendChild(grid);
+  } else if (section.type === "fill" || section.type === "image-text" || section.type === "mistake" || section.type === "listening") {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = section.type === "fill" ? "inline-input" : "text-answer-input";
+    if (section.type !== "fill") input.style.width = "100%";
+    input.placeholder = section.type === "mistake" ? "VD: has" : "Nhập đáp án...";
+    input.value = val || "";
+    input.disabled = Boolean(lockOnChecked && isChecked);
+    input.addEventListener("input", (e) => {
+      answerMap[key] = e.target.value;
+      onAnswerChange(false);
+    });
+    if (section.type === "fill") card.querySelector(".blank-slot").appendChild(input);
+    else card.appendChild(input);
+  } else if (section.type === "matching") {
+    const sel = document.createElement("select");
+    sel.className = "match-select";
+    sel.disabled = Boolean(lockOnChecked && isChecked);
+    const entries = Object.entries(section.definitions || {});
+    sel.innerHTML = `<option value="">-- Chọn định nghĩa (A-T) --</option>` +
+      entries.map(([l, t]) => `<option value="${l}" ${val === l ? "selected" : ""}>${l}. ${t}</option>`).join("");
+    sel.addEventListener("change", (e) => {
+      answerMap[key] = e.target.value;
+      onAnswerChange(false);
+    });
+    card.appendChild(sel);
+  } else if (section.type === "reorder-words") {
+    const picked = Array.isArray(val) ? val : [];
+    const dropzone = document.createElement("div");
+    dropzone.className = "answer-dropzone";
+    if (!picked.length) {
+      dropzone.innerHTML = `<span style="color:var(--text-muted);font-size:0.88rem;">Nhấn các từ bên dưới để ghép câu...</span>`;
+    } else {
+      picked.forEach((wIdx, pos) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "word-chip placed";
+        chip.textContent = q.words[wIdx];
+        chip.disabled = Boolean(lockOnChecked && isChecked);
+        chip.addEventListener("click", () => {
+          const nxt = [...picked];
+          nxt.splice(pos, 1);
+          answerMap[key] = nxt;
+          onAnswerChange(true);
+        });
+        dropzone.appendChild(chip);
+      });
+    }
+    const bank = document.createElement("div");
+    bank.className = "word-bank";
+    q.words.forEach((w, idx) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = `word-chip ${picked.includes(idx) ? "used" : ""}`;
+      chip.textContent = w;
+      chip.disabled = Boolean(lockOnChecked && isChecked);
+      chip.addEventListener("click", () => {
+        answerMap[key] = [...picked, idx];
+        onAnswerChange(true);
+      });
+      bank.appendChild(chip);
+    });
+    card.append(dropzone, bank);
+  } else if (section.type === "reorder-dialogue") {
+    const order = Array.isArray(val) ? val : [0, 1, 2, 3];
+    const list = document.createElement("div");
+    list.className = "dialogue-lines";
+    order.forEach((lineIdx, pos) => {
+      const row = document.createElement("div");
+      row.className = "dialogue-line-card";
+      row.innerHTML = `<span class="order-num-badge">${pos + 1}</span><span class="line-text">${q.lines[lineIdx]}</span>
+        <div class="order-controls">
+          <button type="button" class="mini-btn up-btn" ${pos === 0 || (lockOnChecked && isChecked) ? "disabled" : ""}>▲</button>
+          <button type="button" class="mini-btn down-btn" ${pos === order.length - 1 || (lockOnChecked && isChecked) ? "disabled" : ""}>▼</button>
+        </div>`;
+      row.querySelector(".up-btn").addEventListener("click", () => {
+        const nxt = [...order];
+        [nxt[pos - 1], nxt[pos]] = [nxt[pos], nxt[pos - 1]];
+        answerMap[key] = nxt;
+        onAnswerChange(true);
+      });
+      row.querySelector(".down-btn").addEventListener("click", () => {
+        const nxt = [...order];
+        [nxt[pos + 1], nxt[pos]] = [nxt[pos], nxt[pos + 1]];
+        answerMap[key] = nxt;
+        onAnswerChange(true);
+      });
+      list.appendChild(row);
+    });
+    card.appendChild(list);
+  }
+
+  if (isChecked) {
+    const fb = document.createElement("div");
+    fb.className = `answer-feedback ${ok ? "ok" : "bad"}`;
+    fb.innerHTML = ok
+      ? "✅ Chính xác!"
+      : `❌ Chưa đúng. Đáp án đúng: <strong>${getCorrectAnswerDisplay(section, q)}</strong>`;
+    card.appendChild(fb);
+  }
+
+  if (typeof extraFooter === "function") {
+    const ef = extraFooter();
+    if (ef) card.appendChild(ef);
+  }
+  return card;
+}
+
+function checkWrongHunterKeys(keysToTest) {
+  let fixed = 0;
+  let coins = 0;
+  keysToTest.forEach((k) => {
+    const found = findQuestionByKey(k);
+    if (!found) return;
+    wrongHunterChecked[k] = true;
+    if (isQuestionCorrect(found.section, found.q)) {
+      const idx = state.wrongKeys.indexOf(k);
+      if (idx !== -1) state.wrongKeys.splice(idx, 1);
+      fixed++;
+      if (window.HubV2) {
+        const r = window.HubV2.addCoins(2, "Sửa đúng câu IOE", "ioe-q:" + k);
+        coins += r.added;
+      }
+    }
+  });
+  saveState();
+  renderAll();
+  if (fixed > 0) {
+    showToast(`🎉 Con đã sửa đúng ${fixed} câu! ${coins > 0 ? `+${coins} 🪙` : ""}`);
+  } else {
+    showToast("Vẫn còn chỗ chưa đúng — con xem gợi ý đáp án và thử lại nhé!");
+  }
+}
+
+function renderWrongHunterView() {
+  const header = document.getElementById("section-header");
+  const container = document.getElementById("questions-container");
+  const footer = document.getElementById("section-footer");
+
+  header.innerHTML = `
+    <div>
+      <h2>🔥 Săn lại câu sai (${state.wrongKeys.length} câu)</h2>
+      <p>Sửa lại những câu đã làm nhầm ở 16 dạng bài. Làm đúng lại câu nào, câu đó tự gạch khỏi danh sách!</p>
+    </div>
+    <div class="section-actions">
+      <button id="hunt-check-all-btn" class="success-btn" ${state.wrongKeys.length ? "" : "disabled"}>✓ Kiểm tra lại tất cả</button>
+    </div>
+  `;
+  document.getElementById("hunt-check-all-btn").addEventListener("click", () => {
+    checkWrongHunterKeys([...state.wrongKeys]);
+  });
+
+  container.innerHTML = "";
+  if (!state.wrongKeys.length) {
+    const empty = document.createElement("div");
+    empty.className = "hunt-empty-card";
+    empty.innerHTML = `
+      <h3 style="margin:0;color:#15803D;">🌟 Tuyệt vời! Không còn câu sai nào để săn lại!</h3>
+      <p style="margin:0;color:var(--text-muted);">Khi bé làm bài và bấm Chấm điểm ở bất kỳ dạng nào, các câu làm sai sẽ tự động xuất hiện tại đây.</p>
+    `;
+    container.appendChild(empty);
+  } else {
+    state.wrongKeys.forEach((key) => {
+      const item = findQuestionByKey(key);
+      if (!item) return;
+      const card = renderStandaloneQuestionCard(item, {
+        answerMap: state.answers,
+        isChecked: !!wrongHunterChecked[key],
+        lockOnChecked: false,
+        onAnswerChange: (shouldReRender) => {
+          wrongHunterChecked[key] = false;
+          saveState();
+          updateStats();
+          if (shouldReRender) renderAll();
+        },
+        extraFooter: () => {
+          const bar = document.createElement("div");
+          bar.className = "hunt-card-actions";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "primary-btn";
+          btn.textContent = "✓ Kiểm tra câu này";
+          btn.addEventListener("click", () => checkWrongHunterKeys([key]));
+          bar.appendChild(btn);
+          return bar;
+        }
+      });
+      container.appendChild(card);
+    });
+  }
+
+  footer.innerHTML = `<div></div><button id="hunt-back-btn" class="secondary-btn">← Quay lại phần luyện tập</button>`;
+  document.getElementById("hunt-back-btn").addEventListener("click", () => {
+    activeViewMode = "section";
+    renderAll();
+  });
+}
+
+function pickMockQuestions(count = 25) {
+  const standalone = [];
+  const contextual = [];
+  IOE_SECTIONS.forEach((sec) => {
+    if (sec.questions) {
+      sec.questions.forEach((q) => {
+        const entry = { section: sec, group: null, q, key: qKey(sec.id, q.id) };
+        if (sec.type === "mcq" || sec.type === "odd" || sec.type === "fill" || sec.type === "mistake" || sec.type === "reorder-words") {
+          standalone.push(entry);
+        } else {
+          contextual.push(entry);
+        }
+      });
+    } else if (sec.groups) {
+      sec.groups.forEach((g) => {
+        g.questions.forEach((q) => {
+          contextual.push({ section: sec, group: g, q, key: qKey(sec.id, q.id) });
+        });
+      });
+    }
+  });
+  const shuffle = (arr) => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  return [...shuffle(standalone), ...shuffle(contextual)].slice(0, count);
+}
+
+function stopMockTimer() {
+  if (mockSession.timerId) {
+    clearInterval(mockSession.timerId);
+    mockSession.timerId = null;
+  }
+}
+
+function startNewMockSession() {
+  stopMockTimer();
+  mockSession = {
+    active: true,
+    submitted: false,
+    remainingSec: 1800,
+    items: pickMockQuestions(25),
+    answers: {},
+    timerId: setInterval(() => {
+      if (!mockSession.active || mockSession.submitted) return;
+      mockSession.remainingSec = Math.max(0, mockSession.remainingSec - 1);
+      const pill = document.getElementById("mock-countdown-text");
+      if (pill) pill.textContent = formatTime(mockSession.remainingSec);
+      const navBadge = document.querySelector("#nav-mock-exam .nav-badge");
+      if (navBadge) navBadge.textContent = formatTime(mockSession.remainingSec);
+      if (mockSession.remainingSec === 0) {
+        submitMockExam();
+      }
+    }, 1000)
+  };
+}
+
+function submitMockExam() {
+  if (!mockSession.active || mockSession.submitted) return;
+  mockSession.submitted = true;
+  stopMockTimer();
+
+  let correct = 0;
+  mockSession.items.forEach((item) => {
+    if (isQuestionCorrectWithMap(item.section, item.q, mockSession.answers)) {
+      correct++;
+    } else if (isQuestionAnsweredWithMap(item.section, item.q, mockSession.answers)) {
+      if (!state.wrongKeys.includes(item.key)) state.wrongKeys.push(item.key);
+      if (window.HubV2) {
+        extractWeakWordCandidates(item.section, item.q).forEach((w) => window.HubV2.addWeakWord(w, "ioe"));
+      }
+    }
+  });
+  saveState();
+
+  const total = mockSession.items.length || 25;
+  const percent = Math.round((correct / total) * 100);
+  if (window.HubV2) {
+    window.HubV2.addCoins(15, "Hoàn thành đề thi thử IOE 30 phút", "ioe-mock-done:" + Date.now());
+    if (percent >= 80) {
+      window.HubV2.addCoins(25, "Thi thử IOE >= 80%", "ioe-mock-high:" + Date.now());
+      window.HubV2.fireConfetti();
+    }
+  }
+  if (typeof window.sendReport === "function") {
+    window.sendReport({
+      app: "IOE-Mock-30m",
+      studentName: state.studentName,
+      studentClass: state.studentClass,
+      score: correct,
+      total,
+      percent,
+      durationUsedSec: 1800 - mockSession.remainingSec,
+      finishedAt: new Date().toISOString()
+    });
+  }
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderMockExamView() {
+  if (!mockSession.active) startNewMockSession();
+  const header = document.getElementById("section-header");
+  const container = document.getElementById("questions-container");
+  const footer = document.getElementById("section-footer");
+
+  const answeredCount = mockSession.items.filter((it) => isQuestionAnsweredWithMap(it.section, it.q, mockSession.answers)).length;
+
+  header.innerHTML = `
+    <div>
+      <h2>⏱️ Thi thử IOE 30 phút (${mockSession.items.length} câu ngẫu nhiên)</h2>
+      <p>Làm bài độc lập trên bộ câu hỏi tổng hợp · Đã trả lời: <strong id="mock-answered-count">${answeredCount}/${mockSession.items.length}</strong> câu</p>
+    </div>
+    <div class="section-actions">
+      <span class="mock-timer-pill">⏱️ <span id="mock-countdown-text">${formatTime(mockSession.remainingSec)}</span></span>
+      ${mockSession.submitted ? "" : `<button id="mock-submit-btn" class="success-btn">✅ Nộp bài thi thử</button>`}
+      <button id="mock-restart-btn" class="primary-btn">🔄 Đề thi thử mới</button>
+    </div>
+  `;
+
+  if (!mockSession.submitted) {
+    document.getElementById("mock-submit-btn").addEventListener("click", submitMockExam);
+  }
+  document.getElementById("mock-restart-btn").addEventListener("click", () => {
+    startNewMockSession();
+    renderAll();
+  });
+
+  container.innerHTML = "";
+
+  if (mockSession.submitted) {
+    const correct = mockSession.items.filter((it) => isQuestionCorrectWithMap(it.section, it.q, mockSession.answers)).length;
+    const total = mockSession.items.length || 25;
+    const pct = Math.round((correct / total) * 100);
+    const banner = document.createElement("div");
+    banner.id = "mock-result-banner";
+    banner.className = `mock-banner ${pct >= 80 ? "good" : ""}`;
+    banner.innerHTML = `
+      <h3 style="margin:0;">${pct >= 80 ? "🏆 Xuất sắc!" : "📘 Đã hoàn thành đề thi thử!"}</h3>
+      <p style="margin:0;font-size:1.05rem;">Kết quả: <strong>${correct} / ${total} câu đúng (${pct}%)</strong> · Đã cộng Xu thưởng vào ví!</p>
+    `;
+    container.appendChild(banner);
+  }
+
+  mockSession.items.forEach((item, idx) => {
+    const card = renderStandaloneQuestionCard(item, {
+      answerMap: mockSession.answers,
+      isChecked: mockSession.submitted,
+      lockOnChecked: true,
+      onAnswerChange: (shouldReRender) => {
+        const cntEl = document.getElementById("mock-answered-count");
+        if (cntEl) {
+          const cnt = mockSession.items.filter((it) => isQuestionAnsweredWithMap(it.section, it.q, mockSession.answers)).length;
+          cntEl.textContent = `${cnt}/${mockSession.items.length}`;
+        }
+        if (shouldReRender) renderMockExamView();
+      }
+    });
+    const numSpan = card.querySelector(".q-num");
+    if (numSpan) numSpan.textContent = `Đề ${idx + 1}`;
+    container.appendChild(card);
+  });
+
+  footer.innerHTML = `
+    <button id="mock-exit-btn" class="secondary-btn">← Quay lại 16 dạng bài</button>
+    ${mockSession.submitted ? "" : `<button id="mock-submit-btn-2" class="success-btn">✅ Nộp bài thi thử</button>`}
+  `;
+  document.getElementById("mock-exit-btn").addEventListener("click", () => {
+    activeViewMode = "section";
+    renderAll();
+  });
+  if (!mockSession.submitted) {
+    document.getElementById("mock-submit-btn-2").addEventListener("click", submitMockExam);
+  }
 }
 
 document.addEventListener("DOMContentLoaded", init);

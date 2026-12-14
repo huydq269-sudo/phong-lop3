@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/core.css?v=3" />
 <style>
   :root {
     --bg-top: #E9F4FC;
@@ -75,7 +76,7 @@
   }
 
   .shell {
-    width: min(1120px, calc(100% - 28px));
+    width: min(1180px, calc(100% - 24px));
     margin-inline: auto;
   }
 
@@ -134,9 +135,10 @@
     border: 1.5px solid #96CEEA;
     border-bottom-width: 3px;
     font-family: var(--font-display);
-    font-size: 0.98rem;
+    font-size: 0.94rem;
     font-weight: 800;
     color: var(--ink);
+    max-width: 250px;
     transition: background-color 140ms ease, transform 120ms ease;
   }
 
@@ -958,6 +960,54 @@
     background: linear-gradient(90deg, #52C472 0%, #FFCA3A 100%);
   }
 
+  .weak-analytics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1.5px solid #CFE3F5;
+    background: #F4F9FF;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .weak-key-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #FFF1F2;
+    border: 1px solid #FDA4AF;
+    color: #9F1239;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+
+  .weak-drill-btn {
+    margin-left: auto;
+    background: linear-gradient(180deg, #FFE066 0%, #FFCA3A 100%);
+    border-color: #C98A00;
+    color: #4A3000;
+  }
+
+  .lesson-item-weak {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #FFF7ED 0%, #FEF3C7 100%);
+    border-color: #F59E0B;
+    border-width: 2px;
+  }
+
+  .lesson-item-weak:hover {
+    background: linear-gradient(135deg, #FFEDD5 0%, #FDE68A 100%);
+    border-color: #D97706;
+  }
+
   /* ==================== RESPONSIVE ==================== */
   @media (min-width: 900px) and (max-height: 780px) {
     main.shell { gap: 9px; padding-block: 9px 12px; }
@@ -1045,13 +1095,7 @@
         <span id="sound-icon" aria-hidden="true"></span>
       </button>
 
-      <div class="hub-menu">
-        <button class="tool-btn" id="hub-toggle" type="button" aria-expanded="false" aria-haspopup="true" aria-label="Mở menu chuyển sang bộ đề Toán, Tiếng Việt hoặc IOE">📚 Bộ đề ▾</button>
-        <div class="hub-dropdown" id="hub-dropdown" hidden role="menu">
-          <a href="luyen-de-hk1.html" role="menuitem">📘 Đề Toán &amp; TV HK1</a>
-          <a href="index.html" role="menuitem">🇬🇧 Luyện thi IOE Tiếng Anh</a>
-        </div>
-      </div>
+      <div id="hub-v2-mount"></div>
     </div>
   </div>
 </header>
@@ -1168,9 +1212,12 @@
     <h2 id="dialog-title">Chọn bài luyện</h2>
     <button class="tool-btn" id="close-lessons" type="button">Đóng</button>
   </div>
+  <div class="weak-analytics" id="weak-analytics"></div>
   <div class="lesson-list" id="lesson-list"></div>
 </dialog>
 
+<script src="assets/core.js?v=3"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
 <script>
   'use strict';
 
@@ -1346,7 +1393,40 @@
   let overlayCurrentPose = null;
   let overlayAnimFrame = null;
   let lastTargetKey = null;
+  let dynamicSession = null;
   let state = load();
+
+  function createDynamicSession({ id, title, telex, rawLines }) {
+    const cleanLines = (rawLines || []).map(s => String(s || '').trim()).filter(Boolean);
+    const exercise = telex
+      ? makeExercise(cleanLines.map(makeTelexLine).filter(l => l.steps.length > 0))
+      : makeExercise(cleanLines.map(text => ({
+          text,
+          steps: [...text].map((key, index) => ({ key, index })),
+          lastStep: [...text].map((_, index) => index)
+        })).filter(l => l.steps.length > 0));
+    if (!exercise.lines.length) return null;
+    return {
+      id,
+      title,
+      telex: Boolean(telex),
+      rawLines: cleanLines,
+      seed: Date.now(),
+      exercise,
+      progress: { positions: [0], hits: [0], misses: [0], completed: [false] }
+    };
+  }
+
+  function startDynamicLesson(cfg) {
+    const created = createDynamicSession(cfg);
+    if (!created) return false;
+    dynamicSession = created;
+    clearWrongKey();
+    render(false);
+    if (byId('lessons').open) byId('lessons').close();
+    focusPractice();
+    return true;
+  }
 
   function makeExercise(lines) {
     return { lines, length: lines.reduce((sum, line) => sum + line.steps.length, 0) };
@@ -1432,7 +1512,49 @@
     osc.stop(now + duration + 0.02);
   }
 
-  function playSuccessSound() { playTone(587.33, 0.06, 'triangle', 0.065); }
+  function playSuccessSound() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      // Soft mechanical switch bottom-out thock
+      const osc = ctx.createOscillator();
+      const thockGain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(135, now + 0.042);
+      thockGain.gain.setValueAtTime(0.001, now);
+      thockGain.gain.linearRampToValueAtTime(0.08, now + 0.004);
+      thockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.052);
+      osc.connect(thockGain);
+      thockGain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.06);
+
+      // Crisp filtered click transient
+      const bufLen = Math.max(128, Math.floor(ctx.sampleRate * 0.014));
+      const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufLen; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1900, now);
+      filter.Q.setValueAtTime(1.4, now);
+      const clickGain = ctx.createGain();
+      clickGain.gain.setValueAtTime(0.055, now);
+      clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.015);
+      noise.connect(filter);
+      filter.connect(clickGain);
+      clickGain.connect(ctx.destination);
+      noise.start(now);
+    } catch (_) {
+      playTone(587.33, 0.06, 'triangle', 0.065);
+    }
+  }
   function playWrongSound() { playTone(210, 0.10, 'sine', 0.07); }
   function playFinishFanfare() {
     playTone(523.25, 0.12, 'triangle', 0.085, 0);
@@ -1887,13 +2009,30 @@
     const telex = Boolean(telexExercises[index] && (state.vietnamese || lessons[index].telexOnly));
     return {
       index,
+      isDynamic: false,
+      title: `Bài ${index + 1}: ${lessons[index].title}`,
       telex,
       exercise: telex ? telexExercises[index] : plainExercises[index],
       progress: telex ? state.telex : state
     };
   }
 
-  function currentLine(game = getGame(state.lesson)) {
+  function currentGame() {
+    if (dynamicSession) {
+      return {
+        index: 0,
+        isDynamic: true,
+        id: dynamicSession.id,
+        title: dynamicSession.title,
+        telex: dynamicSession.telex,
+        exercise: dynamicSession.exercise,
+        progress: dynamicSession.progress
+      };
+    }
+    return getGame(state.lesson);
+  }
+
+  function currentLine(game = currentGame()) {
     let offset = game.progress.positions[game.index];
     for (const [index, line] of game.exercise.lines.entries()) {
       if (offset < line.steps.length) return { ...line, index, offset, step: line.steps[offset] };
@@ -1948,8 +2087,8 @@
 
   function render(animateCar = false) {
     clearTimeout(nativeInputTimer);
-    const lesson = lessons[state.lesson];
-    const game = getGame(state.lesson);
+    const game = currentGame();
+    const lesson = game.isDynamic ? { title: game.title, telexOnly: game.telex, poems: null } : lessons[state.lesson];
     const total = game.exercise.length;
     const position = game.progress.positions[game.index];
     const ratio = total ? position / total : 0;
@@ -1958,18 +2097,20 @@
     const finger = fingerByKey.get(key);
     const acc = accuracyPercent(game);
 
-    byId('lesson-title').textContent = `Bài ${state.lesson + 1}: ${lesson.title}`;
+    byId('lesson-title').textContent = game.isDynamic ? game.title : `Bài ${state.lesson + 1}: ${lesson.title}`;
     byId('count').textContent = `${position} / ${total}`;
     byId('count').setAttribute('aria-label', `${position} trên ${total} phím gõ đúng`);
     byId('accuracy').textContent = `${acc}%`;
-    byId('typing-mode').hidden = !telexExercises[game.index];
+    byId('typing-mode').hidden = game.isDynamic || !telexExercises[game.index];
     const modeButton = byId('toggle-telex');
-    modeButton.hidden = Boolean(lesson.telexOnly);
+    modeButton.hidden = game.isDynamic || Boolean(lesson.telexOnly);
     modeButton.setAttribute('aria-pressed', String(game.telex));
     modeButton.textContent = game.telex ? 'Có dấu · Telex' : 'Không dấu';
-    byId('typing-instruction').textContent = game.telex
-      ? 'Theo phím sáng. Gõ dấu thanh cuối mỗi tiếng.'
-      : 'Bấm nút Không dấu để chuyển sang gõ có dấu.';
+    byId('typing-instruction').textContent = game.isDynamic
+      ? 'Bài luyện riêng theo từ yếu / phím yếu của bé.'
+      : game.telex
+        ? 'Theo phím sáng. Gõ dấu thanh cuối mỗi tiếng.'
+        : 'Bấm nút Không dấu để chuyển sang gõ có dấu.';
 
     const car = byId('car');
     car.classList.toggle('driving', animateCar);
@@ -1988,8 +2129,10 @@
     if (!line) {
       const stars = lessonStarCount(game);
       byId('finish-copy').textContent = `Bé gõ đúng ${total} phím · Chính xác ${acc}% · ${'★'.repeat(stars)}`;
-      byId('next').textContent = lesson.telexOnly ? 'Luyện thơ'
-        : lessons[game.index + 1]?.telexOnly ? 'Chọn bài khác' : 'Bài tiếp theo';
+      byId('next').textContent = game.isDynamic
+        ? 'Chọn bài khác'
+        : lesson.telexOnly ? 'Luyện thơ'
+          : lessons[game.index + 1]?.telexOnly ? 'Chọn bài khác' : 'Bài tiếp theo';
       return;
     }
 
@@ -2054,14 +2197,17 @@
   }
 
   function focusPractice() {
-    const game = getGame(state.lesson);
+    const game = currentGame();
     const line = currentLine(game);
     byId(!line ? 'finish-title' : game.telex ? 'telex-input' : 'practice').focus({ preventScroll: true });
   }
 
   function recordWrong(game, key, expected) {
     game.progress.misses[game.index] += 1;
-    save();
+    if (!game.isDynamic) save();
+    if (window.HubV2 && expected && expected.length === 1 && expected !== ' ') {
+      window.HubV2.recordWeakKey(expected.toLowerCase());
+    }
     byId('accuracy').textContent = accuracyPercent(game) + '%';
     const wrong = keyNodes.get(key);
     wrong?.classList.add('wrong');
@@ -2071,7 +2217,7 @@
   }
 
   function handleKeyInput(rawKey) {
-    const game = getGame(state.lesson);
+    const game = currentGame();
     const line = currentLine(game);
     if (!line || byId('lessons').open) return;
 
@@ -2093,11 +2239,30 @@
     progress.hits[index] += count;
     const finished = progress.positions[index] === game.exercise.length;
     if (finished) progress.completed[index] = true;
-    save();
+    if (!game.isDynamic) save();
 
     triggerCarBounce();
-    if (finished) playFinishFanfare();
-    else playSuccessSound();
+    if (finished) {
+      playFinishFanfare();
+      if (window.HubV2) {
+        window.HubV2.fireConfetti();
+        if (game.isDynamic && dynamicSession) {
+          const reward = window.HubV2.addCoins(
+            10,
+            `Hoàn thành ${game.title}`,
+            `typing-dyn:${dynamicSession.id}:${dynamicSession.seed}`
+          );
+          if (reward.added > 0) window.HubV2.showToast(`🎉 Hoàn thành bài luyện! +${reward.added} 🪙`);
+        } else {
+          const reward = window.HubV2.addCoins(
+            20,
+            `Hoàn thành ${lessons[index].title}`,
+            `typing-done:${game.telex ? 'telex' : 'plain'}:${index}`
+          );
+          if (reward.added > 0) window.HubV2.showToast(`🎉 Hoàn thành ${lessons[index].title}! +${reward.added} 🪙`);
+        }
+      }
+    } else playSuccessSound();
 
     render(true);
     if (finished) byId('finish-title').focus({ preventScroll: true });
@@ -2105,7 +2270,7 @@
 
   function readTelexInput(data) {
     clearTimeout(nativeInputTimer);
-    const game = getGame(state.lesson);
+    const game = currentGame();
     const line = currentLine(game);
     if (!game.telex || !line || byId('lessons').open) return;
 
@@ -2139,6 +2304,7 @@
   }
 
   function chooseLesson(index) {
+    dynamicSession = null;
     clearWrongKey();
     state.lesson = index;
     save();
@@ -2147,13 +2313,74 @@
     focusPractice();
   }
 
+  function buildWeakWordsLines(weakList) {
+    const words = weakList
+      .slice(0, 12)
+      .map(item => String(item.word || '').trim().toLowerCase().replace(/[^\p{L}]/gu, ''))
+      .filter(Boolean);
+    if (!words.length) return { rawLines: [], telex: false };
+    const hasAccent = words.some(w => /[^\x00-\x7F]/.test(w));
+    const lines = [];
+    for (let i = 0; i < words.length; i += 4) {
+      lines.push(words.slice(i, i + 4).join(' '));
+    }
+    if (lines.length === 1 && lines[0].length < 18) lines.push(lines[0]);
+    return { rawLines: lines, telex: hasAccent };
+  }
+
+  function buildWeakKeysLines(topKeys) {
+    const chars = topKeys
+      .map(it => String(it.key || '').toLowerCase())
+      .filter(ch => ch.length === 1 && keyNodes.has(ch) && ch !== ' ');
+    if (!chars.length) return [];
+    const lines = [];
+    const line1 = chars.map(ch => ch.repeat(3)).join(' ');
+    const pairs = chars.map((ch, i) => ch + chars[(i + 1) % chars.length] + ch).join(' ');
+    lines.push(line1, pairs);
+    return lines;
+  }
+
   function openLessons() {
+    const analytics = byId('weak-analytics');
+    const topWeakKeys = window.HubV2 ? window.HubV2.getTopWeakKeys(5) : [];
+    analytics.replaceChildren();
+    if (topWeakKeys.length) {
+      const lbl = document.createElement('span');
+      lbl.textContent = '📊 Top 5 phím hay gõ nhầm:';
+      analytics.append(lbl);
+      for (const item of topWeakKeys) {
+        const pill = document.createElement('span');
+        pill.className = 'weak-key-pill';
+        pill.textContent = `${item.key.toUpperCase()} (${item.count})`;
+        analytics.append(pill);
+      }
+      const drillBtn = document.createElement('button');
+      drillBtn.type = 'button';
+      drillBtn.id = 'drill-weak-keys-btn';
+      drillBtn.className = 'tool-btn weak-drill-btn';
+      drillBtn.textContent = '🎯 Luyện 5 phím này';
+      drillBtn.addEventListener('click', () => {
+        const rawLines = buildWeakKeysLines(topWeakKeys);
+        startDynamicLesson({
+          id: 'weak-keys',
+          title: '🎯 Luyện 5 phím hay gõ nhầm',
+          telex: false,
+          rawLines
+        });
+      });
+      analytics.append(drillBtn);
+    } else {
+      const emptyNote = document.createElement('span');
+      emptyNote.textContent = '📊 Chưa ghi nhận phím hay gõ nhầm — bé tiếp tục luyện nhé!';
+      analytics.append(emptyNote);
+    }
+
     const list = byId('lesson-list');
     const items = lessons.map((lesson, i) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'lesson-item';
-      if (i === state.lesson) btn.setAttribute('aria-current', 'true');
+      if (!dynamicSession && i === state.lesson) btn.setAttribute('aria-current', 'true');
 
       const game = getGame(i);
       const pos = game.progress.positions[i];
@@ -2189,7 +2416,39 @@
       heading.textContent = 'Luyện thơ lớp 3';
       items.splice(firstPoem, 0, heading);
     }
-    list.replaceChildren(guide, ...items);
+
+    const finalChildren = [];
+    const weakWords = window.HubV2 ? window.HubV2.getWeakWords() : [];
+    if (weakWords.length) {
+      const weakPlan = buildWeakWordsLines(weakWords);
+      if (weakPlan.rawLines.length) {
+        const weakBtn = document.createElement('button');
+        weakBtn.type = 'button';
+        weakBtn.id = 'btn-weak-words-lesson';
+        weakBtn.className = 'lesson-item lesson-item-weak';
+        if (dynamicSession?.id === 'weak-words') weakBtn.setAttribute('aria-current', 'true');
+        weakBtn.innerHTML = `
+          <div class="lesson-item-meta">
+            <span>🔥 Từ yếu liên thông (Tiếng Việt &amp; IOE)</span>
+            <span>${Math.min(12, weakWords.length)} từ · ${weakPlan.telex ? 'Gõ Telex' : 'Không dấu'}</span>
+          </div>
+          <b>🔥 Gõ lại từ vừa sai</b>
+          <div class="lesson-poem-meta">${weakWords.slice(0, 6).map(w => w.word).join(' · ')}</div>
+        `;
+        weakBtn.addEventListener('click', () => {
+          startDynamicLesson({
+            id: 'weak-words',
+            title: '🔥 Gõ lại từ vừa sai',
+            telex: weakPlan.telex,
+            rawLines: weakPlan.rawLines
+          });
+        });
+        finalChildren.push(weakBtn);
+      }
+    }
+
+    finalChildren.push(guide, ...items);
+    list.replaceChildren(...finalChildren);
     byId('lessons').showModal();
     list.querySelector('[aria-current="true"]')?.focus();
   }
@@ -2208,7 +2467,7 @@
   });
 
   document.addEventListener('keydown', e => {
-    const game = getGame(state.lesson);
+    const game = currentGame();
     const line = currentLine(game);
     if (!line || byId('lessons').open || e.defaultPrevented ||
         e.ctrlKey || e.altKey || e.metaKey) return;
@@ -2263,13 +2522,23 @@
     chooseLesson(state.lesson);
   });
   byId('next').addEventListener('click', () => {
-    if (lessons[state.lesson].telexOnly) {
+    if (dynamicSession) {
+      openLessons();
+    } else if (lessons[state.lesson].telexOnly) {
       state.vietnamese = true;
       chooseLesson(lessons.findIndex(lesson => lesson.poems));
     } else if (lessons[state.lesson + 1]?.telexOnly) openLessons();
     else chooseLesson(state.lesson + 1);
   });
   byId('replay').addEventListener('click', () => {
+    if (dynamicSession) {
+      dynamicSession.progress = { positions: [0], hits: [0], misses: [0], completed: [false] };
+      dynamicSession.seed = Date.now();
+      clearWrongKey();
+      render(false);
+      focusPractice();
+      return;
+    }
     const { index, progress } = getGame(state.lesson);
     progress.positions[index] = 0;
     progress.hits[index] = 0;
@@ -2278,26 +2547,15 @@
     chooseLesson(index);
   });
 
-  byId('hub-toggle').addEventListener('click', (e) => {
-    e.stopPropagation();
-    const dd = byId('hub-dropdown');
-    const willOpen = dd.hidden;
-    dd.hidden = !willOpen;
-    byId('hub-toggle').setAttribute('aria-expanded', String(willOpen));
-  });
-  document.addEventListener('click', () => {
-    const dd = byId('hub-dropdown');
-    if (dd && !dd.hidden) {
-      dd.hidden = true;
-      byId('hub-toggle').setAttribute('aria-expanded', 'false');
-    }
-  });
+  if (window.HubV2) {
+    window.HubV2.mountNavBar('typing', { mode: 'inline', target: byId('hub-v2-mount') });
+  }
 
   makeKeyboard();
   updateSoundButton();
   updateHandsButton();
   render(false);
-  if (getGame(state.lesson).telex && currentLine()) focusPractice();
+  if (currentGame().telex && currentLine()) focusPractice();
 
   const stageEl = byId('keyboard-stage');
   if (typeof ResizeObserver !== 'undefined' && stageEl) {
