@@ -1,0 +1,2312 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bé tập lái - Luyện gõ 10 ngón</title>
+<link rel="icon" href="data:," />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-top: #E9F4FC;
+    --bg-bottom: #F6FAFF;
+    --surface: #FFFFFF;
+    --ink: #16324F;
+    --muted: #526E8A;
+    --border-soft: #C4DFF2;
+    --border-accent: #8BC8E8;
+    --gold: #FFCA3A;
+    --gold-edge: #B87B00;
+    --mint: #57BD73;
+    --coral: #DF4B3B;
+
+    /* 10-finger pastel columns */
+    --k-pink-bg: #FDD9D9;
+    --k-pink-bd: #E5A0A0;
+    --k-blue-bg: #CBE9FC;
+    --k-blue-bd: #80C0E6;
+    --k-green-bg: #CFF2D8;
+    --k-green-bd: #7EC993;
+    --k-yellow-bg: #FDEBA8;
+    --k-yellow-bd: #E2BC4F;
+    --k-purple-bg: #E3DBFC;
+    --k-purple-bd: #AE9DE8;
+    --k-neutral-bg: #F1F6FB;
+    --k-neutral-bd: #BDD0E2;
+
+    --font-display: "Baloo 2", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-ui: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --shadow-card: 0 6px 20px rgba(22, 50, 79, 0.07);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.4;
+    overflow-x: hidden;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+  }
+
+  button:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 3px solid #2A85D2;
+    outline-offset: 2px;
+  }
+
+  .shell {
+    width: min(1120px, calc(100% - 28px));
+    margin-inline: auto;
+  }
+
+  /* ==================== SLIM TOP BAR ==================== */
+  .topbar {
+    position: relative;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1.5px solid #D6E9F7;
+  }
+
+  .topbar-inner {
+    min-height: 52px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding-block: 5px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-logo {
+    width: 38px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.28rem;
+    font-weight: 800;
+    line-height: 1;
+    color: #FFB81C;
+    -webkit-text-stroke: 1.1px var(--ink);
+    text-shadow: 0 1.5px 0 var(--ink);
+    white-space: nowrap;
+  }
+
+  .lesson-picker-btn {
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: #F4FAFF;
+    border: 1.5px solid #96CEEA;
+    border-bottom-width: 3px;
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: var(--ink);
+    transition: background-color 140ms ease, transform 120ms ease;
+  }
+
+  .lesson-picker-btn:hover {
+    background: #E8F5FF;
+  }
+
+  .lesson-picker-btn:active {
+    transform: translateY(1px);
+  }
+
+  .lesson-picker-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .header-tools {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1.5px solid var(--border-soft);
+    border-bottom-width: 3px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    transition: background-color 140ms ease, transform 120ms ease, border-color 140ms ease;
+  }
+
+  .tool-btn:hover {
+    background: #F0F8FF;
+    border-color: #7AC4E8;
+  }
+
+  .tool-btn:active {
+    transform: translateY(1px);
+  }
+
+  .tool-btn[aria-pressed="false"] {
+    background: #F3F7FB;
+    color: var(--muted);
+    border-color: #CFDCE8;
+  }
+
+  .hub-menu {
+    position: relative;
+  }
+
+  .hub-dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    min-width: 205px;
+    background: #FFFFFF;
+    border: 1.5px solid var(--border-accent);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 12px 28px rgba(22, 50, 79, 0.16);
+    display: grid;
+    gap: 4px;
+    z-index: 60;
+  }
+
+  .hub-dropdown a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--ink);
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+
+  .hub-dropdown a:hover {
+    background: #EFF7FF;
+  }
+
+  /* ==================== MAIN WORKSPACE ==================== */
+  main.shell {
+    display: grid;
+    gap: 12px;
+    padding-block: 12px 16px;
+  }
+
+  /* ==================== COMPACT ROAD PROGRESS STRIP ==================== */
+  .track-bar {
+    position: relative;
+    height: 76px;
+    border-radius: 18px;
+    border: 1.5px solid #A4D3EC;
+    overflow: hidden;
+    background: linear-gradient(180deg, #B5E4FA 0%, #DCF3FD 62%, #E8F7FE 100%);
+    box-shadow: var(--shadow-card);
+  }
+
+  .track-bg-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  .track-stats {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(4px);
+    border: 1px solid #C4E2F3;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .track-acc {
+    color: #1F8745;
+  }
+
+  .road-strip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    height: 28px;
+    background: linear-gradient(180deg, #4F6378 0%, #3A4D61 100%);
+    border-top: 2.5px solid #758CA3;
+    border-bottom: 2.5px solid #2A3A4A;
+    z-index: 3;
+  }
+
+  .road-strip::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    right: 54px;
+    top: 10px;
+    height: 3px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(90deg, #FFD447 0 20px, transparent 20px 38px);
+    opacity: 0.9;
+  }
+
+  .road-grass {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 9px;
+    background: #67BE74;
+    z-index: 4;
+  }
+
+  .finish-checkers {
+    position: absolute;
+    right: 34px;
+    top: 0;
+    bottom: 0;
+    width: 14px;
+    background: conic-gradient(#FFFFFF 25%, #1E2E3E 0 50%, #FFFFFF 0 75%, #1E2E3E 0) 0 0 / 7px 7px;
+    transform: skewX(16deg);
+  }
+
+  .finish-flag {
+    position: absolute;
+    right: 16px;
+    bottom: 28px;
+    width: 34px;
+    height: 38px;
+    z-index: 5;
+  }
+
+  .drive-lane {
+    position: absolute;
+    inset: 0 64px 0 46px;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .car-wrap {
+    position: absolute;
+    bottom: 5px;
+    left: var(--position, 0%);
+    width: 78px;
+    transform: translateX(-50%);
+  }
+
+  .car-wrap.driving {
+    transition: left 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .car-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 2px 3px rgba(22, 50, 79, 0.25));
+    transform-origin: center bottom;
+  }
+
+  .car-wrap.bounce .car-svg {
+    animation: carHop 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .car-puff {
+    position: absolute;
+    left: -10px;
+    bottom: 6px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    opacity: 0;
+  }
+
+  .car-wrap.bounce .car-puff {
+    animation: puffOut 280ms ease-out;
+  }
+
+  @keyframes carHop {
+    0% { transform: translateY(0); }
+    45% { transform: translateY(-3px) rotate(-1.2deg); }
+    100% { transform: translateY(0); }
+  }
+
+  @keyframes puffOut {
+    0% { opacity: 0.9; transform: translate(0, 0) scale(0.5); }
+    100% { opacity: 0; transform: translate(-18px, -6px) scale(1.5); }
+  }
+
+  /* ==================== FOCUSED TYPING BOX ==================== */
+  .prompt-card {
+    background: var(--surface);
+    border: 2px solid var(--border-accent);
+    border-radius: 20px;
+    padding: 14px 20px 16px;
+    box-shadow: var(--shadow-card);
+    outline: none;
+  }
+
+  .prompt-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .finger-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #FFF9E2;
+    border: 1.5px solid #F0CB63;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .finger-chip-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 1.5px solid var(--gold-edge);
+  }
+
+  .poem-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #204A70;
+    background: #F1F8FF;
+    border: 1px solid #CBE3F6;
+    border-radius: 10px;
+    padding: 2px 12px;
+  }
+
+  .poem-instruction {
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .typing-mode {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .typing-mode .tool-btn[aria-pressed="true"] {
+    background: #FFF3C6;
+    border-color: var(--gold-edge);
+  }
+
+  .typed-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 740px;
+    margin: 6px auto 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .typed-line input {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 9px;
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    background: var(--surface-soft);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .typed-line input:focus {
+    outline: 2px solid var(--border-accent);
+    outline-offset: 1px;
+  }
+
+  .round-pill {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .target {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 4px 6px;
+    min-height: 76px;
+  }
+
+  .target.compact {
+    gap: 5px;
+    padding: 14px 2px 4px;
+    min-height: 62px;
+  }
+
+  .target.compact .letter {
+    min-width: 35px;
+    height: 44px;
+    padding-inline: 5px;
+    font-size: 1.4rem;
+    border-radius: 11px;
+    border-bottom-width: 4px;
+  }
+
+  .target.compact .letter.space {
+    min-width: 28px;
+    font-size: 1.05rem;
+  }
+
+  .letter {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    min-width: 52px;
+    height: 56px;
+    padding-inline: 8px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F4F9FE 100%);
+    border: 2px solid #C2DAED;
+    border-bottom: 5px solid #A4C4DD;
+    font-family: var(--font-display);
+    font-size: 1.95rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--ink);
+    box-shadow: 0 3px 6px rgba(22, 50, 79, 0.06);
+    transition: transform 130ms ease, background-color 130ms ease, border-color 130ms ease;
+  }
+
+  .letter.space {
+    min-width: 46px;
+    font-size: 1.35rem;
+    color: #5C7A96;
+  }
+
+  .letter.done {
+    background: linear-gradient(180deg, #ECFBF0 0%, #D9F5E1 100%);
+    border-color: var(--mint);
+    border-bottom-color: #42A35C;
+    color: #1A6E3A;
+  }
+
+  .letter-check {
+    position: absolute;
+    right: -5px;
+    bottom: -6px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #36A654;
+    border: 2px solid #FFFFFF;
+    display: grid;
+    place-items: center;
+  }
+
+  .letter.now {
+    background: var(--gold);
+    border-color: var(--gold-edge);
+    color: var(--ink);
+    transform: translateY(-2px) scale(1.06);
+    box-shadow: 0 0 0 4px rgba(255, 202, 58, 0.36), 0 6px 14px rgba(184, 123, 0, 0.24);
+  }
+
+  .now-arrow {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 18px;
+    height: 18px;
+    animation: arrowBob 720ms ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+
+  @keyframes arrowBob {
+    from { transform: translateX(-50%) translateY(0); }
+    to { transform: translateX(-50%) translateY(-4px); }
+  }
+
+  .alert-line {
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--coral);
+  }
+
+  /* Victory Finish Panel */
+  .finish-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 22px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #EDFAF1 0%, #FFFBE6 100%);
+    border: 2.5px solid var(--mint);
+    box-shadow: var(--shadow-card);
+  }
+
+  .finish-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .finish-trophy-svg {
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+  }
+
+  .finish-text h3 {
+    margin: 0 0 2px;
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #187A3F;
+  }
+
+  .finish-text p {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .finish-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .cta-btn {
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 13px;
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    font-weight: 800;
+    background: #FFFFFF;
+    border: 2px solid var(--border-soft);
+    border-bottom: 4px solid #96BDD8;
+    color: var(--ink);
+  }
+
+  .cta-btn:hover { background: #F0F8FF; }
+  .cta-btn:active { transform: translateY(2px); }
+
+  .cta-btn.primary {
+    background: linear-gradient(180deg, #4BC272 0%, #34A85B 100%);
+    border-color: #268947;
+    border-bottom-color: #1D6E38;
+    color: #FFFFFF;
+  }
+
+  /* ==================== HERO KEYBOARD + SLEEK TRANSLUCENT HANDS ==================== */
+  .keyboard-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 22px;
+    padding: 16px 18px 18px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .keyboard-stage {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    max-width: 980px;
+    margin-inline: auto;
+  }
+
+  .keyboard-tray {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding: 14px 14px 16px;
+    border-radius: 18px;
+    background: #F0F7FC;
+    border: 1.5px solid #D2E4F2;
+    box-shadow: inset 0 -4px 0 #DBEAF5;
+    transition: padding-bottom 180ms ease;
+  }
+
+  .keyboard-stage.show-hands .keyboard-tray {
+    padding-bottom: 66px;
+  }
+
+  .key-row {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    width: 100%;
+  }
+
+  kbd {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 54px;
+    min-width: 0;
+    flex: 1 1 56px;
+    max-width: 68px;
+    border-radius: 11px;
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--ink);
+    background: var(--k-neutral-bg);
+    border: 1.5px solid var(--k-neutral-bd);
+    border-bottom: 4px solid var(--k-neutral-bd);
+    user-select: none;
+    cursor: pointer;
+    box-shadow: 0 2px 3px rgba(22, 50, 79, 0.06);
+    transition: transform 85ms ease, box-shadow 130ms ease;
+  }
+
+  kbd.deco {
+    cursor: default;
+    opacity: 0.65;
+    font-size: 0.86rem;
+  }
+
+  .key-label {
+    position: relative;
+    top: -0.12em;
+    line-height: 1;
+  }
+
+  kbd.active .key-label {
+    z-index: 7;
+  }
+
+  kbd.w-12 { flex: 1.25 1 68px; max-width: 84px; }
+  kbd.w-15 { flex: 1.55 1 84px; max-width: 104px; }
+  kbd.w-18 { flex: 1.9 1 102px; max-width: 126px; }
+  kbd.w-space {
+    flex: 5.5 1 290px;
+    max-width: 375px;
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  kbd[data-col="pink"] { background: var(--k-pink-bg); border-color: var(--k-pink-bd); }
+  kbd[data-col="blue"] { background: var(--k-blue-bg); border-color: var(--k-blue-bd); }
+  kbd[data-col="green"] { background: var(--k-green-bg); border-color: var(--k-green-bd); }
+  kbd[data-col="yellow"] { background: var(--k-yellow-bg); border-color: var(--k-yellow-bd); }
+  kbd[data-col="purple"] { background: var(--k-purple-bg); border-color: var(--k-purple-bd); }
+
+  kbd:not(.deco):not(.active):hover {
+    filter: brightness(0.97);
+  }
+
+  kbd.pressed {
+    transform: translateY(2px);
+    border-bottom-width: 2px;
+  }
+
+  /* Tactile bumps on F and J */
+  kbd.home::after {
+    content: "";
+    position: absolute;
+    bottom: 5px;
+    width: 16px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--ink);
+  }
+
+  kbd.active {
+    background: var(--gold);
+    border-color: var(--gold-edge);
+    color: var(--ink);
+    transform: none;
+    box-shadow: 0 0 0 3.5px rgba(255, 202, 58, 0.48), 0 5px 12px rgba(184, 123, 0, 0.28);
+  }
+
+  kbd.wrong {
+    background: #FFC6C0 !important;
+    border-color: #D14334 !important;
+    color: #7A180F !important;
+    animation: keyShake 200ms ease-in-out;
+  }
+
+  @keyframes keyShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  /* Sleek Seamless Translucent Hands SVG */
+  .hands-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 6;
+    overflow: visible;
+    opacity: 1;
+    transition: opacity 180ms ease;
+  }
+
+  .keyboard-stage:not(.show-hands) .hands-overlay {
+    opacity: 0;
+  }
+
+  .tip-pulse {
+    fill: none;
+    stroke: #C48200;
+    stroke-width: 2.2;
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: tipPulse 1.15s ease-in-out infinite;
+  }
+
+  @keyframes tipPulse {
+    0%, 100% { transform: scale(0.95); opacity: 0.85; }
+    50% { transform: scale(1.16); opacity: 0.3; }
+  }
+
+  .storage-message {
+    color: var(--coral);
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  /* ==================== LESSON PICKER MODAL ==================== */
+  dialog {
+    width: min(660px, calc(100% - 28px));
+    max-height: calc(100dvh - 36px);
+    padding: 20px;
+    border-radius: 22px;
+    border: 2px solid var(--border-accent);
+    background: #F8FCFF;
+    color: var(--ink);
+    box-shadow: 0 20px 50px rgba(22, 50, 79, 0.28);
+  }
+
+  dialog::backdrop {
+    background: rgba(22, 50, 79, 0.46);
+    backdrop-filter: blur(4px);
+  }
+
+  .dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .dialog-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+
+  .lesson-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .lesson-group-title {
+    grid-column: 1 / -1;
+    margin: 4px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-soft);
+    color: var(--ink);
+    font-size: 0.94rem;
+  }
+
+  .lesson-poem-meta {
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+
+  .lesson-item {
+    display: grid;
+    gap: 5px;
+    padding: 11px 13px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    border: 1.5px solid var(--border-soft);
+    text-align: left;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .lesson-item:hover {
+    background: #F0F8FF;
+    border-color: #7AC4E8;
+  }
+
+  .lesson-item[aria-current="true"] {
+    border-color: #2D8AD6;
+    border-width: 2px;
+    background: #E8F4FF;
+  }
+
+  .lesson-item-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--muted);
+  }
+
+  .lesson-item-meta.done { color: #1F8A47; }
+
+  .lesson-item b {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .lesson-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: #E2EEF7;
+    overflow: hidden;
+  }
+
+  .lesson-bar > i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #52C472 0%, #FFCA3A 100%);
+  }
+
+  /* ==================== RESPONSIVE ==================== */
+  @media (min-width: 900px) and (max-height: 780px) {
+    main.shell { gap: 9px; padding-block: 9px 12px; }
+    .track-bar { height: 64px; }
+    .prompt-card { padding: 10px 16px 12px; }
+    .target { padding: 12px 4px 4px; min-height: 62px; }
+    .letter { min-width: 44px; height: 48px; font-size: 1.7rem; }
+    .keyboard-card { padding: 11px 14px 13px; }
+    .keyboard-tray { padding: 10px 10px 12px; gap: 5px; }
+    .keyboard-stage.show-hands .keyboard-tray { padding-bottom: 54px; }
+    kbd { height: 46px; font-size: 1.4rem; }
+  }
+
+  @media (max-width: 780px) {
+    .topbar-inner {
+      grid-template-columns: 1fr auto;
+      row-gap: 6px;
+    }
+    .brand-logo { width: 30px; height: 26px; }
+    .brand h1 { font-size: 0.96rem; }
+    .header-tools { gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .tool-btn { padding: 0 8px; font-size: 0.72rem; height: 30px; }
+    .lesson-picker-btn {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-self: stretch;
+      justify-content: center;
+    }
+    .keyboard-card { padding: 10px 8px; }
+    .keyboard-tray { padding: 8px 4px 10px; gap: 4px; }
+    .keyboard-stage.show-hands .keyboard-tray { padding-bottom: 46px; }
+    .key-row { gap: 3px; }
+    kbd {
+      height: 38px;
+      min-width: 24px;
+      font-size: 1.06rem;
+      border-radius: 8px;
+    }
+    kbd.deco { display: none; }
+    .lesson-list { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== SLIM TOP HEADER ==================== -->
+<header class="topbar">
+  <div class="topbar-inner shell">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 64 56" aria-hidden="true">
+        <rect x="4" y="37" width="56" height="15" rx="4.5" fill="#FFFFFF" stroke="#16324F" stroke-width="2.4"/>
+        <rect x="10" y="41" width="44" height="3.5" rx="1.5" fill="#A9CCE3"/>
+        <rect x="18" y="46.5" width="28" height="3" rx="1.2" fill="#8ECAE6"/>
+        <path d="M13 31 C14 21 21 15 32 15 C43 15 49 20 52 27 L55 29 C56 30 56 34 53 35 L12 35 C10 35 10 32 13 31 Z" fill="#FF5A36" stroke="#16324F" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M21 25 C22 19 27 18 32 18 C37 18 42 19 44 25 Z" fill="#B8ECFF" stroke="#16324F" stroke-width="2"/>
+        <circle cx="22" cy="35" r="5" fill="#34495E" stroke="#16324F" stroke-width="2"/>
+        <circle cx="43" cy="35" r="5" fill="#34495E" stroke="#16324F" stroke-width="2"/>
+      </svg>
+      <h1>BÉ TẬP LÁI</h1>
+    </div>
+
+    <button class="lesson-picker-btn" id="open-lessons" type="button" aria-label="Chọn bài luyện tập">
+      <span class="lesson-picker-text" id="lesson-title">Bài 1: Hai gờ F và J</span>
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M5 7.5L10 12.5L15 7.5" stroke="#4D6882" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <div class="header-tools">
+      <button class="tool-btn" id="toggle-hands" type="button" aria-pressed="true" aria-label="Bật hoặc tắt bàn tay mờ">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11m0-5.5a1.5 1.5 0 0 1 3 0V11m0-4a1.5 1.5 0 0 1 3 0v6.5a6 6 0 0 1-6 6h-1.2a5.5 5.5 0 0 1-4.8-2.9L4.7 13a1.4 1.4 0 0 1 2.2-1.7L8 12.6V12z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span id="hands-label">Tay mờ</span>
+      </button>
+
+      <button class="tool-btn" id="toggle-sound" type="button" aria-pressed="true" aria-label="Bật hoặc tắt âm thanh">
+        <span id="sound-icon" aria-hidden="true"></span>
+      </button>
+
+      <div class="hub-menu">
+        <button class="tool-btn" id="hub-toggle" type="button" aria-expanded="false" aria-haspopup="true" aria-label="Mở menu chuyển sang bộ đề Toán, Tiếng Việt hoặc IOE">📚 Bộ đề ▾</button>
+        <div class="hub-dropdown" id="hub-dropdown" hidden role="menu">
+          <a href="luyen-de-hk1.html" role="menuitem">📘 Đề Toán &amp; TV HK1</a>
+          <a href="index.html" role="menuitem">🇬🇧 Luyện thi IOE Tiếng Anh</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== MAIN CONTENT ==================== -->
+<main class="shell">
+
+  <!-- COMPACT ROAD PROGRESS STRIP -->
+  <section class="track-bar" aria-label="Tiến độ xe chạy về đích">
+    <svg class="track-bg-svg" viewBox="0 0 1120 76" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="905" cy="20" r="11" fill="#FFE066" stroke="#F0B11A" stroke-width="1.6"/>
+      <path d="M120 22 a9 9 0 0 1 17 -3 a11 11 0 0 1 20 2 a8 8 0 0 1 6 12 h-43 a7 7 0 0 1 0 -11 z" fill="#FFFFFF" opacity="0.88"/>
+      <path d="M510 18 a8 8 0 0 1 15 -3 a10 10 0 0 1 18 2 a7 7 0 0 1 5 11 h-38 a6 6 0 0 1 0 -10 z" fill="#FFFFFF" opacity="0.82"/>
+      <path d="M0 54 Q180 28 380 46 T780 40 T1120 48 L1120 76 L0 76 Z" fill="#A5DE9E"/>
+      <path d="M0 58 Q260 40 520 52 T1120 50 L1120 76 L0 76 Z" fill="#82CE84"/>
+    </svg>
+
+    <div class="track-stats">
+      <span id="count">0 / 0</span>
+      <span class="track-acc" id="accuracy">100%</span>
+    </div>
+
+    <svg class="finish-flag" viewBox="0 0 40 44" aria-hidden="true">
+      <line x1="8" y1="42" x2="12" y2="6" stroke="#7A5230" stroke-width="3" stroke-linecap="round"/>
+      <path d="M13 8 Q24 4 36 9 L33 25 Q22 21 10 24 Z" fill="#FFFFFF" stroke="#16324F" stroke-width="1.8"/>
+      <path d="M13 8 L20 7 L19 13 L12 14 Z M26 7 L34 9 L33 15 L25 14 Z M19 13 L26 14 L25 19 L18 19 Z M11 19 L18 19 L17 24 L10 24 Z M25 19 L32 20 L31 25 L24 24 Z" fill="#16324F"/>
+    </svg>
+
+    <div class="road-strip" aria-hidden="true">
+      <div class="finish-checkers"></div>
+      <div class="drive-lane">
+        <div class="car-wrap" id="car">
+          <div class="car-puff"></div>
+          <svg class="car-svg" viewBox="0 0 140 72" aria-hidden="true">
+            <ellipse cx="70" cy="66" rx="54" ry="5" fill="rgba(16, 32, 48, 0.34)"/>
+            <path d="M12 27 L24 27 L29 36 L19 36 Z" fill="#D93B26" stroke="#16324F" stroke-width="2.8" stroke-linejoin="round"/>
+            <rect x="8" y="22" width="18" height="6" rx="3" fill="#FFCA3A" stroke="#16324F" stroke-width="2.4"/>
+            <path d="M18 46 C18 34 26 20 46 16 L76 16 C92 16 102 26 108 32 L125 36 C131 38 133 44 132 51 C131 55 127 56 122 56 L22 56 C17 56 16 51 18 46 Z" fill="#FF5A36" stroke="#16324F" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M20 45 L130 45" stroke="#FFCA3A" stroke-width="5" stroke-linecap="round"/>
+            <path d="M44 21 L67 21 L67 34 L36 34 C38 26 41 22 44 21 Z" fill="#BCEEFF" stroke="#16324F" stroke-width="2.4"/>
+            <path d="M72 21 L82 21 C90 21 97 27 101 34 L72 34 Z" fill="#BCEEFF" stroke="#16324F" stroke-width="2.4"/>
+            <circle cx="40" cy="55" r="12.5" fill="#2E3F52" stroke="#16324F" stroke-width="3"/>
+            <circle cx="40" cy="55" r="5.5" fill="#DCE8F2"/>
+            <circle cx="104" cy="55" r="12.5" fill="#2E3F52" stroke="#16324F" stroke-width="3"/>
+            <circle cx="104" cy="55" r="5.5" fill="#DCE8F2"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="road-grass" aria-hidden="true"></div>
+  </section>
+
+  <div class="typing-mode" id="typing-mode" hidden>
+    <button class="tool-btn" id="toggle-telex" type="button" aria-label="Gõ có dấu kiểu Telex" aria-pressed="true">Có dấu · Telex</button>
+    <span id="typing-instruction">Gõ theo phím sáng. Dấu thanh gõ cuối mỗi tiếng.</span>
+  </div>
+
+  <!-- FOCUSED TYPING STRIP -->
+  <section class="prompt-card" id="practice" tabindex="-1" aria-label="Dòng cần gõ">
+    <div class="prompt-meta">
+      <div class="finger-chip" id="finger-chip">
+        <span class="finger-chip-dot" aria-hidden="true"></span>
+        <span id="finger-name" aria-live="polite">Ngón trỏ tay trái</span>
+      </div>
+      <div class="poem-line" id="poem-line" hidden>
+        <span id="poem-text"></span>
+        <span class="poem-instruction" id="poem-instruction">Gõ theo ô không dấu</span>
+      </div>
+      <span class="round-pill" id="round">Lượt 1 / 5</span>
+    </div>
+    <div class="target" id="target" aria-label="Dòng cần gõ"></div>
+    <label class="typed-line" id="typed-line" hidden>
+      <span>Bé đã gõ</span>
+      <input id="telex-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+    </label>
+    <p class="alert-line" id="alert-line" role="status" hidden></p>
+  </section>
+
+  <!-- VICTORY PANEL (only when finished) -->
+  <section class="finish-panel" id="finish-panel" hidden>
+    <div class="finish-left" role="status">
+      <svg class="finish-trophy-svg" viewBox="0 0 80 80" aria-hidden="true">
+        <path d="M22 16h36v18c0 11-8 20-18 20s-18-9-18-20V16z" fill="#FFCA3A" stroke="#A86E00" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M22 22h-8c0 10 4 16 10 16M58 22h8c0 10-4 16-10 16" fill="none" stroke="#A86E00" stroke-width="3" stroke-linecap="round"/>
+        <rect x="35" y="54" width="10" height="10" fill="#E6A817" stroke="#A86E00" stroke-width="2.5"/>
+        <rect x="24" y="64" width="32" height="8" rx="3" fill="#FFCA3A" stroke="#A86E00" stroke-width="2.5"/>
+        <path d="M40 24l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8L40 24z" fill="#FFF8D6"/>
+      </svg>
+      <div class="finish-text">
+        <h3 id="finish-title" tabindex="-1">Về đích rồi!</h3>
+        <p id="finish-copy"></p>
+      </div>
+    </div>
+    <div class="finish-actions">
+      <button class="cta-btn" id="replay" type="button">Tập lại</button>
+      <button class="cta-btn primary" id="next" type="button">Bài tiếp theo</button>
+    </div>
+  </section>
+
+  <!-- HERO KEYBOARD WITH SLEEK TRANSLUCENT HANDS -->
+  <section class="keyboard-card" aria-label="Bàn phím luyện gõ 10 ngón">
+    <div class="keyboard-stage show-hands" id="keyboard-stage">
+      <div class="keyboard-tray" id="keyboard"></div>
+      <svg class="hands-overlay" id="hands-overlay" aria-hidden="true"></svg>
+    </div>
+  </section>
+
+  <p class="storage-message" id="storage-message" hidden>Trình duyệt đang chặn lưu tiến độ. Bé vẫn có thể luyện bình thường.</p>
+</main>
+
+<!-- ==================== LESSON PICKER MODAL ==================== -->
+<dialog id="lessons" aria-labelledby="dialog-title">
+  <div class="dialog-head">
+    <h2 id="dialog-title">Chọn bài luyện</h2>
+    <button class="tool-btn" id="close-lessons" type="button">Đóng</button>
+  </div>
+  <div class="lesson-list" id="lesson-list"></div>
+</dialog>
+
+<script>
+  'use strict';
+
+  function poemExcerpt(title, author, poems) {
+    const lines = poems.map(line => line.toLowerCase().normalize('NFD')
+      .replace(/\p{M}/gu, '')
+      .replace(/đ/g, 'd')
+      .replace(/[^a-z .]/g, '')
+      .trim());
+    return { title, author, poems, lines };
+  }
+
+  const lessons = [
+    { title: 'Hai gờ F và J', lines: ['ffjj', 'fjfj', 'jffj', 'jjff', 'fjjf'] },
+    { title: 'Ngón giữa: D và K', lines: ['ddkk', 'dfjk', 'kdfj', 'fdkj', 'kdjf'] },
+    { title: 'Ngón áp út: S và L', lines: ['ssll', 'slfj', 'dlsk', 'fslj', 'lsdk'] },
+    { title: 'Ngón út: A và dấu ;', lines: ['aa;;', 'a;fj', 'sa;l', 'akd;', ';asj'] },
+    { title: 'Ngón trỏ: G và H', lines: ['gghh', 'fgjh', 'hgfd', 'gfhj', 'jhgf'] },
+    { title: 'Hàng cơ sở và dấu cách', lines: ['asdf jkl;', 'fg hj', 'dsa lkj;', 'gh fj', 'la da ha'] },
+    { title: 'Hàng chữ trên', lines: ['qwer tyuiop', 'qaz wsx', 'rea yuj', 'thu que', 'toi di'] },
+    { title: 'Hàng chữ dưới', lines: ['zxcv bnm', 'vbnm, .', 'ban me', 'com ca', 'chim non'] },
+    { title: 'Hàng số', lines: ['12345', '67890', '19 28 37', '46 50', '123 789'] },
+    {
+      title: 'Tập gõ từ',
+      lines: ['xe dap', 'con meo', 'ban be', 'hoa sen', 'di hoc'],
+      vietnamese: ['xe đạp', 'con mèo', 'bạn bè', 'hoa sen', 'đi học']
+    },
+    {
+      title: 'Tập gõ câu ngắn',
+      lines: ['be di hoc.', 'me cho be an com.', 'bo lai xe.', 'meo con dang ngu.'],
+      vietnamese: ['bé đi học.', 'mẹ cho bé ăn cơm.', 'bố lái xe.', 'mèo con đang ngủ.']
+    },
+    {
+      title: 'Về thăm quê (Tiếng Việt 3 · tr.13)',
+      lines: [
+        'nghi he em thich nhat',
+        'duoc theo me ve que',
+        'ba em cung mung ghe',
+        'khi thay em vao ngo.',
+        'manh vuon que be nho',
+        'bao nhieu la thu cay',
+        'ba moi nam moi gay',
+        'chac ba luon vat va.',
+        'vuon ba co nhieu qua',
+        'chang may luc ba an',
+        'ba bao thich de danh',
+        'cho chau ve ra hai.',
+        'em mo hoi nhe nhai',
+        'ba theo quat lien tay',
+        'tu tay ba gio den',
+        'thom bao huong qua vuon',
+        'thoang nghe ba ke chuyen',
+        'gio thom say chap chon.'
+      ],
+      poems: [
+        'Nghỉ hè em thích nhất',
+        'Được theo mẹ về quê',
+        'Bà em cũng mừng ghê',
+        'Khi thấy em vào ngõ.',
+        'Mảnh vườn quê bé nhỏ',
+        'Bao nhiêu là thứ cây',
+        'Bà mỗi năm mỗi gầy',
+        'Chắc bà luôn vất vả.',
+        'Vườn bà có nhiều quả',
+        'Chẳng mấy lúc bà ăn',
+        'Bà bảo thích để dành',
+        'Cho cháu về ra hái.',
+        'Em mồ hôi nhễ nhại',
+        'Bà theo quạt liền tay',
+        'Từ tay bà gió đến',
+        'Thơm bao hương quả vườn',
+        'Thoáng nghe bà kể chuyện',
+        'Gió thơm say chập chờn.'
+      ]
+    },
+    poemExcerpt('Bàn tay cô giáo', 'Nguyễn Trọng Hoàn', [
+      'Một tờ giấy trắng',
+      'Cô gấp cong cong',
+      'Thoắt cái đã xong',
+      'Chiếc thuyền xinh quá!'
+    ]),
+    poemExcerpt('Ngày em vào Đội', 'Xuân Quỳnh', [
+      'Chị đã qua tuổi Đoàn',
+      'Em hôm nay vào Đội',
+      'Màu khăn đỏ dắt em',
+      'Bước qua thời thơ dại.'
+    ]),
+    {
+      title: 'Làm quen gõ dấu Telex',
+      telexOnly: true,
+      vietnamese: ['ba bá bà', 'bả bã bạ', 'ăn sân', 'dê đê', 'cô cờ thư', 'Tiếng Việt', 'nước đường']
+    }
+  ];
+
+  const fingers = [
+    { id: 'l-little', hand: 'left', name: 'Ngón út tay trái', keys: '1qaz', col: 'pink' },
+    { id: 'l-ring', hand: 'left', name: 'Ngón áp út tay trái', keys: '2wsx', col: 'blue' },
+    { id: 'l-middle', hand: 'left', name: 'Ngón giữa tay trái', keys: '3edc', col: 'blue' },
+    { id: 'l-index', hand: 'left', name: 'Ngón trỏ tay trái', keys: '45rtfgvb', col: 'green' },
+    { id: 'r-index', hand: 'right', name: 'Ngón trỏ tay phải', keys: '67yuhjnm', col: 'green' },
+    { id: 'r-middle', hand: 'right', name: 'Ngón giữa tay phải', keys: '8ik,', col: 'yellow' },
+    { id: 'r-ring', hand: 'right', name: 'Ngón áp út tay phải', keys: '9ol.', col: 'yellow' },
+    { id: 'r-little', hand: 'right', name: 'Ngón út tay phải', keys: '0p;', col: 'purple' },
+    { id: 'r-thumb', hand: 'right', name: 'Ngón cái tay phải', keys: ' ', col: 'neutral' }
+  ];
+
+  const keyboardLayout = [
+    [
+      { label: '', deco: true, col: 'pink' },
+      ...'1234567890'.split('').map(k => ({ key: k })),
+      { label: '-', deco: true, col: 'purple' },
+      { label: '=', deco: true, col: 'purple' },
+      { label: '', deco: true, cls: 'w-12' }
+    ],
+    [
+      { label: '', deco: true, cls: 'w-12', col: 'pink' },
+      ...'qwertyuiop'.split('').map(k => ({ key: k })),
+      { label: '[', deco: true, col: 'purple' },
+      { label: ']', deco: true, col: 'purple' },
+      { label: '\\', deco: true }
+    ],
+    [
+      { label: '', deco: true, cls: 'w-15', col: 'pink' },
+      ...'asdfghjkl;'.split('').map(k => ({ key: k })),
+      { label: "'", deco: true, col: 'purple' },
+      { label: '', deco: true, cls: 'w-15' }
+    ],
+    [
+      { label: '', deco: true, cls: 'w-18', col: 'pink' },
+      ...'zxcvbnm,.'.split('').map(k => ({ key: k })),
+      { label: '/', deco: true, col: 'purple' },
+      { label: '', deco: true, cls: 'w-18' }
+    ],
+    [
+      { label: '', deco: true, cls: 'w-12' },
+      { label: '', deco: true, cls: 'w-12' },
+      { key: ' ', cls: 'w-space' },
+      { label: '', deco: true, cls: 'w-12' },
+      { label: '', deco: true, cls: 'w-12' }
+    ]
+  ];
+
+  const storageKey = 'be-tap-lai-v1';
+  const byId = id => document.getElementById(id);
+  const telexInput = byId('telex-input');
+  const keyNodes = new Map();
+  const fingerByKey = new Map(fingers.flatMap(f => [...f.keys].map(k => [k, f])));
+  const shapeKeys = { ă: 'aw', â: 'aa', đ: 'dd', ê: 'ee', ô: 'oo', ơ: 'ow', ư: 'uw' };
+  const toneKeys = {
+    '\u0301': ['s', 'dấu sắc'],
+    '\u0300': ['f', 'dấu huyền'],
+    '\u0309': ['r', 'dấu hỏi'],
+    '\u0303': ['x', 'dấu ngã'],
+    '\u0323': ['j', 'dấu nặng']
+  };
+  const plainExercises = lessons.map(lesson => makeExercise(
+    (lesson.lines ?? []).map(text => ({
+      text,
+      steps: [...text].map((key, index) => ({ key, index })),
+      lastStep: [...text].map((_, index) => index)
+    }))
+  ));
+  const telexExercises = lessons.map(lesson => {
+    const lines = lesson.vietnamese ?? lesson.poems;
+    return lines ? makeExercise(lines.map(makeTelexLine)) : null;
+  });
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  let wrongTimer = null;
+  let nativeInputTimer;
+  let bounceTimer = null;
+  let audioCtx = null;
+  let overlayCurrentPose = null;
+  let overlayAnimFrame = null;
+  let lastTargetKey = null;
+  let state = load();
+
+  function makeExercise(lines) {
+    return { lines, length: lines.reduce((sum, line) => sum + line.steps.length, 0) };
+  }
+
+  function makeTelexLine(source) {
+    const text = source.normalize('NFC').toLowerCase().replace(/[^\p{L} .,;]/gu, '');
+    const steps = [];
+    const lastStep = [];
+    const typed = [];
+
+    function addStep(key, index, letter, hint = '') {
+      typed[index] = letter;
+      steps.push({ key, index, hint, typed: typed.join('') });
+    }
+
+    for (const part of text.matchAll(/\p{L}+|[^\p{L}]/gu)) {
+      let toneStep;
+      const letters = [...part[0]].map((letter, offset) => {
+        const index = part.index + offset;
+        const shape = letter.normalize('NFD')
+          .replace(/[\u0301\u0300\u0309\u0303\u0323]/gu, mark => {
+            const [key, name] = toneKeys[mark];
+            toneStep = { key, index, letter, hint: 'Thêm ' + name };
+            return '';
+          }).normalize('NFC');
+        return { shape, index };
+      });
+
+      for (let offset = 0; offset < letters.length; offset += 1) {
+        const { shape, index } = letters[offset];
+        const next = letters[offset + 1];
+        if (shape === 'ư' && next?.shape === 'ơ') {
+          addStep('u', index, 'u');
+          addStep('o', next.index, 'o');
+          typed[index] = 'ư';
+          addStep('w', next.index, 'ơ', 'Tạo chữ ươ');
+          lastStep[index] = lastStep[next.index] = steps.length - 1;
+          offset += 1;
+          continue;
+        }
+
+        const keys = shapeKeys[shape] ?? shape;
+        for (const [partIndex, key] of [...keys].entries()) {
+          addStep(key, index, partIndex ? shape : key, partIndex ? 'Tạo chữ ' + shape : '');
+        }
+        lastStep[index] = steps.length - 1;
+      }
+
+      if (toneStep) {
+        addStep(toneStep.key, toneStep.index, toneStep.letter, toneStep.hint);
+        lastStep[toneStep.index] = steps.length - 1;
+      }
+    }
+    return { text, steps, lastStep };
+  }
+
+  /* ==================== WEB AUDIO ==================== */
+  function getAudio() {
+    if (!state.sound) return null;
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, type = 'triangle', gainVal = 0.075, delay = 0) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function playSuccessSound() { playTone(587.33, 0.06, 'triangle', 0.065); }
+  function playWrongSound() { playTone(210, 0.10, 'sine', 0.07); }
+  function playFinishFanfare() {
+    playTone(523.25, 0.12, 'triangle', 0.085, 0);
+    playTone(659.25, 0.12, 'triangle', 0.085, 0.09);
+    playTone(783.99, 0.14, 'triangle', 0.085, 0.18);
+    playTone(1046.5, 0.26, 'triangle', 0.095, 0.28);
+  }
+
+  /* ==================== SLEEK SEAMLESS TRANSLUCENT HANDS ==================== */
+  function clampVal(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function lerpNum(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function measureKeyBox(keyChar, stageRect) {
+    const node = keyNodes.get(keyChar);
+    if (!node) return null;
+    const r = node.getBoundingClientRect();
+    return {
+      x: r.left - stageRect.left + r.width / 2,
+      y: r.top - stageRect.top + r.height / 2,
+      w: r.width,
+      h: r.height,
+      left: r.left - stageRect.left,
+      right: r.right - stageRect.left,
+      top: r.top - stageRect.top,
+      bottom: r.bottom - stageRect.top
+    };
+  }
+
+  function buildOrganicFinger(bx, by, tx, ty, w0, w1, bend = 0) {
+    const dx = tx - bx;
+    const dy = ty - by;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const lx = uy;
+    const ly = -ux;
+    const rx = -uy;
+    const ry = ux;
+
+    const mx = (bx + tx) * 0.5 + lx * bend;
+    const my = (by + ty) * 0.5 + ly * bend;
+    const wm = (w0 + w1) * 0.52;
+
+    const blx = bx + lx * w0, bly = by + ly * w0;
+    const mlx = mx + lx * wm, mly = my + ly * wm;
+    const tlx = tx + lx * w1, tly = ty + ly * w1;
+    const trx = tx + rx * w1, tryY = ty + ry * w1;
+    const mrx = mx + rx * wm, mry = my + ry * wm;
+    const brx = bx + rx * w0, bry = by + ry * w0;
+
+    // Closed shape for unified fill & silhouette
+    const closed =
+      `M ${blx.toFixed(1)} ${bly.toFixed(1)} ` +
+      `Q ${mlx.toFixed(1)} ${mly.toFixed(1)} ${tlx.toFixed(1)} ${tly.toFixed(1)} ` +
+      `A ${w1.toFixed(1)} ${w1.toFixed(1)} 0 0 1 ${trx.toFixed(1)} ${tryY.toFixed(1)} ` +
+      `Q ${mrx.toFixed(1)} ${mry.toFixed(1)} ${brx.toFixed(1)} ${bry.toFixed(1)} ` +
+      `A ${w0.toFixed(1)} ${w0.toFixed(1)} 0 0 1 ${blx.toFixed(1)} ${bly.toFixed(1)} Z`;
+
+    // Open U-outline (no ugly bottom seam across the knuckle!) for active highlight
+    const open =
+      `M ${blx.toFixed(1)} ${bly.toFixed(1)} ` +
+      `Q ${mlx.toFixed(1)} ${mly.toFixed(1)} ${tlx.toFixed(1)} ${tly.toFixed(1)} ` +
+      `A ${w1.toFixed(1)} ${w1.toFixed(1)} 0 0 1 ${trx.toFixed(1)} ${tryY.toFixed(1)} ` +
+      `Q ${mrx.toFixed(1)} ${mry.toFixed(1)} ${brx.toFixed(1)} ${bry.toFixed(1)}`;
+
+    return { closed, open };
+  }
+
+  function buildOrganicPalm(side, kP, kR, kM, kI, wristCx, wristY, keyW, keyH) {
+    const sign = side === 'left' ? 1 : -1;
+    const padOut = clampVal(keyW * 0.22, 6, 13);
+    const padIn = clampVal(keyW * 0.26, 7, 15);
+
+    const outX = kP.bx - sign * padOut;
+    const outY = kP.by + keyH * 0.04;
+    const inX = kI.bx + sign * padIn;
+    const inY = kI.by + keyH * 0.06;
+
+    const thumbBulgeX = inX + sign * keyW * 0.34;
+    const thumbBulgeY = inY + keyH * 0.84;
+
+    const wristHalf = keyW * 1.15;
+    const wristOutX = wristCx - sign * wristHalf;
+    const wristInX = wristCx + sign * wristHalf;
+
+    return (
+      `M ${outX.toFixed(1)} ${outY.toFixed(1)} ` +
+      `Q ${kR.bx.toFixed(1)} ${(kR.by - keyH * 0.14).toFixed(1)} ${kM.bx.toFixed(1)} ${(kM.by - keyH * 0.12).toFixed(1)} ` +
+      `Q ${kI.bx.toFixed(1)} ${(kI.by - keyH * 0.10).toFixed(1)} ${inX.toFixed(1)} ${inY.toFixed(1)} ` +
+      `C ${(inX + sign * keyW * 0.25).toFixed(1)} ${(inY + keyH * 0.34).toFixed(1)}, ` +
+      `${thumbBulgeX.toFixed(1)} ${thumbBulgeY.toFixed(1)}, ${wristInX.toFixed(1)} ${wristY.toFixed(1)} ` +
+      `L ${wristOutX.toFixed(1)} ${wristY.toFixed(1)} ` +
+      `C ${(outX - sign * keyW * 0.16).toFixed(1)} ${(outY + keyH * 1.10).toFixed(1)}, ` +
+      `${(outX - sign * keyW * 0.08).toFixed(1)} ${(outY + keyH * 0.48).toFixed(1)}, ${outX.toFixed(1)} ${outY.toFixed(1)} Z`
+    );
+  }
+
+  function computeHandsPose(targetKey) {
+    const stage = byId('keyboard-stage');
+    if (!stage) return null;
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+
+    const a = measureKeyBox('a', rect);
+    const s = measureKeyBox('s', rect);
+    const d = measureKeyBox('d', rect);
+    const f = measureKeyBox('f', rect);
+    const j = measureKeyBox('j', rect);
+    const k = measureKeyBox('k', rect);
+    const l = measureKeyBox('l', rect);
+    const semi = measureKeyBox(';', rect);
+    const sp = measureKeyBox(' ', rect);
+    if (!a || !s || !d || !f || !j || !k || !l || !semi || !sp) return null;
+
+    const keyW = f.w;
+    const keyH = f.h;
+    const wristY = rect.height - 2;
+
+    // Natural thumb resting tips angled inward onto the spacebar
+    const lThumbTipX = clampVal(f.x + keyW * 0.82, sp.left + 18, sp.x - keyW * 0.25);
+    const rThumbTipX = clampVal(j.x - keyW * 0.82, sp.x + keyW * 0.25, sp.right - 18);
+
+    const homeTips = {
+      'l-little': { x: a.x, y: a.y + keyH * 0.22 },
+      'l-ring':   { x: s.x, y: s.y + keyH * 0.22 },
+      'l-middle': { x: d.x, y: d.y + keyH * 0.22 },
+      'l-index':  { x: f.x, y: f.y + keyH * 0.22 },
+      'l-thumb':  { x: lThumbTipX, y: sp.y + sp.h * 0.22 },
+      'r-thumb':  { x: rThumbTipX, y: sp.y + sp.h * 0.22 },
+      'r-index':  { x: j.x, y: j.y + keyH * 0.22 },
+      'r-middle': { x: k.x, y: k.y + keyH * 0.22 },
+      'r-ring':   { x: l.x, y: l.y + keyH * 0.22 },
+      'r-little': { x: semi.x, y: semi.y + keyH * 0.22 }
+    };
+
+    // Natural arched knuckles (middle highest, pinky lowest) over bottom letter row
+    const restKnuckles = {
+      'l-little': { x: a.x - keyW * 0.10, y: a.y + keyH * 1.32 },
+      'l-ring':   { x: s.x - keyW * 0.04, y: s.y + keyH * 1.12 },
+      'l-middle': { x: d.x + keyW * 0.02, y: d.y + keyH * 1.04 },
+      'l-index':  { x: f.x - keyW * 0.04, y: f.y + keyH * 1.14 },
+      'l-thumb':  { x: f.x + keyW * 0.06, y: sp.y + keyH * 0.68 },
+      'r-thumb':  { x: j.x - keyW * 0.06, y: sp.y + keyH * 0.68 },
+      'r-index':  { x: j.x + keyW * 0.04, y: j.y + keyH * 1.14 },
+      'r-middle': { x: k.x - keyW * 0.02, y: k.y + keyH * 1.04 },
+      'r-ring':   { x: l.x + keyW * 0.04, y: l.y + keyH * 1.12 },
+      'r-little': { x: semi.x + keyW * 0.10, y: semi.y + keyH * 1.32 }
+    };
+
+    const activeFinger = targetKey ? fingerByKey.get(targetKey) : null;
+    const activeId = activeFinger ? activeFinger.id : null;
+    const targetBox = targetKey ? measureKeyBox(targetKey, rect) : null;
+
+    const handShift = { left: { x: 0, y: 0 }, right: { x: 0, y: 0 } };
+    let targetTip = null;
+
+    if (activeFinger && targetBox) {
+      if (targetKey === ' ') {
+        targetTip = {
+          x: clampVal(rThumbTipX, sp.x + keyW * 0.7, sp.right - 12),
+          y: sp.y + sp.h * 0.32
+        };
+      } else {
+        const direction = activeFinger.hand === 'left' ? -1 : 1;
+        targetTip = {
+          x: targetBox.x + direction * targetBox.w * 0.18,
+          y: targetBox.y + targetBox.h * 0.32
+        };
+        const h = homeTips[activeId];
+        const dx = targetTip.x - h.x;
+        const dy = targetTip.y - h.y;
+        const sx = clampVal(dx * 0.22, -keyW * 0.50, keyW * 0.50);
+        const sy = dy < 0
+          ? clampVal(dy * 0.40, -keyH * 1.05, 0)
+          : clampVal(dy * 0.24, 0, keyH * 0.28);
+        handShift[activeFinger.hand] = { x: sx, y: sy };
+      }
+    }
+
+    const pose = {
+      width: rect.width,
+      height: rect.height,
+      keyW,
+      keyH,
+      wristY,
+      activeId,
+      activeHand: activeFinger ? activeFinger.hand : null,
+      wristCx: {
+        left: (a.x + f.x) / 2 - keyW * 0.26 + handShift.left.x,
+        right: (j.x + semi.x) / 2 + keyW * 0.26 + handShift.right.x
+      },
+      fingers: {}
+    };
+
+    const allIds = [
+      'l-little', 'l-ring', 'l-middle', 'l-index', 'l-thumb',
+      'r-thumb', 'r-index', 'r-middle', 'r-ring', 'r-little'
+    ];
+    for (const id of allIds) {
+      const side = id.startsWith('l-') ? 'left' : 'right';
+      const sh = handShift[side];
+      const rk = restKnuckles[id];
+      const ht = homeTips[id];
+      const bx = rk.x + sh.x;
+      const by = rk.y + sh.y;
+      let tx, ty;
+      if (id === activeId && targetTip) {
+        tx = targetTip.x;
+        ty = targetTip.y;
+      } else {
+        tx = ht.x + sh.x * 0.34;
+        ty = ht.y + sh.y * 0.34;
+      }
+      pose.fingers[id] = { bx, by, tx, ty };
+    }
+    return pose;
+  }
+
+  function interpolatePose(from, to, t) {
+    if (!from) return to;
+    const out = {
+      ...to,
+      wristCx: {
+        left: lerpNum(from.wristCx.left, to.wristCx.left, t),
+        right: lerpNum(from.wristCx.right, to.wristCx.right, t)
+      },
+      fingers: {}
+    };
+    for (const id of Object.keys(to.fingers)) {
+      const f0 = from.fingers[id] || to.fingers[id];
+      const f1 = to.fingers[id];
+      out.fingers[id] = {
+        bx: lerpNum(f0.bx, f1.bx, t),
+        by: lerpNum(f0.by, f1.by, t),
+        tx: lerpNum(f0.tx, f1.tx, t),
+        ty: lerpNum(f0.ty, f1.ty, t)
+      };
+    }
+    return out;
+  }
+
+  function paintHandsOverlay(pose) {
+    const svg = byId('hands-overlay');
+    if (!svg || !pose) return;
+    svg.setAttribute('viewBox', `0 0 ${pose.width.toFixed(1)} ${pose.height.toFixed(1)}`);
+
+    const fw = clampVal(pose.keyW * 0.195, 5.2, 11.2);
+    const strokeW = clampVal(pose.keyW * 0.06, 2.4, 3.6).toFixed(1);
+
+    const defs =
+      `<defs>` +
+        `<linearGradient id="wristFadeGrad" x1="0" y1="0" x2="0" y2="1">` +
+          `<stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>` +
+          `<stop offset="80%" stop-color="#ffffff" stop-opacity="1"/>` +
+          `<stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>` +
+        `</linearGradient>` +
+        `<mask id="wristFadeMask">` +
+          `<rect x="0" y="0" width="${pose.width.toFixed(1)}" height="${pose.height.toFixed(1)}" fill="url(#wristFadeGrad)"/>` +
+        `</mask>` +
+      `</defs>`;
+
+    const layers = [defs];
+
+    for (const side of ['left', 'right']) {
+      const prefix = side === 'left' ? 'l-' : 'r-';
+      const ids = [prefix + 'little', prefix + 'ring', prefix + 'middle', prefix + 'index', prefix + 'thumb'];
+      const palmD = buildOrganicPalm(
+        side,
+        pose.fingers[prefix + 'little'],
+        pose.fingers[prefix + 'ring'],
+        pose.fingers[prefix + 'middle'],
+        pose.fingers[prefix + 'index'],
+        pose.wristCx[side],
+        pose.wristY,
+        pose.keyW,
+        pose.keyH
+      );
+
+      const fingerShapes = {};
+      for (const id of ids) {
+        const f = pose.fingers[id];
+        const isThumb = id.endsWith('thumb');
+        const mult = isThumb ? 1.12 : (id.endsWith('little') ? 0.80 : id.endsWith('ring') ? 0.92 : 0.98);
+        const w0 = fw * mult * 1.15;
+        const w1 = fw * mult * 0.85;
+        const bend = isThumb ? (side === 'left' ? 10 : -10) : 0;
+        fingerShapes[id] = { ...buildOrganicFinger(f.bx, f.by, f.tx, f.ty, w0, w1, bend), w1, tx: f.tx, ty: f.ty };
+      }
+
+      const isActiveHand = pose.activeHand === side;
+      const handOpacity = isActiveHand ? '0.46' : '0.30';
+
+      // Two-pass seamless silhouette (stroke pass -> unified white fill pass) inside single opacity group!
+      const strokes = [`<path d="${palmD}" fill="none" stroke="#315475" stroke-width="${strokeW}" stroke-linejoin="round" stroke-linecap="round"/>`];
+      const fills = [`<path d="${palmD}" fill="#FFFFFF" stroke="none"/>`];
+      for (const id of ids) {
+        strokes.push(`<path d="${fingerShapes[id].closed}" fill="none" stroke="#315475" stroke-width="${strokeW}" stroke-linejoin="round" stroke-linecap="round"/>`);
+        fills.push(`<path d="${fingerShapes[id].closed}" fill="#FFFFFF" stroke="none"/>`);
+      }
+
+      layers.push(`<g mask="url(#wristFadeMask)" opacity="${handOpacity}">${strokes.join('')}${fills.join('')}</g>`);
+
+      // Clean golden highlight ONLY on the active finger (open U-stroke, zero seam across knuckle)
+      if (isActiveHand && pose.activeId && fingerShapes[pose.activeId]) {
+        const af = fingerShapes[pose.activeId];
+        layers.push(
+          `<path d="${af.closed}" fill="rgba(255, 198, 42, 0.34)" stroke="none"/>` +
+          `<path d="${af.open}" fill="none" stroke="#B07200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` +
+          `<circle class="tip-pulse" cx="${af.tx.toFixed(1)}" cy="${af.ty.toFixed(1)}" r="${(af.w1 * 1.08).toFixed(1)}"/>`
+        );
+      }
+    }
+
+    svg.innerHTML = layers.join('');
+  }
+
+  function updateHandsOverlay(targetKey, animate = true) {
+    lastTargetKey = targetKey;
+    const stage = byId('keyboard-stage');
+    if (!stage) return;
+    stage.classList.toggle('show-hands', state.showHands);
+    if (!state.showHands) return;
+
+    const targetPose = computeHandsPose(targetKey);
+    if (!targetPose) return;
+
+    if (overlayAnimFrame) {
+      cancelAnimationFrame(overlayAnimFrame);
+      overlayAnimFrame = null;
+    }
+
+    if (!animate || !overlayCurrentPose || reducedMotion.matches) {
+      overlayCurrentPose = targetPose;
+      paintHandsOverlay(targetPose);
+      return;
+    }
+
+    const startPose = overlayCurrentPose;
+    const startTime = performance.now();
+    const duration = 155;
+
+    function step(now) {
+      const p = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const midPose = interpolatePose(startPose, targetPose, eased);
+      overlayCurrentPose = midPose;
+      paintHandsOverlay(midPose);
+      if (p < 1) overlayAnimFrame = requestAnimationFrame(step);
+      else overlayAnimFrame = null;
+    }
+    overlayAnimFrame = requestAnimationFrame(step);
+  }
+
+  /* ==================== KEYBOARD BUILDER ==================== */
+  function keyLabel(key) {
+    return key === ' ' ? 'Dấu cách' : key.toUpperCase();
+  }
+
+  function makeKeyboard() {
+    const tray = byId('keyboard');
+    for (const rowDef of keyboardLayout) {
+      const row = document.createElement('div');
+      row.className = 'key-row';
+      for (const item of rowDef) {
+        const kbd = document.createElement('kbd');
+        if (item.cls) kbd.classList.add(item.cls);
+
+        if (item.deco) {
+          kbd.classList.add('deco');
+          kbd.textContent = item.label || '';
+          if (item.col) kbd.dataset.col = item.col;
+          kbd.setAttribute('aria-hidden', 'true');
+        } else {
+          const key = item.key;
+          const finger = fingerByKey.get(key);
+          const label = document.createElement('span');
+          label.className = 'key-label';
+          label.textContent = keyLabel(key);
+          kbd.append(label);
+          kbd.dataset.key = key;
+          if (finger && finger.col !== 'neutral') kbd.dataset.col = finger.col;
+          if (key === 'f' || key === 'j') kbd.classList.add('home');
+          kbd.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            kbd.classList.add('pressed');
+            handleKeyInput(key);
+          });
+          kbd.addEventListener('pointerup', () => kbd.classList.remove('pressed'));
+          kbd.addEventListener('pointerleave', () => kbd.classList.remove('pressed'));
+          keyNodes.set(key, kbd);
+        }
+        row.append(kbd);
+      }
+      tray.append(row);
+    }
+  }
+
+  /* ==================== PERSISTENCE ==================== */
+  function restoreProgress(saved, exercises) {
+    const positions = exercises.map((exercise, index) => {
+      const position = saved?.positions?.[index];
+      return Number.isInteger(position) ? Math.max(0, Math.min(exercise?.length ?? 0, position)) : 0;
+    });
+    return {
+      positions,
+      completed: exercises.map((exercise, index) => Boolean(exercise?.length) &&
+        (saved?.completed?.[index] === true || positions[index] === exercise.length)),
+      hits: exercises.map((_, index) => {
+        const hits = saved?.hits?.[index];
+        return Number.isInteger(hits) ? Math.max(0, hits) : positions[index];
+      }),
+      misses: exercises.map((_, index) => {
+        const misses = saved?.misses?.[index];
+        return Number.isInteger(misses) ? Math.max(0, misses) : 0;
+      })
+    };
+  }
+
+  function load() {
+    let saved;
+    try {
+      saved = JSON.parse(localStorage.getItem(storageKey));
+    } catch {
+      byId('storage-message').hidden = false;
+    }
+    return {
+      ...restoreProgress(saved, plainExercises),
+      lesson: Number.isInteger(saved?.lesson) && lessons[saved.lesson] ? saved.lesson : 0,
+      sound: saved?.sound !== false,
+      showHands: saved?.showHands !== false,
+      vietnamese: saved?.vietnamese !== false,
+      telex: restoreProgress(saved?.telex, telexExercises)
+    };
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      byId('storage-message').hidden = true;
+    } catch {
+      byId('storage-message').hidden = false;
+    }
+  }
+
+  /* ==================== GAME LOGIC ==================== */
+  function getGame(index) {
+    const telex = Boolean(telexExercises[index] && (state.vietnamese || lessons[index].telexOnly));
+    return {
+      index,
+      telex,
+      exercise: telex ? telexExercises[index] : plainExercises[index],
+      progress: telex ? state.telex : state
+    };
+  }
+
+  function currentLine(game = getGame(state.lesson)) {
+    let offset = game.progress.positions[game.index];
+    for (const [index, line] of game.exercise.lines.entries()) {
+      if (offset < line.steps.length) return { ...line, index, offset, step: line.steps[offset] };
+      offset -= line.steps.length;
+    }
+    return null;
+  }
+
+  function accuracyPercent({ index, progress }) {
+    const hits = progress.hits[index] || progress.positions[index];
+    const total = hits + progress.misses[index];
+    return total ? Math.round((hits / total) * 100) : 100;
+  }
+
+  function lessonStarCount(game) {
+    if (game.progress.completed[game.index]) {
+      const acc = accuracyPercent(game);
+      return acc >= 95 ? 3 : acc >= 85 ? 2 : 1;
+    }
+    return 0;
+  }
+
+  function updateSoundButton() {
+    const btn = byId('toggle-sound');
+    btn.setAttribute('aria-pressed', String(state.sound));
+    byId('sound-icon').innerHTML = state.sound
+      ? `<svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M3 8v4h3.5l4.5 3.5V4.5L6.5 8H3z" fill="#3997D4"/><path d="M13.5 7.2a4 4 0 0 1 0 5.6M15.6 5a7 7 0 0 1 0 10" stroke="#3997D4" stroke-width="1.8" stroke-linecap="round"/></svg>`
+      : `<svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M3 8v4h3.5l4.5 3.5V4.5L6.5 8H3z" fill="#8AA2B8"/><path d="M13.5 7.5l4 5m0-5l-4 5" stroke="#8AA2B8" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  }
+
+  function updateHandsButton() {
+    const btn = byId('toggle-hands');
+    btn.setAttribute('aria-pressed', String(state.showHands));
+    byId('hands-label').textContent = state.showHands ? 'Tay mờ: Bật' : 'Tay mờ: Tắt';
+    byId('keyboard-stage')?.classList.toggle('show-hands', state.showHands);
+  }
+
+  function clearWrongKey() {
+    clearTimeout(wrongTimer);
+    byId('keyboard').querySelector('kbd.wrong')?.classList.remove('wrong');
+  }
+
+  function triggerCarBounce() {
+    if (reducedMotion.matches) return;
+    const car = byId('car');
+    car.classList.remove('bounce');
+    void car.offsetWidth;
+    car.classList.add('bounce');
+    clearTimeout(bounceTimer);
+    bounceTimer = setTimeout(() => car.classList.remove('bounce'), 300);
+  }
+
+  function render(animateCar = false) {
+    clearTimeout(nativeInputTimer);
+    const lesson = lessons[state.lesson];
+    const game = getGame(state.lesson);
+    const total = game.exercise.length;
+    const position = game.progress.positions[game.index];
+    const ratio = total ? position / total : 0;
+    const line = currentLine(game);
+    const key = line?.step.key;
+    const finger = fingerByKey.get(key);
+    const acc = accuracyPercent(game);
+
+    byId('lesson-title').textContent = `Bài ${state.lesson + 1}: ${lesson.title}`;
+    byId('count').textContent = `${position} / ${total}`;
+    byId('count').setAttribute('aria-label', `${position} trên ${total} phím gõ đúng`);
+    byId('accuracy').textContent = `${acc}%`;
+    byId('typing-mode').hidden = !telexExercises[game.index];
+    const modeButton = byId('toggle-telex');
+    modeButton.hidden = Boolean(lesson.telexOnly);
+    modeButton.setAttribute('aria-pressed', String(game.telex));
+    modeButton.textContent = game.telex ? 'Có dấu · Telex' : 'Không dấu';
+    byId('typing-instruction').textContent = game.telex
+      ? 'Theo phím sáng. Gõ dấu thanh cuối mỗi tiếng.'
+      : 'Bấm nút Không dấu để chuyển sang gõ có dấu.';
+
+    const car = byId('car');
+    car.classList.toggle('driving', animateCar);
+    car.style.setProperty('--position', (100 * ratio).toFixed(2) + '%');
+
+    // Keyboard & Hands highlight
+    byId('keyboard').querySelector('kbd.active')?.classList.remove('active');
+    keyNodes.get(key)?.classList.add('active');
+    requestAnimationFrame(() => updateHandsOverlay(key || null, animateCar));
+
+    byId('practice').hidden = !line;
+    byId('finish-panel').hidden = Boolean(line);
+    byId('typed-line').hidden = !game.telex || !line;
+    if (game.telex && line) syncTelexInput(line);
+
+    if (!line) {
+      const stars = lessonStarCount(game);
+      byId('finish-copy').textContent = `Bé gõ đúng ${total} phím · Chính xác ${acc}% · ${'★'.repeat(stars)}`;
+      byId('next').textContent = lesson.telexOnly ? 'Luyện thơ'
+        : lessons[game.index + 1]?.telexOnly ? 'Chọn bài khác' : 'Bài tiếp theo';
+      return;
+    }
+
+    // Finger chip
+    if (finger) {
+      const keyTxt = key === ' ' ? 'Dấu cách' : `phím ${key.toUpperCase()}`;
+      const hint = line.step.hint;
+      byId('finger-name').textContent = `${finger.name} · ${keyTxt}${hint ? ' · ' + hint : ''}`;
+    }
+
+    // Poem line (if any)
+    const poemText = lesson.poems?.[line.index] ?? '';
+    byId('poem-line').hidden = !poemText;
+    byId('poem-text').textContent = poemText;
+    byId('poem-instruction').textContent = game.telex ? 'Gõ có dấu theo phím sáng' : 'Gõ theo ô không dấu';
+
+    byId('round').textContent = `Lượt ${line.index + 1} / ${game.exercise.lines.length}`;
+
+    const targetEl = byId('target');
+    targetEl.classList.toggle('compact', line.text.length >= 14);
+    targetEl.setAttribute('aria-label', 'Dòng cần gõ: ' + line.text);
+
+    targetEl.replaceChildren(...[...line.text].map((char, idx) => {
+      const tile = document.createElement('span');
+      tile.className = 'letter';
+      tile.textContent = char === ' ' ? '␣' : char;
+      tile.setAttribute('aria-hidden', 'true');
+      if (char === ' ') tile.classList.add('space');
+
+      if (line.lastStep[idx] < line.offset) {
+        tile.classList.add('done');
+        const badge = document.createElement('span');
+        badge.className = 'letter-check';
+        badge.innerHTML = `<svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        tile.append(badge);
+      } else if (idx === line.step.index) {
+        tile.classList.add('now');
+        const arrow = document.createElement('span');
+        arrow.className = 'now-arrow';
+        arrow.innerHTML = `<svg width="18" height="18" viewBox="0 0 20 20"><path d="M10 18L3 9h4.5V2h5v7H17L10 18z" fill="#FFCA3A" stroke="#A86E00" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+        tile.append(arrow);
+      }
+      return tile;
+    }));
+
+    byId('alert-line').hidden = true;
+  }
+
+  function showAlert(msg) {
+    const el = byId('alert-line');
+    el.textContent = msg;
+    el.hidden = false;
+  }
+
+  function comparableText(text) {
+    return text.normalize('NFC').toLowerCase();
+  }
+
+  function syncTelexInput(line) {
+    const accepted = line.steps[line.offset - 1]?.typed ?? '';
+    if (comparableText(telexInput.value) !== accepted) telexInput.value = accepted;
+  }
+
+  function focusPractice() {
+    const game = getGame(state.lesson);
+    const line = currentLine(game);
+    byId(!line ? 'finish-title' : game.telex ? 'telex-input' : 'practice').focus({ preventScroll: true });
+  }
+
+  function recordWrong(game, key, expected) {
+    game.progress.misses[game.index] += 1;
+    save();
+    byId('accuracy').textContent = accuracyPercent(game) + '%';
+    const wrong = keyNodes.get(key);
+    wrong?.classList.add('wrong');
+    wrongTimer = setTimeout(clearWrongKey, 450);
+    playWrongSound();
+    showAlert(`Thử lại nhé! Tìm phím ${keyLabel(expected)} đang sáng màu vàng.`);
+  }
+
+  function handleKeyInput(rawKey) {
+    const game = getGame(state.lesson);
+    const line = currentLine(game);
+    if (!line || byId('lessons').open) return;
+
+    const key = rawKey.toLowerCase();
+    const expected = line.step.key;
+    clearWrongKey();
+
+    if (key !== expected) {
+      recordWrong(game, key, expected);
+      return;
+    }
+
+    acceptSteps(game, 1);
+  }
+
+  function acceptSteps(game, count) {
+    const { index, progress } = game;
+    progress.positions[index] += count;
+    progress.hits[index] += count;
+    const finished = progress.positions[index] === game.exercise.length;
+    if (finished) progress.completed[index] = true;
+    save();
+
+    triggerCarBounce();
+    if (finished) playFinishFanfare();
+    else playSuccessSound();
+
+    render(true);
+    if (finished) byId('finish-title').focus({ preventScroll: true });
+  }
+
+  function readTelexInput(data) {
+    clearTimeout(nativeInputTimer);
+    const game = getGame(state.lesson);
+    const line = currentLine(game);
+    if (!game.telex || !line || byId('lessons').open) return;
+
+    const value = comparableText(telexInput.value);
+    const accepted = line.steps[line.offset - 1]?.typed ?? '';
+    if (value === accepted) return;
+
+    const matched = line.steps.findIndex((step, index) => index >= line.offset && step.typed === value);
+    if (matched >= line.offset) {
+      clearWrongKey();
+      acceptSteps(game, matched - line.offset + 1);
+      return;
+    }
+
+    const letter = comparableText(data ?? '');
+    const { step } = line;
+    // Some input methods send the replacement character without a deletion event.
+    if (step.hint && letter === step.typed[step.index] && value === accepted + letter) {
+      clearWrongKey();
+      acceptSteps(game, 1);
+      return;
+    }
+
+    // Vietnamese input methods can replace a syllable in several input events.
+    const partial = accepted.startsWith(value) ||
+      line.steps.slice(line.offset).some(candidate => candidate.typed.startsWith(value));
+    nativeInputTimer = setTimeout(() => {
+      syncTelexInput(line);
+      if (!partial) recordWrong(game, letter, step.key);
+    }, 180);
+  }
+
+  function chooseLesson(index) {
+    clearWrongKey();
+    state.lesson = index;
+    save();
+    render(false);
+    if (byId('lessons').open) byId('lessons').close();
+    focusPractice();
+  }
+
+  function openLessons() {
+    const list = byId('lesson-list');
+    const items = lessons.map((lesson, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lesson-item';
+      if (i === state.lesson) btn.setAttribute('aria-current', 'true');
+
+      const game = getGame(i);
+      const pos = game.progress.positions[i];
+      const tot = game.exercise.length;
+      const pct = Math.round((pos / tot) * 100);
+      const isDone = game.progress.completed[i];
+      const stars = lessonStarCount(game);
+
+      btn.innerHTML = `
+        <div class="lesson-item-meta ${isDone ? 'done' : ''}">
+          <span>${lesson.telexOnly ? 'Gõ có dấu' : 'Bài ' + (i + 1)}</span>
+          <span>${isDone ? 'Xong ' + '★'.repeat(stars) : pos ? `${pos} / ${tot}` : 'Chưa luyện'}</span>
+        </div>
+        <b>${lesson.title}</b>
+        <div class="lesson-bar"><i style="width:${pct}%"></i></div>
+      `;
+      if (lesson.poems) {
+        const details = document.createElement('span');
+        details.className = 'lesson-poem-meta';
+        details.textContent = lesson.author
+          ? `${lesson.author} · Khổ đầu · ${lesson.lines.length} dòng`
+          : `${lesson.lines.length} dòng`;
+        btn.querySelector('.lesson-bar').before(details);
+      }
+      btn.addEventListener('click', () => chooseLesson(i));
+      return btn;
+    });
+    const [guide] = items.splice(lessons.findIndex(lesson => lesson.telexOnly), 1);
+    const firstPoem = lessons.findIndex(lesson => lesson.poems);
+    if (firstPoem !== -1) {
+      const heading = document.createElement('h3');
+      heading.className = 'lesson-group-title';
+      heading.textContent = 'Luyện thơ lớp 3';
+      items.splice(firstPoem, 0, heading);
+    }
+    list.replaceChildren(guide, ...items);
+    byId('lessons').showModal();
+    list.querySelector('[aria-current="true"]')?.focus();
+  }
+
+  /* ==================== EVENTS & INIT ==================== */
+  telexInput.addEventListener('compositionstart', () => clearTimeout(nativeInputTimer));
+  telexInput.addEventListener('compositionend', event => readTelexInput(event.data));
+  telexInput.addEventListener('input', event => {
+    if (!event.isComposing) readTelexInput(event.data);
+  });
+  telexInput.addEventListener('beforeinput', event => {
+    if (event.inputType === 'insertFromPaste' || event.inputType === 'insertFromDrop') event.preventDefault();
+  });
+  byId('practice').addEventListener('click', event => {
+    if (event.target !== telexInput && !byId('typed-line').hidden) focusPractice();
+  });
+
+  document.addEventListener('keydown', e => {
+    const game = getGame(state.lesson);
+    const line = currentLine(game);
+    if (!line || byId('lessons').open || e.defaultPrevented ||
+        e.ctrlKey || e.altKey || e.metaKey) return;
+    const nativeKey = e.isComposing || e.keyCode === 229 || e.key === 'Process';
+    if (nativeKey) {
+      if (!game.telex) showAlert('Chuyển bộ gõ sang English để tập phím không dấu.');
+      return;
+    }
+    if (!e.key || e.key.length !== 1) return;
+    if (e.key === ' ' && e.target.closest?.('button')) return;
+    const unicodeKey = /[^\x00-\x7F]/.test(e.key);
+    const replacementKey = game.telex && unicodeKey && line.step.hint &&
+      comparableText(e.key) === line.step.typed[line.step.index];
+    if (game.telex && !replacementKey && e.target === telexInput && (!e.code || e.code === 'Unidentified' || unicodeKey)) return;
+    if (!game.telex && unicodeKey) {
+      showAlert('Chuyển bộ gõ sang English để tập phím không dấu.');
+      return;
+    }
+    e.preventDefault();
+    if (e.repeat) return;
+
+    if (game.telex && e.target !== telexInput) focusPractice();
+    const key = replacementKey ? line.step.key : e.key.toLowerCase();
+    const node = keyNodes.get(key);
+    if (node) {
+      node.classList.add('pressed');
+      setTimeout(() => node.classList.remove('pressed'), 100);
+    }
+    handleKeyInput(key);
+  });
+
+  byId('toggle-sound').addEventListener('click', () => {
+    state.sound = !state.sound;
+    save();
+    updateSoundButton();
+    if (state.sound) playSuccessSound();
+  });
+
+  byId('toggle-hands').addEventListener('click', () => {
+    state.showHands = !state.showHands;
+    save();
+    updateHandsButton();
+    if (state.showHands) {
+      requestAnimationFrame(() => updateHandsOverlay(lastTargetKey, false));
+    }
+  });
+
+  byId('open-lessons').addEventListener('click', openLessons);
+  byId('close-lessons').addEventListener('click', () => byId('lessons').close());
+  byId('toggle-telex').addEventListener('click', () => {
+    state.vietnamese = !state.vietnamese;
+    chooseLesson(state.lesson);
+  });
+  byId('next').addEventListener('click', () => {
+    if (lessons[state.lesson].telexOnly) {
+      state.vietnamese = true;
+      chooseLesson(lessons.findIndex(lesson => lesson.poems));
+    } else if (lessons[state.lesson + 1]?.telexOnly) openLessons();
+    else chooseLesson(state.lesson + 1);
+  });
+  byId('replay').addEventListener('click', () => {
+    const { index, progress } = getGame(state.lesson);
+    progress.positions[index] = 0;
+    progress.hits[index] = 0;
+    progress.misses[index] = 0;
+    progress.completed[index] = false;
+    chooseLesson(index);
+  });
+
+  byId('hub-toggle').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const dd = byId('hub-dropdown');
+    const willOpen = dd.hidden;
+    dd.hidden = !willOpen;
+    byId('hub-toggle').setAttribute('aria-expanded', String(willOpen));
+  });
+  document.addEventListener('click', () => {
+    const dd = byId('hub-dropdown');
+    if (dd && !dd.hidden) {
+      dd.hidden = true;
+      byId('hub-toggle').setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  makeKeyboard();
+  updateSoundButton();
+  updateHandsButton();
+  render(false);
+  if (getGame(state.lesson).telex && currentLine()) focusPractice();
+
+  const stageEl = byId('keyboard-stage');
+  if (typeof ResizeObserver !== 'undefined' && stageEl) {
+    new ResizeObserver(() => updateHandsOverlay(lastTargetKey, false)).observe(stageEl);
+  }
+  window.addEventListener('resize', () => updateHandsOverlay(lastTargetKey, false));
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => updateHandsOverlay(lastTargetKey, false));
+  }
+</script>
+</body>
+</html>

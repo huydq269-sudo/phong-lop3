@@ -1,0 +1,10 @@
+# Backups & raw Word exports
+backups/
+*.docx
+*.backup.*
+
+# OS / editor noise
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.tmp
