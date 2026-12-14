@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/core.css?v=3.1" />
+  <link rel="stylesheet" href="assets/core.css?v=3.2" />
   <style>
     :root {
       --bg: #EBF4FC;
@@ -1415,10 +1415,243 @@
       cursor: crosshair;
     }
 
+    /* Read Aloud (I. Doc thanh tieng) */
+    .oral-card {
+      background: #FFFDF6;
+      border: 2px solid #F3D999;
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: grid;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(180, 83, 9, 0.06);
+    }
+
+    .oral-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .oral-score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      border: 1.5px solid #F59E0B;
+      color: #92400E;
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .oral-score-pill.full {
+      background: #DCFCE7;
+      border-color: #22C55E;
+      color: #166534;
+    }
+
+    .oral-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 1.5px dashed #ECD294;
+    }
+
+    .oral-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .oral-passage-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #7C2D12;
+    }
+
+    .oral-word-badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1D4ED8;
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .oral-passage {
+      background: #FFFFFF;
+      border: 1.5px solid #F0DFB3;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 17.5px;
+      line-height: 1.78;
+      color: #1A3550;
+      font-weight: 500;
+      white-space: pre-line;
+      margin: 0;
+    }
+
+    .oral-passage.is-poem {
+      text-align: center;
+      font-weight: 600;
+      padding: 16px 20px;
+    }
+
+    .oral-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .oral-speak-btn.speaking {
+      background: #0284C7 !important;
+      border-color: #0369A1 !important;
+      color: #FFFFFF !important;
+    }
+
+    .oral-timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #F1F7FD;
+      border: 1.5px solid #B7D5ED;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #1E3A8A;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .oral-timer-pill.over-60 {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+      color: #B45309;
+      animation: hubOralPulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes hubOralPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.25); }
+      50% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.08); }
+    }
+
+    .oral-timer-alert {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #C2410C;
+    }
+
+    .oral-qa {
+      background: #F4F9FF;
+      border: 1.5px solid #C6E0F5;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .oral-question-text {
+      margin: 0;
+      font-weight: 700;
+      color: #16324F;
+      font-size: 0.96rem;
+    }
+
+    .oral-hint-box {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #FFFBEB;
+      border: 1.5px dashed #F59E0B;
+      color: #78350F;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .oral-rubric {
+      display: grid;
+      gap: 9px;
+      padding-top: 4px;
+    }
+
+    .oral-checks {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 780px) {
+      .oral-checks {
+        grid-template-columns: 1fr;
+      }
+      .oral-passage {
+        font-size: 16.5px;
+        padding: 12px 14px;
+      }
+    }
+
+    .oral-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1.5px solid #CFE2F2;
+      border-bottom-width: 3px;
+      background: #FFFFFF;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #1E3A5F;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .oral-check:hover {
+      background: #F0F8FF;
+      border-color: #7CBDE5;
+    }
+
+    .oral-check.checked {
+      background: #ECFDF5;
+      border-color: #22C55E;
+      color: #166534;
+    }
+
+    .oral-check input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #16A34A;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .oral-rubric-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     @media print {
       .topbar, .sidebar, .exam-header-card, .exam-header-actions, .exam-footer-nav,
       .notebook-toolbar button, .tts-bar, .parent-bar, .grade-summary, .btn-submit, .toast-banner,
-      .dictation-diff-bar, .dictation-diff-result, .scratch-fab, .scratch-drawer {
+      .dictation-diff-bar, .dictation-diff-result, .scratch-fab, .scratch-drawer,
+      .oral-draw-btn, .oral-tools, .oral-hint-btn, .oral-quick-btn {
         display: none !important;
       }
       body { background: #FFFFFF; }
@@ -1572,17 +1805,19 @@
     <canvas id="math-scratch-canvas" class="scratch-canvas"></canvas>
   </div>
 
-  <script src="assets/v3/media/manifest-media.js?v=3.1"></script>
+  <script src="assets/v3/media/manifest-media.js?v=3.2"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" crossorigin="anonymous"></script>
-  <script src="assets/core.js?v=3.1"></script>
+  <script src="assets/core.js?v=3.2"></script>
   <script src="https://cdn.jsdelivr.net/npm/diff@7.0.0/dist/diff.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
-  <script src="exams-data.js?v=3.1"></script>
+  <script src="read-aloud-data.js?v=3.2"></script>
+  <script src="exams-data.js?v=3.2"></script>
   <script>
     'use strict';
 
     const STORAGE_KEY = 'phong_hk1_exams_v1';
     const DATA = window.EXAMS_DATA || { tv: [], toan: [] };
+    const READ_ALOUD = Array.isArray(window.READ_ALOUD_CARDS) ? window.READ_ALOUD_CARDS : [];
     const DEFAULT_COUNTDOWN_SECONDS = 40 * 60;
 
     const state = {
@@ -1662,10 +1897,45 @@
 
     function countFilledInExam(subj, num) {
       const map = state.answers[examKey(subj, num)] || {};
-      return Object.values(map).filter(v => {
+      return Object.entries(map).filter(([k, v]) => {
+        if (k === 'oral-card' || k === 'oral-touched') return false;
         if (Array.isArray(v)) return v.length > 0;
         return String(v).trim() !== '';
       }).length;
+    }
+
+    function getOralCardIndex(num) {
+      if (!READ_ALOUD.length) return 0;
+      const saved = getAns('tv', num, 'oral-card');
+      const idx = Number.parseInt(saved, 10);
+      if (Number.isInteger(idx) && idx >= 0 && idx < READ_ALOUD.length) return idx;
+      return (Math.max(1, Number(num) || 1) - 1) % READ_ALOUD.length;
+    }
+
+    function getOralChecks(num) {
+      const touched = getAns('tv', num, 'oral-touched') === '1';
+      if (!touched && getAns('tv', num, 'oral-done') === '1') {
+        return [true, true, true];
+      }
+      return [
+        getAns('tv', num, 'oral-c1') === '1',
+        getAns('tv', num, 'oral-c2') === '1',
+        getAns('tv', num, 'oral-c3') === '1'
+      ];
+    }
+
+    function getOralScore(num) {
+      return getOralChecks(num).reduce((sum, ok) => sum + (ok ? 1 : 0), 0);
+    }
+
+    function saveOralChecks(num, checks) {
+      const arr = [!!checks[0], !!checks[1], !!checks[2]];
+      const score = arr.reduce((s, ok) => s + (ok ? 1 : 0), 0);
+      setAns('tv', num, 'oral-touched', '1');
+      setAns('tv', num, 'oral-c1', arr[0] ? '1' : '');
+      setAns('tv', num, 'oral-c2', arr[1] ? '1' : '');
+      setAns('tv', num, 'oral-c3', arr[2] ? '1' : '');
+      setAns('tv', num, 'oral-done', score === 3 ? '1' : '');
     }
 
     function countWords(text) {
@@ -2006,6 +2276,12 @@
           byId.set(q, res);
         }
       });
+      if (subj === 'tv') {
+        const oralScore = getOralScore(exam.num);
+        const readingScore7 = slotTotal ? ((slotCorrect / slotTotal) * 7) : 0;
+        const score10 = Math.min(10, oralScore + readingScore7);
+        return { qCorrect, qTotal, slotCorrect, slotTotal, oralScore, readingScore7, score10, byId };
+      }
       const score10 = slotTotal ? ((slotCorrect / slotTotal) * 10) : 0;
       return { qCorrect, qTotal, slotCorrect, slotTotal, score10, byId };
     }
@@ -2115,8 +2391,18 @@
     }
 
     let activeAudio = null;
+    let activeOralSpeakBtn = null;
+    let oralTimerInterval = null;
+
+    function stopOralTimer() {
+      if (oralTimerInterval) {
+        clearInterval(oralTimerInterval);
+        oralTimerInterval = null;
+      }
+    }
 
     function stopSpeech() {
+      stopOralTimer();
       if (activeAudio) {
         try {
           activeAudio.pause();
@@ -2124,11 +2410,260 @@
         } catch (e) {}
         activeAudio = null;
       }
+      if (activeOralSpeakBtn) {
+        activeOralSpeakBtn.classList.remove('speaking');
+        activeOralSpeakBtn.textContent = '🔊 Nghe đọc mẫu';
+        activeOralSpeakBtn = null;
+      }
       if (window.HubV2 && typeof window.HubV2.stopSpeakVi === 'function') {
         window.HubV2.stopSpeakVi();
       } else if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
+    }
+
+    function buildOralCard(exam) {
+      const subj = 'tv';
+      const num = exam.num;
+      const oralCard = el('div', { id: 'oral-card', className: 'oral-card' });
+
+      function formatMmSs(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function renderOralInner() {
+        stopOralTimer();
+        oralCard.replaceChildren();
+
+        const idx = getOralCardIndex(num);
+        const card = READ_ALOUD[idx] || {
+          id: num,
+          title: 'Phiếu luyện đọc',
+          type: 'prose',
+          passage: exam.oral || 'Bé hãy luyện đọc to, rõ ràng và diễn cảm.',
+          question: 'Con hãy nêu điều con nhớ nhất trong đoạn vừa đọc.',
+          hint: 'Trả lời tròn câu, đúng nội dung đoạn đọc.'
+        };
+        const wc = countWords(card.passage);
+        let checks = getOralChecks(num);
+
+        const topRow = el('div', { className: 'oral-top-row' });
+        topRow.append(el('h4', { className: 'subsection-title', style: 'margin:0;', text: 'I. Đọc thành tiếng (3 điểm)' }));
+        const scoreBadge = el('span', { className: 'oral-score-pill' });
+        topRow.append(scoreBadge);
+
+        const head = el('div', { className: 'oral-head' });
+        const titleWrap = el('div', { className: 'oral-title-wrap' }, [
+          el('h5', { className: 'oral-passage-title', text: `📖 Phiếu số ${card.id}: ${card.title}` }),
+          el('span', { className: 'oral-word-badge', text: `~${wc} chữ` })
+        ]);
+        const drawBtn = el('button', {
+          type: 'button',
+          id: 'oral-draw-btn',
+          className: 'btn oral-draw-btn',
+          text: '🎲 Bốc thăm đoạn khác'
+        });
+        drawBtn.addEventListener('click', () => {
+          stopSpeech();
+          if (READ_ALOUD.length > 1) {
+            let nextIdx = idx;
+            for (let t = 0; t < 10 && nextIdx === idx; t++) {
+              nextIdx = Math.floor(Math.random() * READ_ALOUD.length);
+            }
+            if (nextIdx === idx) nextIdx = (idx + 1) % READ_ALOUD.length;
+            setAns(subj, num, 'oral-card', String(nextIdx));
+          }
+          renderOralInner();
+        });
+        head.append(titleWrap, drawBtn);
+
+        const passageBox = el('div', {
+          id: 'oral-passage-text',
+          className: 'oral-passage' + (card.type === 'poem' ? ' is-poem' : ''),
+          text: card.passage
+        });
+
+        // Audio sample + Stopwatch toolbar
+        const tools = el('div', { className: 'oral-tools' });
+        const speakBtn = el('button', {
+          type: 'button',
+          id: 'oral-speak-btn',
+          className: 'btn oral-speak-btn',
+          text: '🔊 Nghe đọc mẫu'
+        });
+        speakBtn.addEventListener('click', () => {
+          if (!('speechSynthesis' in window)) {
+            showToast('Trình duyệt không hỗ trợ đọc giọng nói.');
+            return;
+          }
+          const wasSelf = activeOralSpeakBtn === speakBtn;
+          if (activeOralSpeakBtn) {
+            activeOralSpeakBtn.classList.remove('speaking');
+            activeOralSpeakBtn.textContent = '🔊 Nghe đọc mẫu';
+            activeOralSpeakBtn = null;
+          }
+          if (activeAudio) {
+            try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (e) {}
+            activeAudio = null;
+          }
+          if (window.HubV2 && typeof window.HubV2.stopSpeakVi === 'function') {
+            window.HubV2.stopSpeakVi();
+          } else {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+          }
+          if (wasSelf) return;
+
+          const utter = new SpeechSynthesisUtterance(`${card.title}. ${card.passage}`);
+          utter.lang = 'vi-VN';
+          utter.rate = 0.85;
+          activeOralSpeakBtn = speakBtn;
+          speakBtn.classList.add('speaking');
+          speakBtn.textContent = '⏸ Dừng đọc mẫu';
+          utter.onend = () => {
+            if (activeOralSpeakBtn === speakBtn) {
+              speakBtn.classList.remove('speaking');
+              speakBtn.textContent = '🔊 Nghe đọc mẫu';
+              activeOralSpeakBtn = null;
+            }
+          };
+          utter.onerror = () => {
+            if (activeOralSpeakBtn === speakBtn) {
+              speakBtn.classList.remove('speaking');
+              speakBtn.textContent = '🔊 Nghe đọc mẫu';
+              activeOralSpeakBtn = null;
+            }
+          };
+          window.speechSynthesis.speak(utter);
+        });
+
+        let oralSec = 0;
+        let oralRunning = false;
+        const timerPill = el('div', { className: 'oral-timer-pill', title: 'Đo tốc độ đọc (gợi ý hoàn thành trong 60 giây)' });
+        const timerText = el('span', { id: 'oral-timer-display', text: '⏱️ 00:00' });
+        const timerAlert = el('span', { className: 'oral-timer-alert', hidden: true, text: 'Quá 60 giây!' });
+        const timerToggle = el('button', { type: 'button', id: 'oral-timer-toggle', className: 'mini-btn', text: '▶ Bấm giờ đọc' });
+        const timerReset = el('button', { type: 'button', id: 'oral-timer-reset', className: 'mini-btn', text: '↺', title: 'Đặt lại giờ đọc' });
+
+        function syncOralTimerUI() {
+          timerText.textContent = `⏱️ ${formatMmSs(oralSec)}`;
+          const over = oralSec >= 60;
+          timerPill.classList.toggle('over-60', over);
+          timerAlert.hidden = !over;
+          timerToggle.textContent = oralRunning ? '⏸ Tạm dừng' : '▶ Bấm giờ đọc';
+        }
+
+        timerToggle.addEventListener('click', () => {
+          if (oralRunning) {
+            stopOralTimer();
+            oralRunning = false;
+            syncOralTimerUI();
+            return;
+          }
+          oralRunning = true;
+          syncOralTimerUI();
+          oralTimerInterval = setInterval(() => {
+            oralSec++;
+            syncOralTimerUI();
+          }, 1000);
+        });
+
+        timerReset.addEventListener('click', () => {
+          stopOralTimer();
+          oralRunning = false;
+          oralSec = 0;
+          syncOralTimerUI();
+        });
+
+        timerPill.append(timerText, timerAlert, timerToggle, timerReset);
+        tools.append(speakBtn, timerPill);
+
+        // Oral Question + Hint
+        const qaBox = el('div', { className: 'oral-qa' });
+        qaBox.append(el('p', { className: 'oral-question-text', text: `❓ Câu hỏi phụ: ${card.question}` }));
+        const hintBtn = el('button', {
+          type: 'button',
+          id: 'oral-hint-btn',
+          className: 'btn oral-hint-btn',
+          style: 'width:fit-content;',
+          text: '👁️ Xem gợi ý đáp án'
+        });
+        const hintBox = el('div', {
+          id: 'oral-hint-box',
+          className: 'oral-hint-box',
+          hidden: true,
+          text: `💡 Gợi ý: ${card.hint}`
+        });
+        hintBtn.addEventListener('click', () => {
+          hintBox.hidden = !hintBox.hidden;
+          hintBtn.textContent = hintBox.hidden ? '👁️ Xem gợi ý đáp án' : '🔼 Ẩn gợi ý đáp án';
+        });
+        qaBox.append(hintBtn, hintBox);
+
+        // 3 Criteria Checkboxes + Quick 3/3 Button
+        const rubric = el('div', { className: 'oral-rubric' });
+        const checksGrid = el('div', { className: 'oral-checks' });
+        const labels = [
+          'Đọc to, rõ ràng (+1đ)',
+          'Đúng tốc độ, ít vấp (+1đ)',
+          'Trả lời đúng câu hỏi (+1đ)'
+        ];
+        const checkInputs = [];
+        const checkWraps = [];
+
+        const quickBtn = el('button', {
+          type: 'button',
+          id: 'oral-quick-btn',
+          className: 'btn oral-quick-btn'
+        });
+
+        function refreshScoreUI() {
+          const pts = checks.reduce((s, ok) => s + (ok ? 1 : 0), 0);
+          scoreBadge.textContent = `Điểm đọc: ${pts} / 3 điểm`;
+          scoreBadge.classList.toggle('full', pts === 3);
+          checkInputs.forEach((inp, i) => {
+            inp.checked = checks[i];
+            checkWraps[i].classList.toggle('checked', checks[i]);
+          });
+          quickBtn.className = 'btn oral-quick-btn' + (pts === 3 ? ' btn-primary' : '');
+          quickBtn.textContent = pts === 3 ? '✓ Đã đạt 3/3 điểm (Bấm để bỏ)' : '✅ Đánh dấu đạt 3/3 điểm';
+        }
+
+        labels.forEach((lbl, i) => {
+          const wrap = el('label', { className: 'oral-check' });
+          const cb = el('input', { type: 'checkbox', 'data-oral-idx': String(i) });
+          cb.checked = checks[i];
+          cb.addEventListener('change', () => {
+            checks[i] = cb.checked;
+            saveOralChecks(num, checks);
+            refreshScoreUI();
+          });
+          wrap.append(cb, el('span', { text: lbl }));
+          checkInputs.push(cb);
+          checkWraps.push(wrap);
+          checksGrid.append(wrap);
+        });
+
+        quickBtn.addEventListener('click', () => {
+          const allDone = checks.every(Boolean);
+          checks = allDone ? [false, false, false] : [true, true, true];
+          saveOralChecks(num, checks);
+          refreshScoreUI();
+        });
+
+        const rubricActions = el('div', { className: 'oral-rubric-actions' }, [
+          el('span', { style: 'font-size:0.82rem;color:var(--muted);font-weight:600;', text: 'Phụ huynh nghe bé đọc rồi tích tiêu chí tương ứng (tối đa 3 điểm):' }),
+          quickBtn
+        ]);
+        refreshScoreUI();
+
+        rubric.append(checksGrid, rubricActions);
+        oralCard.append(topRow, head, passageBox, tools, qaBox, rubric);
+      }
+
+      renderOralInner();
+      return oralCard;
     }
 
     function renderTvExam(exam, isSubmitted, gradeInfo) {
@@ -2140,26 +2675,7 @@
       const secA = el('section', { className: 'section-card' });
       secA.append(el('h3', { className: 'section-title', text: 'A. KIỂM TRA ĐỌC (10 điểm)' }));
 
-      if (exam.oral) {
-        const oralCard = el('div', { className: 'q-card' });
-        oralCard.append(el('h4', { className: 'subsection-title', text: 'I. Đọc thành tiếng (3 điểm)' }));
-        oralCard.append(richEl('p', 'q-prompt', exam.oral));
-        const doneOral = !!getAns(subj, num, 'oral-done');
-        const oralBtn = el('button', {
-          type: 'button',
-          className: 'btn' + (doneOral ? ' btn-primary' : ''),
-          style: 'width:fit-content;',
-          text: doneOral ? '✓ Con đã đọc thành tiếng xong' : 'Đánh dấu đã đọc xong'
-        });
-        oralBtn.addEventListener('click', () => {
-          const nxt = !getAns(subj, num, 'oral-done');
-          setAns(subj, num, 'oral-done', nxt ? '1' : '');
-          oralBtn.classList.toggle('btn-primary', nxt);
-          oralBtn.textContent = nxt ? '✓ Con đã đọc thành tiếng xong' : 'Đánh dấu đã đọc xong';
-        });
-        oralCard.append(oralBtn);
-        secA.append(oralCard);
-      }
+      secA.append(buildOralCard(exam));
 
       secA.append(el('h4', { className: 'subsection-title', text: 'II. Đọc hiểu (7 điểm)' }));
 
@@ -2780,8 +3296,11 @@
       const box = el('div', { id: 'grade-summary', className: 'grade-summary' + (gradeInfo.score10 >= 8 ? ' good' : '') });
       const left = el('div');
       const scoreText = gradeInfo.score10.toFixed(1).replace('.', ',');
+      const mainMsg = subj === 'tv'
+        ? `Kết quả tự chấm: Đọc thành tiếng ${gradeInfo.oralScore || 0}/3đ + Đọc hiểu ${(gradeInfo.readingScore7 || 0).toFixed(1).replace('.', ',')}/7đ (${gradeInfo.qCorrect}/${gradeInfo.qTotal} câu) · Tổng ${scoreText} / 10 điểm`
+        : `Kết quả phần tự chấm: ${gradeInfo.qCorrect} / ${gradeInfo.qTotal} câu (${gradeInfo.slotCorrect} / ${gradeInfo.slotTotal} ý) · ${scoreText} / 10 điểm`;
       left.append(
-        el('div', { className: 'grade-score-main', text: `Kết quả phần tự chấm: ${gradeInfo.qCorrect} / ${gradeInfo.qTotal} câu (${gradeInfo.slotCorrect} / ${gradeInfo.slotTotal} ý) · ${scoreText} / 10 điểm` }),
+        el('div', { className: 'grade-score-main', text: mainMsg }),
         el('div', { className: 'grade-score-sub', text: 'Các câu viết / tự luận không tự chấm — bố mẹ dùng Chế độ Phụ huynh để xem gợi ý đáp án chấm thêm cho con.' })
       );
       const editBtn = el('button', { type: 'button', className: 'btn btn-primary', text: '✏️ Sửa bài làm tiếp' });

@@ -117,3 +117,23 @@
   - Typing `1366x768`: `scrollHeight = 768`, `#hands-overlay` hiển thị chuẩn, đổi sang `car-dragon.webp` thành công.
   - Shop `1366x768`: `6` xe xếp `3 × 2` (`dialogNeedsScroll = false`, `dialogHeight = 702px`).
   - HK1 `1366x768`: `timerDisplayRight (988) <= timerModeLeft (994)` (không cấn chữ), `30` ải Bản đồ sao, không còn chữ `Chưa làm`.
+
+
+---
+
+## V3.2 — Nâng Cấp Mục "I. Đọc thành tiếng (3 điểm)" Tiếng Việt Lớp 3 HK1
+
+- **Trạng thái:** `DONE` (chờ duyệt ảnh trước khi commit & push lên GitHub)
+- **Tệp dữ liệu mới [`read-aloud-data.js`](read-aloud-data.js):**
+  - Kho **30 phiếu đọc chuẩn lớp 3 HK1** (22 đoạn văn xuôi + 8 bài thơ ngắn có vần điệu), mỗi đoạn dài **78–90 chữ**, hoàn toàn mới và không trùng nội dung 30 bài *II. Đọc hiểu*.
+  - Mỗi phiếu gồm đầy đủ `title`, `type` (`prose` / `poem`), `passage`, `question` (câu hỏi miệng), và `hint` (gợi ý đáp án).
+- **Nâng cấp giao diện & logic tại [`luyen-de-hk1.html`](luyen-de-hk1.html):**
+  - Khung **I. Đọc thành tiếng (3 điểm)** nền kem dịu mắt (`17.5px`, `line-height: 1.78`), hiển thị tên phiếu + số tiếng (`~81 chữ`) + nút **🎲 Bốc thăm đoạn khác** đổi ngẫu nhiên mượt mà trong 30 phiếu và tự lưu lựa chọn.
+  - Nút **🔊 Nghe đọc mẫu** (`speechSynthesis` `vi-VN`, tốc độ `0.85`, tự ngắt khi chuyển đề hoặc bốc phiếu mới) + **⏱️ Bấm giờ đọc** (`00:00`, nhắc nhẹ đổi màu cam khi qua mốc `60 giây`).
+  - Khung **❓ Câu hỏi phụ** kèm nút **👁️ Xem gợi ý đáp án** (mặc định ẩn).
+  - Bộ **3 tiêu chí chấm điểm** (`Đọc to, rõ ràng +1đ`, `Đúng tốc độ, ít vấp +1đ`, `Trả lời đúng câu hỏi +1đ`) + nút nhanh **✅ Đánh dấu đạt 3/3 điểm**, cộng trực tiếp vào điểm tổng `score10` (`Đọc thành tiếng 0–3đ + Đọc hiểu 0–7đ`, giữ tương thích ngược 100% với khóa `oral-done` cũ).
+- **Cập nhật cache PWA (`v3.2`):**
+  - Đã nâng query `?v=3.2` trên [`index.html`](index.html), [`luyen-de-hk1.html`](luyen-de-hk1.html), [`b_t_p_l_i_luy_n_g_10_ng_n.html`](b_t_p_l_i_luy_n_g_10_ng_n.html) và nâng `CACHE_NAME = 'phong-lop3-v3.2'` trong [`sw.js`](sw.js) (kèm `./read-aloud-data.js?v=3.2`).
+- **Kết quả kiểm thử Playwright (`pw_test_v32.py`, Desktop `1366x768` & Mobile `390x844`):**
+  - `CONSOLE_ERRORS: []`, `HTTP_ERRORS: []`, cả 3 trang Desktop & Mobile đạt `overflowX: false`, mọi `<img>` hiển thị có `naturalWidth > 0`, Typing giữ nguyên `scrollHeight = 768`.
+  - Xác nhận Đề 1, 2, 10, 30 hiển thị 4 phiếu đọc khác nhau (`78–81 chữ`); nút 🎲 bốc thăm đổi phiếu và giữ trạng thái sau reload; đồng hồ đọc chạy `00:01+` & reset `00:00`; tích 3 tiêu chí cộng đủ `+3,0 / 10 điểm` khi nộp bài; tương thích ngược dữ liệu cũ `oral-done: "1"` tự lên `3 / 3 điểm`.
