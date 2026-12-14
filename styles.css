@@ -226,6 +226,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   border-bottom-width: 2px;
 }
 
+.btn-parent.unlocked {
+  background: #ECFDF5;
+  border-color: #16A34A;
+  color: #166534;
+}
+
 .success-btn {
   background: linear-gradient(180deg, #4ADE80 0%, #22C55E 100%);
   color: #fff;

@@ -78,7 +78,8 @@
       rewards: DEFAULT_REWARDS.map(r => ({ ...r })),
       redeemHistory: [],
       unlockedHints: {},
-      lastRankIndex: 0
+      lastRankIndex: 0,
+      parentMode: false
     };
   }
 
@@ -1523,6 +1524,34 @@
     registerPWA();
   }
 
+  function isParentMode() {
+    return Boolean(hubState.parentMode);
+  }
+
+  function setParentMode(val) {
+    hubState.parentMode = Boolean(val);
+    saveState();
+    window.dispatchEvent(new CustomEvent('hub:parent-mode-changed', {
+      detail: { enabled: hubState.parentMode }
+    }));
+    showToast(hubState.parentMode
+      ? '🔓 Đã bật Chế độ Bố Mẹ — Hiện đáp án & cách giảng cho con.'
+      : '🔒 Đã khóa Chế độ Bố Mẹ.');
+    return hubState.parentMode;
+  }
+
+  function toggleParentModeWithGate() {
+    if (isParentMode()) {
+      setParentMode(false);
+      return;
+    }
+    askParentMathGate(
+      'Mở khóa Chế độ Bố Mẹ',
+      'Xác nhận phụ huynh để xem đáp án và hướng dẫn giảng cho con.',
+      () => setParentMode(true)
+    );
+  }
+
   loadState();
 
   window.HubV2 = {
@@ -1530,6 +1559,10 @@
     saveState,
     loadState,
     syncProfile,
+    isParentMode,
+    setParentMode,
+    toggleParentModeWithGate,
+    askParentMathGate,
     addCoins,
     spendCoins,
     getRankInfo,

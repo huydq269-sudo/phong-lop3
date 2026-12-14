@@ -30,6 +30,87 @@ let activeIoeAudio = null;
 let activeRepeatTimer = null;
 let pendingConfirmCb = null;
 let toastTimer = null;
+let parentExpandAll = false;
+
+function isParentModeOn() {
+  return Boolean(window.HubV2 && typeof window.HubV2.isParentMode === "function" && window.HubV2.isParentMode());
+}
+
+function updateIoeParentBtn() {
+  const btn = document.getElementById("parent-mode-btn");
+  if (!btn) return;
+  const on = isParentModeOn();
+  btn.classList.toggle("unlocked", on);
+  btn.textContent = on ? "🔓 Bố mẹ: Bật" : "🔒 Bố mẹ";
+}
+
+function findGroupForQuestion(section, q) {
+  if (!section || !Array.isArray(section.groups)) return null;
+  return section.groups.find((g) => Array.isArray(g.questions) && g.questions.includes(q)) || null;
+}
+
+function createParentBannerEl(onToggleExpand) {
+  const banner = document.createElement("div");
+  banner.className = "hub-parent-banner";
+  banner.id = "hub-parent-banner";
+
+  const left = document.createElement("div");
+  const title = document.createElement("div");
+  title.className = "hub-parent-banner-title";
+  title.textContent = "👨‍👩‍👧 Chế độ Bố Mẹ đang bật";
+  const sub = document.createElement("div");
+  sub.className = "hub-parent-banner-sub";
+  sub.textContent = "Xem đáp án đúng, giải thích chi tiết và gợi ý cách giảng cho con ở từng câu.";
+  left.append(title, sub);
+
+  const actions = document.createElement("div");
+  actions.className = "hub-parent-banner-actions";
+
+  const expBtn = document.createElement("button");
+  expBtn.type = "button";
+  expBtn.id = "parent-expand-all-btn";
+  expBtn.className = "hub-parent-mini-btn";
+  expBtn.textContent = parentExpandAll ? "🙈 Thu gọn tất cả" : "👁️ Mở tất cả giải thích";
+  expBtn.addEventListener("click", () => {
+    parentExpandAll = !parentExpandAll;
+    if (typeof onToggleExpand === "function") onToggleExpand();
+  });
+
+  const lockBtn = document.createElement("button");
+  lockBtn.type = "button";
+  lockBtn.id = "parent-lock-quick-btn";
+  lockBtn.className = "hub-parent-mini-btn lock";
+  lockBtn.textContent = "🔒 Khóa lại";
+  lockBtn.addEventListener("click", () => {
+    if (window.HubV2 && typeof window.HubV2.setParentMode === "function") {
+      window.HubV2.setParentMode(false);
+    }
+  });
+
+  actions.append(expBtn, lockBtn);
+  banner.append(left, actions);
+  return banner;
+}
+
+function syncIoeParentBanner() {
+  document.getElementById("hub-parent-banner")?.remove();
+  if (!isParentModeOn()) return;
+  const header = document.getElementById("section-header");
+  if (!header || !header.parentElement) return;
+  const banner = createParentBannerEl(() => {
+    document.querySelectorAll("#questions-container .hub-parent-guide-card").forEach((wrap) => {
+      const box = wrap.querySelector(".hub-parent-guide-box");
+      const btn = wrap.querySelector(".hub-parent-guide-btn");
+      if (box && btn) {
+        box.hidden = !parentExpandAll;
+        btn.textContent = parentExpandAll ? "🔼 Thu gọn giải thích" : "👨‍👩‍👧 Xem giải thích cho bố mẹ";
+      }
+    });
+    const expBtn = document.getElementById("parent-expand-all-btn");
+    if (expBtn) expBtn.textContent = parentExpandAll ? "🙈 Thu gọn tất cả" : "👁️ Mở tất cả giải thích";
+  });
+  header.after(banner);
+}
 
 function showToast(msg) {
   const box = document.getElementById("toast-banner");
@@ -1105,10 +1186,12 @@ function handleImportFile(file) {
 
 function renderAll() {
   if (activeViewMode !== "mock-exam") pauseMockClock();
+  updateIoeParentBtn();
   renderSidebar();
   if (activeViewMode === "quick-review") {
     syncPrintHeader({ title: "Ôn 5 phút", shortTitle: "Ôn 5 phút", questions: [] });
     renderQuickReview();
+    syncIoeParentBanner();
     updateStats();
     return;
   }
@@ -1116,6 +1199,7 @@ function renderAll() {
     const huntSec = { title: "🔥 Săn lại câu sai", shortTitle: "Săn câu sai", questions: [] };
     syncPrintHeader(huntSec);
     renderWrongHunterView();
+    syncIoeParentBanner();
     updateStats();
     return;
   }
@@ -1124,6 +1208,7 @@ function renderAll() {
     syncPrintHeader(mockSec);
     if (activeViewMode === "mock-lobby") renderMockLobby();
     else renderMockExamView();
+    syncIoeParentBanner();
     updateStats();
     return;
   }
@@ -1132,8 +1217,12 @@ function renderAll() {
   renderSectionHeader(section);
   renderQuestions(section);
   document.querySelectorAll("#questions-container .q-card").forEach((card) => {
-    if (card._hintMeta) attachIoeHintUI(card._hintMeta.section, card._hintMeta.q, card);
+    if (card._hintMeta) {
+      attachIoeHintUI(card._hintMeta.section, card._hintMeta.q, card);
+      attachIoeParentGuideUI(card._hintMeta.section, findGroupForQuestion(card._hintMeta.section, card._hintMeta.q), card._hintMeta.q, card);
+    }
   });
+  syncIoeParentBanner();
   renderSectionFooter(section);
   updateStats();
 }
@@ -1258,6 +1347,20 @@ function init() {
     renderSummaryModal();
     document.getElementById("summary-modal").classList.remove("hidden");
   });
+
+  const parentBtn = document.getElementById("parent-mode-btn");
+  if (parentBtn) {
+    parentBtn.addEventListener("click", () => {
+      if (window.HubV2 && typeof window.HubV2.toggleParentModeWithGate === "function") {
+        window.HubV2.toggleParentModeWithGate();
+      }
+    });
+  }
+  window.addEventListener("hub:parent-mode-changed", () => {
+    if (!isParentModeOn()) parentExpandAll = false;
+    renderAll();
+  });
+  updateIoeParentBtn();
 
   document.getElementById("close-summary-modal").addEventListener("click", () => {
     document.getElementById("summary-modal").classList.add("hidden");
@@ -1442,6 +1545,56 @@ function attachIoeHintUI(section, q, card) {
   } else {
     card.append(bar, box);
   }
+}
+
+function attachIoeParentGuideUI(section, group, q, card, optionOrder) {
+  if (!isParentModeOn() || card.querySelector(".hub-parent-guide-card")) return;
+  const guide = typeof window.getIoeParentGuide === "function"
+    ? window.getIoeParentGuide(section, group, q, (sec, qq) => getCorrectAnswerDisplay(sec, qq, optionOrder))
+    : {
+        answerText: getCorrectAnswerDisplay(section, q, optionOrder),
+        why: "Đối chiếu kỹ từ khóa và ngữ pháp trong câu.",
+        teachTip: "Bố mẹ cho con đọc lại câu và dịch nghĩa các từ khóa."
+      };
+
+  const wrap = document.createElement("div");
+  wrap.className = "hub-parent-guide-card";
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "hub-parent-guide-btn";
+  btn.textContent = parentExpandAll ? "🔼 Thu gọn giải thích" : "👨‍👩‍👧 Xem giải thích cho bố mẹ";
+
+  const box = document.createElement("div");
+  box.className = "hub-parent-guide-box";
+  box.hidden = !parentExpandAll;
+
+  const makeRow = (labelText, valueText, labelCls = "", valCls = "") => {
+    const r = document.createElement("div");
+    r.className = "hub-parent-row";
+    const lbl = document.createElement("div");
+    lbl.className = "hub-parent-label" + (labelCls ? " " + labelCls : "");
+    lbl.textContent = labelText;
+    const val = document.createElement("div");
+    val.className = "hub-parent-val" + (valCls ? " " + valCls : "");
+    val.textContent = valueText;
+    r.append(lbl, val);
+    return r;
+  };
+
+  box.append(
+    makeRow("✅ Đáp án đúng:", guide.answerText, "", "ans"),
+    makeRow("📘 Giải thích chi tiết:", guide.why),
+    makeRow("🗣️ Cách bố mẹ giảng cho con:", guide.teachTip, "teach")
+  );
+
+  btn.addEventListener("click", () => {
+    box.hidden = !box.hidden;
+    btn.textContent = box.hidden ? "👨‍👩‍👧 Xem giải thích cho bố mẹ" : "🔼 Thu gọn giải thích";
+  });
+
+  wrap.append(btn, box);
+  card.appendChild(wrap);
 }
 
 function gradeAndSyncSections(sections) {
@@ -1710,6 +1863,7 @@ function renderStandaloneQuestionCard(item, {
     if (ef) card.appendChild(ef);
   }
   if (allowHints) attachIoeHintUI(section, q, card);
+  attachIoeParentGuideUI(section, item.group || null, q, card, optionOrder);
   return card;
 }
 
@@ -1830,6 +1984,10 @@ const quickReviewReasons = [
 
 function quickReviewReason({ section, group, q }) {
   if (section.id === 1 && quickReviewReasons[q.id - 1]) return quickReviewReasons[q.id - 1];
+  if (typeof window.getIoeParentGuide === "function") {
+    const g = window.getIoeParentGuide(section, group, q, getCorrectAnswerDisplay);
+    if (g && g.why) return `${g.why} Gợi ý nhớ nhanh: ${g.teachTip}`;
+  }
   if (section.type === "matching") return `${q.word} có nghĩa là “${section.definitions[q.answer]}”.`;
   if (section.type === "listening") return `Nghe lại lời đọc và đối chiếu đáp án với chi tiết trong câu: “${q.transcript}”`;
   if (group?.passage) return "Tìm từ khóa của câu hỏi trong đoạn. Đọc cả câu chứa chi tiết đó rồi đối chiếu người, việc hoặc thời gian trong đáp án.";

@@ -149,3 +149,16 @@
 - Mỗi đề có **25 câu từ đủ 16 dạng**. Dạng 12 có 2 câu cùng nhóm tranh. Dạng 13 có cả 5 câu cùng đoạn đọc hiểu trắc nghiệm. Dạng 14 có cả 5 câu cùng đoạn đọc hiểu đúng/sai. Mỗi dạng trong 13 dạng còn lại có 1 câu, kể cả Nghe hiểu. Trang chọn đề hiển thị đủ cơ cấu.
 - **Ôn 5 phút** chọn tối đa 5 câu đang có trong mục Săn lại câu sai. Xem lời giải sau khi trả lời. Dạng 1 có lý do riêng cho 20 câu. Các dạng khác có lời giải và hướng dẫn theo câu hoặc dạng. Câu sửa đúng rời danh sách ôn.
 - Cache và query của ba trang dùng `v3.3`. Chrome và Playwright qua localhost kiểm 50 đề, chấm 1/20, nộp 1/25, reload, đóng/mở và chuyển nháp giữa tab, ôn năm câu, kiểm hiển thị PC và mobile. Lượt kiểm cục bộ ghi nhận 0 lỗi Console và 0 mã HTTP từ 400. Lượt kiểm riêng service worker xác nhận cả ba trang mở ngoại tuyến với cache v3.3. Tài nguyên bên ngoài được thay bằng phản hồi thử để quá trình kiểm không gọi dịch vụ ngoài.
+
+
+## Nâng cấp V3.4 — Chế độ Bố Mẹ dùng chung & Góc Giải Thích Giảng Cho Con (14/12/2026)
+- **Trạng thái:** `DONE` (đã kiểm thử Playwright + `tests/verify_ioe_v33.py` và đẩy lên nhánh `main`).
+- **Tệp tạo mới / cập nhật:**
+  - `ioe-parent-guide.js` (mới): kho 320 hướng dẫn tiếng Việt cho toàn bộ câu hỏi IOE (`1-1` đến `16-20`) gồm 3 phần: Đáp án đúng, Giải thích chi tiết, Cách bố mẹ giảng cho con.
+  - `assets/core.js` & `assets/core.css`: thêm `parentMode` vào `hub_v2_state` (đồng bộ giữa IOE và Toán & TV HK1), cổng phép nhân Phụ huynh `6..9 x 6..9`, banner `.hub-parent-banner` và thẻ `.hub-parent-guide-card`.
+  - `index.html`, `app.js`, `styles.css`: thêm nút `🔒 Bố mẹ` / `🔓 Bố mẹ: Bật`, nhúng `ioe-parent-guide.js?v=3.4`, gắn thẻ giải thích cho Bố Mẹ ở Luyện tập / Săn lại câu sai / Thi thử 30p, nút mở tất cả giải thích và làm giàu `quickReviewReason()`.
+  - `luyen-de-hk1.html`: đồng bộ `state.parentMode` với `HubV2.isParentMode()`, bổ sung `.hub-parent-banner` (`#parent-expand-all-btn`) và `buildHk1TeachingTip()` hiển thị cả `✅ Đáp án & lời giải chuẩn` lẫn `🗣️ Cách bố mẹ giảng cho con`.
+  - `b_t_p_l_i_luy_n_g_10_ng_n.html` & `sw.js`: nâng query chống cache lên `?v=3.4` và `CACHE_NAME = 'phong-lop3-v3.4'`.
+- **Kết quả kiểm thử:**
+  - `tests/verify_ioe_v33.py`: `50 mock exams`, `Console errors: 0`, `HTTP >= 400: 0`.
+  - Playwright (`1366x768` & `390x844`) trên 3 trang: `Typing Desktop` `scrollHeight: 768`, `overflowX: false`, `CONSOLE_ERRORS: []`, `HTTP_ERRORS: []`, `brokenImgs: []`.

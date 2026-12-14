@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/core.css?v=3.3" />
+  <link rel="stylesheet" href="assets/core.css?v=3.4" />
   <style>
     :root {
       --bg: #EBF4FC;
@@ -1720,7 +1720,7 @@
         <button id="timer-toggle" class="mini-btn" type="button" title="Bắt đầu / Tạm dừng">▶</button>
         <button id="timer-reset" class="mini-btn" type="button" title="Đặt lại đồng hồ">↺</button>
       </div>
-      <button id="parent-mode-btn" class="btn btn-parent" type="button" title="Mở khóa xem đáp án & lời giải gợi ý">🔒 Phụ huynh</button>
+      <button id="parent-mode-btn" class="btn btn-parent" type="button" title="Mở khóa xem đáp án và hướng dẫn bố mẹ giảng cho con">🔒 Bố mẹ</button>
       <div class="utils-menu">
         <button id="utils-toggle-btn" class="btn" type="button" aria-expanded="false" aria-haspopup="true">⚙ Tiện ích ▾</button>
         <div id="utils-dropdown" class="utils-dropdown" hidden role="menu">
@@ -1805,13 +1805,13 @@
     <canvas id="math-scratch-canvas" class="scratch-canvas"></canvas>
   </div>
 
-  <script src="assets/v3/media/manifest-media.js?v=3.3"></script>
+  <script src="assets/v3/media/manifest-media.js?v=3.4"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" crossorigin="anonymous"></script>
-  <script src="assets/core.js?v=3.3"></script>
+  <script src="assets/core.js?v=3.4"></script>
   <script src="https://cdn.jsdelivr.net/npm/diff@7.0.0/dist/diff.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
-  <script src="read-aloud-data.js?v=3.3"></script>
-  <script src="exams-data.js?v=3.3"></script>
+  <script src="read-aloud-data.js?v=3.4"></script>
+  <script src="exams-data.js?v=3.4"></script>
   <script>
     'use strict';
 
@@ -2286,15 +2286,77 @@
       return { qCorrect, qTotal, slotCorrect, slotTotal, score10, byId };
     }
 
-    function attachParentHelper(card, sampleText, label = '📖 Xem đáp án & lời giải gợi ý') {
+    let hk1ParentExpandAll = false;
+
+    function buildHk1TeachingTip(subj, q, sampleText, meta = {}) {
+      if (meta.isEssay) {
+        return 'Bố mẹ hỏi gợi mở con 3 ý theo mạch Mở bài – Thân bài – Kết bài (mỗi ý 1–2 câu kể miệng thành tiếng trước khi gõ), rồi nhắc con kiểm tra viết hoa đầu câu và dấu chấm kết câu.';
+      }
+      const prompt = String((q && q.prompt) || '') + ' ' + String((q && q.lines && q.lines.join(' ')) || '');
+      const low = prompt.toLowerCase();
+      if (subj === 'toan') {
+        if (low.includes('frac:') || low.includes('phần')) {
+          return 'Bố mẹ cho con đếm tổng số phần BẰNG NHAU mà hình đã chia để làm mẫu số, rồi đếm số phần được tô màu làm tử số.';
+        }
+        if (low.includes('biểu thức') || low.includes('tính giá trị')) {
+          return 'Nhắc con quy tắc tính biểu thức lớp 3: thực hiện nhân/chia trước, cộng/trừ sau; nếu có dấu ngoặc đơn () thì tính trong ngoặc trước rồi mới tính kết quả cuối.';
+        }
+        if (low.includes('đặt tính') || low.includes('dư') || String(sampleText || '').toLowerCase().includes('dư')) {
+          return 'Với phép chia, nhắc con đặt tính chia từ trái sang phải, kiểm tra SỐ DƯ luôn phải BÉ HƠN số chia và thử lại bằng: Thương × Số chia + Số dư = Số bị chia.';
+        }
+        if (low.includes('tìm x') || low.includes('[[box]]') || low.includes('ô trống')) {
+          return 'Hỏi con tên gọi thành phần chưa biết (Số hạng / Số bị trừ / Số trừ / Thừa số / Số bị chia) rồi đọc quy tắc tìm để con tự tính bước 1, sau đó thay số ngược lại thử.';
+        }
+        if (low.includes('góc vuông') || low.includes('đỉnh') || low.includes('cạnh') || low.includes('chu vi') || low.includes('hình')) {
+          return 'Bố mẹ cùng con chỉ tay đếm trực tiếp từng đỉnh, cạnh hoặc dùng ê-ke kiểm tra góc vuông trên hình; với chu vi thì cộng độ dài tất cả các cạnh (hoặc (dài + rộng) × 2).';
+        }
+        if (low.includes('kg') || low.includes(' g') || low.includes('ml') || low.includes('mm') || low.includes('dm') || low.includes('đơn vị')) {
+          return 'Nhắc con đổi về CÙNG MỘT ĐƠN VỊ trước khi tính (1 kg = 1000 g; 1 l = 1000 ml; 1 m = 10 dm = 100 cm = 1000 mm).';
+        }
+        if (low.includes('nhiệt kế') || low.includes('đồng hồ') || low.includes('quy luật')) {
+          return 'Hướng dẫn con nhìn kỹ vạch chia nhỏ trên nhiệt kế/mặt đồng hồ hoặc tìm nhóm lặp lại theo thứ tự 1–2–3 của quy luật hình.';
+        }
+        if (q && q.kind === 'tf') {
+          return 'Bảo con tự nhẩm tính riêng từng vế a), b) ra nháp trước rồi mới đối chiếu xem phép tính ghi trong đề đúng (Đ) hay sai (S).';
+        }
+        if ((q && !q.options) && (low.includes('hỏi') || low.includes('tất cả') || low.includes('còn lại') || low.includes('gấp') || low.includes('kém'))) {
+          return 'Bố mẹ cùng con tóm tắt 2 dòng (Cho biết gì? Hỏi gì?), xác định xem bài giải cần 1 bước hay 2 bước phép tính rồi hướng dẫn con viết câu lời giải đủ ý và đơn vị.';
+        }
+        return 'Hướng dẫn con đọc kỹ câu hỏi, nháp phép tính ra bảng nháp rồi đối chiếu kết quả trước khi chọn đáp án.';
+      }
+      // Tiếng Việt
+      if (prompt.includes('**')) {
+        return 'Chỉ cho con phần chữ in đậm rồi hỏi nó trả lời cho câu hỏi nào: chỉ người/vật (Ai? Cái gì?), chỉ hành động (Làm gì?), chỉ đặc điểm (Thế nào?), chỉ thời gian (Khi nào?) hay nơi chốn (Ở đâu?).';
+      }
+      if (low.includes('không cùng nhóm') || low.includes('khoanh')) {
+        return 'Bố mẹ bảo con gọi tên từng từ thuộc nhóm nào (sự vật, hoạt động hay đặc điểm) để con tự phát hiện ra 1 từ “lạc nhóm”.';
+      }
+      if (low.includes('gạch') || low.includes('lỗi') || low.includes('viết lại') || low.includes('đặt câu')) {
+        return 'Hướng dẫn con đọc to câu văn để nghe xem chỗ nào viết sai chính tả hoặc thiếu ý, sau khi sửa bảo con đọc lại cả câu xem đã trọn nghĩa chưa.';
+      }
+      if (q && q.kind === 'mcq') {
+        return 'Cho con quay lại bài đọc phía trên, lấy ngón tay chỉ đúng dòng có từ khóa giống câu hỏi để tự kiểm chứng đáp án thay vì đoán.';
+      }
+      return 'Bố mẹ cho con tìm chi tiết gợi ý ngay trong đoạn văn đọc hiểu và hướng dẫn con trả lời thành câu hoàn chỉnh, viết hoa đầu câu.';
+    }
+
+    function attachParentHelper(card, sampleText, label = '👨‍👩‍👧 Đáp án & cách bố mẹ giảng cho con', meta = {}) {
       if (!state.parentMode || !sampleText) return;
       const bar = el('div', { className: 'parent-bar' });
-      const btn = el('button', { type: 'button', className: 'parent-toggle-btn', text: label });
-      const box = el('div', { className: 'parent-answer-box', hidden: true });
-      renderRichText(box, sampleText, { staticBoxes: true });
+      const btn = el('button', { type: 'button', className: 'parent-toggle-btn', text: hk1ParentExpandAll ? '🔼 Thu gọn hướng dẫn' : label });
+      const box = el('div', { className: 'parent-answer-box', hidden: !hk1ParentExpandAll });
+
+      const ansTitle = el('div', { style: 'font-weight:800;color:#047857;margin-bottom:2px;', text: '✅ Đáp án & lời giải chuẩn:' });
+      const ansBody = el('div');
+      renderRichText(ansBody, sampleText, { staticBoxes: true });
+
+      const tipTitle = el('div', { style: 'font-weight:800;color:#1D4ED8;margin-top:8px;margin-bottom:2px;', text: '🗣️ Cách bố mẹ giảng cho con:' });
+      const tipBody = el('div', { style: 'color:#1E293B;font-weight:600;', text: buildHk1TeachingTip(meta.subj || state.subject, meta.q, sampleText, meta) });
+
+      box.append(ansTitle, ansBody, tipTitle, tipBody);
       btn.addEventListener('click', () => {
         box.hidden = !box.hidden;
-        btn.textContent = box.hidden ? label : '🔼 Ẩn đáp án & lời giải';
+        btn.textContent = box.hidden ? label : '🔼 Thu gọn hướng dẫn';
       });
       bar.append(btn, box);
       card.append(bar);
@@ -2360,7 +2422,7 @@
       }
     }
 
-    function decorateCardWithGrade(card, res, isSubmitted, sampleText) {
+    function decorateCardWithGrade(card, res, isSubmitted, sampleText, meta = {}) {
       if (isSubmitted && res) {
         card.classList.add(res.full ? 'graded-correct' : 'graded-wrong');
         const msg = res.full
@@ -2369,7 +2431,7 @@
         const pill = el('span', { className: 'grade-pill ' + (res.full ? 'ok' : 'err'), text: msg });
         card.prepend(pill);
       }
-      attachParentHelper(card, sampleText);
+      attachParentHelper(card, sampleText, '👨‍👩‍👧 Đáp án & cách bố mẹ giảng cho con', meta);
     }
 
     // Dictation Sentence Splitter & TTS Controller
@@ -2850,7 +2912,7 @@
           qCard.append(createNotebookPad(subj, num, fBase, 'Con gõ câu trả lời thành câu hoàn chỉnh vào dòng kẻ này...', 4));
         }
 
-        decorateCardWithGrade(qCard, gradeInfo?.byId.get(q), isSubmitted, q.sampleAnswer);
+        decorateCardWithGrade(qCard, gradeInfo?.byId.get(q), isSubmitted, q.sampleAnswer, { subj, q });
         attachEaseLearningTools(qCard, subj, num, q, [q.prompt, ...(q.lines || [])]);
         secA.append(qCard);
       }
@@ -3031,7 +3093,7 @@
         eCard.append(tPills);
         eCard.append(createNotebookPad(subj, num, 'essay-body', 'Con gõ đoạn văn Tập làm văn của mình vào các dòng kẻ này...', 8, true));
         if (exam.essay.sampleAnswers && exam.essay.sampleAnswers.length) {
-          attachParentHelper(eCard, exam.essay.sampleAnswers.join('\n\n'), '📖 Xem gợi ý dàn ý Tập làm văn');
+          attachParentHelper(eCard, exam.essay.sampleAnswers.join('\n\n'), '👨‍👩‍👧 Xem gợi ý dàn ý & cách giảng Tập làm văn', { subj: 'tv', isEssay: true });
         }
         secB.append(eCard);
       }
@@ -3073,7 +3135,7 @@
           });
         }
 
-        decorateCardWithGrade(qCard, gradeInfo?.byId.get(q), isSubmitted, q.sampleAnswer);
+        decorateCardWithGrade(qCard, gradeInfo?.byId.get(q), isSubmitted, q.sampleAnswer, { subj, q });
         attachEaseLearningTools(qCard, subj, num, q, [q.prompt, ...(q.lines || [])]);
         sec1.append(qCard);
       }
@@ -3178,7 +3240,7 @@
           qCard.append(createNotebookPad(subj, num, `${fBase}-sol`, 'Bài giải:\n...\nĐáp số: ...', 5));
         }
 
-        decorateCardWithGrade(qCard, gradeInfo?.byId.get(q), isSubmitted, q.sampleAnswer);
+        decorateCardWithGrade(qCard, gradeInfo?.byId.get(q), isSubmitted, q.sampleAnswer, { subj, q });
         attachEaseLearningTools(qCard, subj, num, q, [q.prompt, ...(q.lines || [])]);
         sec2.append(qCard);
       }
@@ -3418,6 +3480,53 @@
         }
       }
 
+      if (state.parentMode) {
+        const pBanner = el('div', { id: 'hub-parent-banner', className: 'hub-parent-banner' });
+        const pLeft = el('div', {}, [
+          el('div', { className: 'hub-parent-banner-title', text: '👨‍👩‍👧 Chế độ Bố Mẹ đang bật' }),
+          el('div', { className: 'hub-parent-banner-sub', text: 'Xem đáp án chuẩn, lời giải và hướng dẫn cách giảng cho con ở từng câu.' })
+        ]);
+        const pActions = el('div', { className: 'hub-parent-banner-actions' });
+        const expAllBtn = el('button', {
+          type: 'button',
+          id: 'parent-expand-all-btn',
+          className: 'hub-parent-mini-btn',
+          text: hk1ParentExpandAll ? '🙈 Thu gọn tất cả' : '👁️ Mở tất cả hướng dẫn giảng'
+        });
+        expAllBtn.addEventListener('click', () => {
+          hk1ParentExpandAll = !hk1ParentExpandAll;
+          document.querySelectorAll('#content-area .parent-bar').forEach(bar => {
+            const box = bar.querySelector('.parent-answer-box');
+            const btn = bar.querySelector('.parent-toggle-btn');
+            if (box && btn) {
+              box.hidden = !hk1ParentExpandAll;
+              btn.textContent = hk1ParentExpandAll ? '🔼 Thu gọn hướng dẫn' : '👨‍👩‍👧 Đáp án & cách bố mẹ giảng cho con';
+            }
+          });
+          expAllBtn.textContent = hk1ParentExpandAll ? '🙈 Thu gọn tất cả' : '👁️ Mở tất cả hướng dẫn giảng';
+        });
+        const lockQuickBtn = el('button', {
+          type: 'button',
+          id: 'parent-lock-quick-btn',
+          className: 'hub-parent-mini-btn lock',
+          text: '🔒 Khóa lại'
+        });
+        lockQuickBtn.addEventListener('click', () => {
+          hk1ParentExpandAll = false;
+          state.parentMode = false;
+          if (window.HubV2 && typeof window.HubV2.setParentMode === 'function') {
+            window.HubV2.setParentMode(false);
+          } else {
+            saveState();
+            renderAll();
+            showToast('🔒 Đã khóa Chế độ Bố Mẹ.');
+          }
+        });
+        pActions.append(expAllBtn, lockQuickBtn);
+        pBanner.append(pLeft, pActions);
+        nodes.push(pBanner);
+      }
+
       if (isSubmitted && gradeInfo) {
         nodes.push(buildGradeSummaryBanner(subj, exam, gradeInfo));
       }
@@ -3461,7 +3570,7 @@
     function updateParentModeBtn() {
       const btn = document.getElementById('parent-mode-btn');
       btn.classList.toggle('unlocked', state.parentMode);
-      btn.textContent = state.parentMode ? '🔓 Phụ huynh: Bật' : '🔒 Phụ huynh';
+      btn.textContent = state.parentMode ? '🔓 Bố mẹ: Bật' : '🔒 Bố mẹ';
     }
 
     function renderAll() {
@@ -3564,8 +3673,12 @@
         state.parentMode = true;
         document.getElementById('parent-modal').hidden = true;
         saveState();
-        renderAll();
-        showToast('🔓 Đã bật Chế độ Phụ huynh: có thể xem đáp án & lời giải gợi ý ở từng câu.');
+        if (window.HubV2 && typeof window.HubV2.setParentMode === 'function') {
+          window.HubV2.setParentMode(true);
+        } else {
+          renderAll();
+          showToast('🔓 Đã bật Chế độ Bố Mẹ: hiện đáp án & cách giảng cho con.');
+        }
       } else {
         const err = document.getElementById('parent-error-msg');
         err.textContent = 'Chưa đúng rồi! Hãy thử tính lại phép nhân trên nhé.';
@@ -3638,6 +3751,14 @@
       const hs = window.HubV2.getState();
       if (!state.studentName && hs.studentName) state.studentName = hs.studentName;
       if (!state.studentClass && hs.studentClass) state.studentClass = hs.studentClass;
+      if (typeof hs.parentMode === 'boolean') state.parentMode = hs.parentMode;
+      window.addEventListener('hub:parent-mode-changed', e => {
+        const next = Boolean(e && e.detail && e.detail.enabled);
+        if (!next) hk1ParentExpandAll = false;
+        state.parentMode = next;
+        saveState();
+        renderAll();
+      });
     }
     document.getElementById('student-name').value = state.studentName;
     document.getElementById('student-class').value = state.studentClass;
@@ -3680,10 +3801,15 @@
 
     document.getElementById('parent-mode-btn').addEventListener('click', () => {
       if (state.parentMode) {
+        hk1ParentExpandAll = false;
         state.parentMode = false;
         saveState();
-        renderAll();
-        showToast('🔒 Đã tắt Chế độ Phụ huynh.');
+        if (window.HubV2 && typeof window.HubV2.setParentMode === 'function') {
+          window.HubV2.setParentMode(false);
+        } else {
+          renderAll();
+          showToast('🔒 Đã tắt Chế độ Bố Mẹ.');
+        }
       } else {
         openParentGate();
       }

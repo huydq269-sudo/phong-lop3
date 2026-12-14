@@ -1219,6 +1219,130 @@
   font-weight: 600;
 }
 
+/* Parent Mode Banner & Guide Card */
+.hub-parent-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+  border: 2px solid #34D399;
+  color: #065F46;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.12);
+}
+
+.hub-parent-banner-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Baloo 2", "Nunito", "Be Vietnam Pro", sans-serif;
+  font-weight: 800;
+  font-size: 0.98rem;
+  color: #064E3B;
+}
+
+.hub-parent-banner-sub {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #047857;
+}
+
+.hub-parent-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.hub-parent-mini-btn {
+  padding: 5px 11px;
+  border-radius: 10px;
+  border: 1.5px solid #10B981;
+  border-bottom-width: 3px;
+  background: #FFFFFF;
+  color: #065F46;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hub-parent-mini-btn:hover {
+  background: #F0FDF4;
+}
+
+.hub-parent-mini-btn.lock {
+  border-color: #F59E0B;
+  color: #92400E;
+  background: #FFFBEB;
+}
+
+.hub-parent-guide-card {
+  margin-top: 8px;
+  display: grid;
+  gap: 6px;
+}
+
+.hub-parent-guide-btn {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #34D399;
+  border-bottom-width: 3px;
+  background: #ECFDF5;
+  color: #065F46;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hub-parent-guide-btn:hover {
+  background: #D1FAE5;
+}
+
+.hub-parent-guide-box {
+  background: #FFFFFF;
+  border: 1.5px dashed #10B981;
+  border-radius: 12px;
+  padding: 10px 13px;
+  display: grid;
+  gap: 7px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #064E3B;
+}
+
+.hub-parent-row {
+  display: grid;
+  gap: 2px;
+}
+
+.hub-parent-label {
+  font-weight: 800;
+  font-size: 0.83rem;
+  color: #047857;
+}
+
+.hub-parent-label.teach {
+  color: #1D4ED8;
+}
+
+.hub-parent-val {
+  color: #1E293B;
+  font-weight: 600;
+  white-space: pre-line;
+}
+
+.hub-parent-val.ans {
+  color: #065F46;
+  font-weight: 800;
+}
+
 /* Car SVG Micro-animations */
 @keyframes policeFlash {
   0%, 49% { fill: #EF4444; }
@@ -1263,7 +1387,8 @@
 @media print {
   .hub-v2-ribbon, .hub-v2-inline, .hub-v2-toast,
   .hub-v3-backdrop, .hub-v3-boss-arena, .hub-v3-combo,
-  .hub-v3-learn-bar, .hub-v3-hint-box, .hub-v3-speak-btn {
+  .hub-v3-learn-bar, .hub-v3-hint-box, .hub-v3-speak-btn,
+  .hub-parent-banner, .hub-parent-guide-card {
     display: none !important;
   }
 }
