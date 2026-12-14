@@ -17,6 +17,7 @@ let wrongHunterChecked = {};
 let mockSession = {
   active: false,
   submitted: false,
+  justSubmitted: false,
   remainingSec: 1800,
   items: [],
   answers: {},
@@ -372,6 +373,7 @@ function createCardShell(section, q, promptHtml) {
   const isChecked = !!state.checked[section.id];
   const ok = isChecked ? isQuestionCorrect(section, q) : null;
   card.className = `q-card ${isChecked ? (ok ? "correct" : "incorrect") : ""}`;
+  card._hintMeta = { section, q };
 
   const top = document.createElement("div");
   top.className = "q-top";
@@ -1057,6 +1059,9 @@ function renderAll() {
   syncPrintHeader(section);
   renderSectionHeader(section);
   renderQuestions(section);
+  document.querySelectorAll("#questions-container .q-card").forEach((card) => {
+    if (card._hintMeta) attachIoeHintUI(card._hintMeta.section, card._hintMeta.q, card);
+  });
   renderSectionFooter(section);
   updateStats();
 }
@@ -1247,9 +1252,107 @@ function extractWeakWordCandidates(section, q) {
   return out;
 }
 
+function getEliminatedOptionIndices(section, q, key) {
+  const opts = q && q.options;
+  if (!Array.isArray(opts) || opts.length < 3 || typeof q.answer !== "number") return [];
+  const wrongIndices = [];
+  for (let i = 0; i < opts.length; i++) {
+    if (i !== q.answer) wrongIndices.push(i);
+  }
+  // Deterministic selection based on key hash so re-renders keep exact same 2 eliminated choices
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) hash = ((hash * 31) + key.charCodeAt(i)) | 0;
+  const start = Math.abs(hash) % wrongIndices.length;
+  const count = opts.length >= 4 ? 2 : 1;
+  const out = [];
+  for (let c = 0; c < count; c++) {
+    out.push(wrongIndices[(start + c) % wrongIndices.length]);
+  }
+  return out;
+}
+
+function buildIoeHintText(section, q) {
+  if (section.type === "mcq" || section.type === "odd" || section.type === "grouped-mcq" || (section.type === "listening" && q.kind === "mcq")) {
+    return "🎯 Đã kích hoạt trợ giúp 50/50: gạch bỏ 2 đáp án sai để bé dễ chọn hơn!";
+  }
+  if (section.type === "fill" || section.type === "image-text" || section.type === "mistake" || section.type === "listening") {
+    const ans = String((q.answers && q.answers[0]) || "").trim();
+    if (ans) {
+      const words = ans.split(/\s+/).length;
+      return `💡 Gợi ý: Chữ cái đầu là "${ans[0].toUpperCase()}..." · Gồm ${words} từ (${ans.length} ký tự).`;
+    }
+  }
+  if (section.type === "reorder-words") {
+    const firstWord = String(q.answer || "").trim().split(/\s+/)[0] || "";
+    return `💡 Gợi ý: Câu bắt đầu bằng từ "${firstWord}" (${q.words.length} thẻ từ).`;
+  }
+  if (section.type === "reorder-dialogue" && Array.isArray(q.answerOrder) && q.lines) {
+    return `💡 Gợi ý: Câu mở đầu (số 1) là "${q.lines[q.answerOrder[0]]}".`;
+  }
+  if (section.type === "matching" && section.definitions) {
+    const def = String(section.definitions[q.answer] || "");
+    return `💡 Gợi ý nghĩa: "...${def.slice(0, Math.min(28, def.length))}..."`;
+  }
+  return "💡 Gợi ý: Đọc kỹ từ khóa trong câu hỏi và đối chiếu với ngữ cảnh/đoạn văn nhé!";
+}
+
+function applyEliminatedVisuals(card, section, q, key) {
+  const elim = getEliminatedOptionIndices(section, q, key);
+  if (!elim.length) return;
+  const btns = card.querySelectorAll(".options-grid .opt-btn");
+  elim.forEach((idx) => {
+    const b = btns[idx];
+    if (b) {
+      b.classList.add("eliminated");
+      b.disabled = true;
+    }
+  });
+}
+
+function attachIoeHintUI(section, q, card) {
+  if (!window.HubV2 || card.querySelector(".hub-v3-learn-bar")) return;
+  const key = qKey(section.id, q.id);
+  const hintId = "ioe:" + key;
+  const unlocked = window.HubV2.isHintUnlocked(hintId);
+
+  const bar = document.createElement("div");
+  bar.className = "hub-v3-learn-bar";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "hub-v3-hint-btn";
+  btn.textContent = unlocked ? "💡 Gợi ý (Đã mở)" : "💡 Gợi ý (-5 Xu)";
+
+  const box = document.createElement("div");
+  box.className = "hub-v3-hint-box";
+  box.textContent = buildIoeHintText(section, q);
+  box.hidden = !unlocked;
+
+  if (unlocked) {
+    applyEliminatedVisuals(card, section, q, key);
+  }
+
+  btn.addEventListener("click", () => {
+    const res = window.HubV2.unlockHint(hintId, 5);
+    if (!res.ok) return;
+    btn.textContent = "💡 Gợi ý (Đã mở)";
+    box.hidden = false;
+    applyEliminatedVisuals(card, section, q, key);
+  });
+
+  bar.appendChild(btn);
+  const fb = card.querySelector(".answer-feedback");
+  if (fb) {
+    fb.before(bar, box);
+  } else {
+    card.append(bar, box);
+  }
+}
+
 function gradeAndSyncSections(sections) {
   let coinsGained = 0;
   let newWrongCount = 0;
+  let streak = 0;
+  let maxCombo = 0;
   sections.forEach((sec) => {
     state.checked[sec.id] = true;
     const qs = getAllQuestions(sec);
@@ -1257,13 +1360,17 @@ function gradeAndSyncSections(sections) {
       const key = qKey(sec.id, q.id);
       if (!isQuestionAnswered(sec, q)) return;
       if (isQuestionCorrect(sec, q)) {
+        streak++;
+        if (streak > maxCombo) maxCombo = streak;
         const idx = state.wrongKeys.indexOf(key);
         if (idx !== -1) state.wrongKeys.splice(idx, 1);
         if (window.HubV2) {
           const r = window.HubV2.addCoins(2, "Đúng câu IOE", "ioe-q:" + key);
           coinsGained += r.added;
+          window.HubV2.recordMissionProgress("ioe", 1, "ioe-" + key);
         }
       } else {
+        streak = 0;
         if (!state.wrongKeys.includes(key)) {
           state.wrongKeys.push(key);
           newWrongCount++;
@@ -1275,6 +1382,9 @@ function gradeAndSyncSections(sections) {
     });
   });
   saveState();
+  if (maxCombo >= 3 && window.HubV2) {
+    window.HubV2.showCombo(maxCombo);
+  }
   if (coinsGained > 0) {
     showToast(`🪙 Tuyệt vời! Con nhận thêm +${coinsGained} Xu từ các câu làm đúng!`);
   } else if (newWrongCount > 0) {
@@ -1497,6 +1607,7 @@ function renderStandaloneQuestionCard(item, { answerMap, isChecked, onAnswerChan
     const ef = extraFooter();
     if (ef) card.appendChild(ef);
   }
+  attachIoeHintUI(section, q, card);
   return card;
 }
 
@@ -1634,6 +1745,7 @@ function startNewMockSession() {
   mockSession = {
     active: true,
     submitted: false,
+    justSubmitted: false,
     remainingSec: 1800,
     items: pickMockQuestions(25),
     answers: {},
@@ -1654,12 +1766,14 @@ function startNewMockSession() {
 function submitMockExam() {
   if (!mockSession.active || mockSession.submitted) return;
   mockSession.submitted = true;
+  mockSession.justSubmitted = true;
   stopMockTimer();
 
   let correct = 0;
   mockSession.items.forEach((item) => {
     if (isQuestionCorrectWithMap(item.section, item.q, mockSession.answers)) {
       correct++;
+      if (window.HubV2) window.HubV2.recordMissionProgress("ioe", 1, "mock:" + item.key);
     } else if (isQuestionAnsweredWithMap(item.section, item.q, mockSession.answers)) {
       if (!state.wrongKeys.includes(item.key)) state.wrongKeys.push(item.key);
       if (window.HubV2) {
@@ -1674,8 +1788,7 @@ function submitMockExam() {
   if (window.HubV2) {
     window.HubV2.addCoins(15, "Hoàn thành đề thi thử IOE 30 phút", "ioe-mock-done:" + Date.now());
     if (percent >= 80) {
-      window.HubV2.addCoins(25, "Thi thử IOE >= 80%", "ioe-mock-high:" + Date.now());
-      window.HubV2.fireConfetti();
+      window.HubV2.addCoins(25, "Thi thử IOE >= 80%", "ioe-mock-high:" + Date.now(), { silentRankUp: true });
     }
   }
   if (typeof window.sendReport === "function") {
@@ -1723,6 +1836,44 @@ function renderMockExamView() {
   });
 
   container.innerHTML = "";
+
+  // Mount V3 Boss Arena in 30-min Mock Exam
+  if (window.HubV2) {
+    const boss = window.HubV2.createBossArena({
+      bossKey: "boss-dragon",
+      bossName: "🐉 Boss Rồng Từ Vựng",
+      bossSub: "Đạt >= 80% bài Thi thử để hạ gục Rồng Từ Vựng!",
+      fallbackImg: "assets/v3/img/boss-dragon.webp",
+      hearts: 5
+    });
+    container.appendChild(boss.el);
+
+    if (mockSession.submitted) {
+      const correct = mockSession.items.filter((it) => isQuestionCorrectWithMap(it.section, it.q, mockSession.answers)).length;
+      const total = mockSession.items.length || 25;
+      const pct = Math.round((correct / total) * 100);
+      const heartsLeft = Math.max(0, 5 - Math.floor((total - correct) / 2));
+      if (pct >= 80) {
+        if (mockSession.justSubmitted) {
+          mockSession.justSubmitted = false;
+          boss.triggerDefeat({
+            title: "🎉 Đã Hạ Gục Boss Rồng Từ Vựng!",
+            subtitle: `Bé đạt ${correct}/${total} câu (${pct}%)! Nhận ngay mưa Xu thưởng!`,
+            badgeText: "🐉 CHIẾN THẮNG BOSS IOE"
+          });
+        } else {
+          boss.setProgress({ hpPercent: 0, heartsLeft });
+        }
+      } else {
+        boss.setProgress({
+          hpPercent: Math.max(10, 100 - pct),
+          heartsLeft,
+          damageText: mockSession.justSubmitted ? `-${pct} HP!` : ""
+        });
+        mockSession.justSubmitted = false;
+      }
+    }
+  }
 
   if (mockSession.submitted) {
     const correct = mockSession.items.filter((it) => isQuestionCorrectWithMap(it.section, it.q, mockSession.answers)).length;

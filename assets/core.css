@@ -1,4 +1,4 @@
-/* Shared V2 Cross-App Navigation, Coins, Backup & Modal Styles */
+/* Shared V2 & V3 Cross-App Navigation, Coins, Missions, Shop, Boss HUD & Modals */
 .hub-v2-ribbon {
   position: sticky;
   top: 0;
@@ -23,7 +23,7 @@
 .hub-v2-inline {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   position: relative;
 }
 
@@ -66,7 +66,7 @@
 .hub-v2-right {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
   position: relative;
 }
@@ -84,6 +84,74 @@
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* V3 Profile + Streak Pill */
+.hub-profile-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px 2px 3px;
+  border-radius: 999px;
+  border: 1.5px solid #93C5FD;
+  background: #FFFFFF;
+  color: #1A3550;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.hub-profile-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.16);
+}
+
+.hub-avatar-ring {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--rank-ring, #60A5FA);
+  box-shadow: 0 0 0 2px rgba(255, 202, 58, 0.35);
+  background: #E0F2FE;
+  flex-shrink: 0;
+}
+
+.hub-streak-chip {
+  color: #C2410C;
+  font-weight: 800;
+}
+
+/* V3 Shop Button */
+.hub-shop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #F59E0B;
+  background: linear-gradient(135deg, #FEF08A 0%, #FDBA74 100%);
+  color: #78350F;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.38);
+  animation: hubShopGlow 2.4s ease-in-out infinite;
+}
+
+.hub-shop-btn:hover {
+  filter: brightness(1.03);
+  transform: translateY(-1px);
+}
+
+@keyframes hubShopGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.32); }
+  50% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.12); }
 }
 
 .hub-backup-wrap {
@@ -148,7 +216,7 @@
   position: fixed;
   bottom: 18px;
   left: 18px;
-  z-index: 120;
+  z-index: 140;
   background: #16324F;
   color: #FFFFFF;
   padding: 9px 15px;
@@ -159,17 +227,505 @@
   pointer-events: none;
 }
 
-/* Inline sizing inside typing app slim header */
+/* Inline sizing inside typing app slim header (must fit 1366x768 single screen) */
 .hub-v2-inline .hub-nav-pill {
-  padding: 0 8px;
-  height: 30px;
-  font-size: 0.75rem;
+  padding: 0 7px;
+  height: 29px;
+  font-size: 0.72rem;
 }
 .hub-v2-inline .hub-coins-badge,
-.hub-v2-inline .hub-backup-btn {
-  padding: 0 8px;
-  height: 30px;
-  font-size: 0.75rem;
+.hub-v2-inline .hub-backup-btn,
+.hub-v2-inline .hub-shop-btn {
+  padding: 0 7px;
+  height: 29px;
+  font-size: 0.72rem;
+}
+.hub-v2-inline .hub-profile-btn {
+  height: 29px;
+  padding: 1px 7px 1px 2px;
+  font-size: 0.72rem;
+}
+.hub-v2-inline .hub-avatar-ring {
+  width: 22px;
+  height: 22px;
+}
+
+/* Floating Combo Badge */
+.hub-v3-combo {
+  position: fixed;
+  top: 76px;
+  right: 22px;
+  z-index: 125;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #F97316 0%, #EF4444 100%);
+  color: #FFFFFF;
+  font-family: "Baloo 2", "Be Vietnam Pro", sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
+  pointer-events: none;
+  animation: hubComboPop 1.2s ease forwards;
+}
+
+@keyframes hubComboPop {
+  0% { opacity: 0; transform: scale(0.6) translateY(10px); }
+  18% { opacity: 1; transform: scale(1.12) translateY(0); }
+  80% { opacity: 1; transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(0.92) translateY(-10px); }
+}
+
+/* ==================== V3 MODALS & CUTSCENES ==================== */
+.hub-v3-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 115;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  padding: 14px;
+}
+
+.hub-v3-backdrop[hidden] {
+  display: none !important;
+}
+
+.hub-v3-dialog {
+  width: min(760px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border: 2.5px solid #93C5FD;
+  border-radius: 22px;
+  box-shadow: 0 24px 56px rgba(15, 23, 42, 0.32);
+  padding: 18px 20px;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  color: #16324F;
+  display: grid;
+  gap: 14px;
+}
+
+.hub-v3-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1.5px solid #E2EEF8;
+  padding-bottom: 10px;
+}
+
+.hub-v3-dialog-head h2 {
+  margin: 0;
+  font-family: "Baloo 2", "Be Vietnam Pro", sans-serif;
+  font-size: 1.28rem;
+  font-weight: 800;
+}
+
+.hub-v3-close {
+  border: 1.5px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #1E293B;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hub-v3-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hub-v3-tab {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #334155;
+  font-weight: 800;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.hub-v3-tab.active {
+  background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+  border-color: #1D4ED8;
+  color: #FFFFFF;
+}
+
+.hub-v3-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 12px;
+}
+
+.hub-v3-card {
+  border: 1.5px solid #CFE2F5;
+  border-radius: 16px;
+  background: #F8FBFF;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: space-between;
+}
+
+.hub-v3-card.equipped {
+  border-color: #22C55E;
+  background: #F0FDF4;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.22);
+}
+
+.hub-v3-preview {
+  height: 92px;
+  display: grid;
+  place-items: center;
+  background: #FFFFFF;
+  border-radius: 12px;
+  border: 1px solid #E2EEF8;
+  overflow: hidden;
+  padding: 6px;
+}
+
+.hub-v3-preview img {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.hub-v3-preview svg {
+  width: 118px;
+  height: 62px;
+}
+
+.hub-v3-btn {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #2563EB;
+  background: #2563EB;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.hub-v3-btn.gold {
+  background: linear-gradient(180deg, #FBBF24 0%, #F59E0B 100%);
+  border-color: #D97706;
+  color: #451A03;
+}
+
+.hub-v3-btn.green {
+  background: #16A34A;
+  border-color: #15803D;
+  color: #FFFFFF;
+}
+
+.hub-v3-btn.soft {
+  background: #EFF6FF;
+  border-color: #93C5FD;
+  color: #1E3A8A;
+}
+
+.hub-v3-btn.danger {
+  background: #FEF2F2;
+  border-color: #FCA5A5;
+  color: #B91C1C;
+}
+
+.hub-v3-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Missions & Ranks UI */
+.hub-v3-rank-banner {
+  background: linear-gradient(135deg, #EFF6FF 0%, #FEF9C3 100%);
+  border: 1.5px solid #93C5FD;
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.hub-v3-rank-banner img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--rank-ring, #3B82F6);
+}
+
+.hub-v3-progress-track {
+  height: 10px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.hub-v3-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3B82F6 0%, #F59E0B 100%);
+  border-radius: inherit;
+}
+
+.hub-v3-mission-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid #DBEAFE;
+  background: #F8FAFC;
+  flex-wrap: wrap;
+}
+
+.hub-v3-mission-row.done {
+  border-color: #4ADE80;
+  background: #F0FDF4;
+}
+
+/* Cutscene / Victory Popup */
+.hub-v3-cutscene-card {
+  width: min(490px, 100%);
+  background: linear-gradient(180deg, #FFFDF5 0%, #EFF6FF 100%);
+  border: 3px solid #F59E0B;
+  border-radius: 26px;
+  padding: 20px;
+  text-align: center;
+  display: grid;
+  gap: 12px;
+  box-shadow: 0 26px 64px rgba(15, 23, 42, 0.42);
+  animation: hubCutsceneIn 320ms cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+
+@keyframes hubCutsceneIn {
+  from { opacity: 0; transform: scale(0.82); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.hub-v3-cutscene-stage {
+  border-radius: 18px;
+  background: radial-gradient(circle, #FEF08A 0%, #DBEAFE 70%);
+  padding: 14px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  min-height: 200px;
+}
+
+.hub-v3-cutscene-stage video,
+.hub-v3-cutscene-stage img {
+  max-width: 100%;
+  max-height: 230px;
+  border-radius: 14px;
+  object-fit: contain;
+}
+
+.hub-v3-cutscene-stage img.bounce {
+  animation: hubBossFloat 1.5s ease-in-out infinite;
+}
+
+.hub-v3-cutscene-stage svg {
+  width: 210px;
+  height: 112px;
+  animation: hubCarZoom 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes hubCarZoom {
+  from { transform: translateX(-10px) scale(0.98); }
+  to { transform: translateX(12px) scale(1.04); }
+}
+
+/* ==================== BOSS ARENA HUD ==================== */
+.hub-v3-boss-arena {
+  background: linear-gradient(135deg, #EFF6FF 0%, #F5F3FF 55%, #FFFBEB 100%);
+  border: 2px solid #93C5FD;
+  border-radius: 18px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.1);
+}
+
+.hub-v3-boss-arena.hit {
+  animation: hubBossShake 420ms ease;
+}
+
+@keyframes hubBossShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px) rotate(-1deg); }
+  45% { transform: translateX(7px) rotate(1deg); }
+  70% { transform: translateX(-4px); }
+}
+
+.hub-v3-boss-avatar {
+  width: 78px;
+  height: 78px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 2px solid #A5B4FC;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.18);
+}
+
+.hub-v3-boss-avatar video,
+.hub-v3-boss-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hub-v3-boss-avatar img.boss-idle {
+  animation: hubBossFloat 2.4s ease-in-out infinite;
+}
+
+.hub-v3-boss-arena.defeated .hub-v3-boss-avatar img {
+  filter: grayscale(0.45);
+  opacity: 0.72;
+}
+
+@keyframes hubBossFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.03); }
+}
+
+.hub-v3-boss-info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.hub-v3-boss-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hub-v3-boss-name {
+  font-family: "Baloo 2", "Be Vietnam Pro", sans-serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: #1E1B4B;
+}
+
+.hub-v3-hp-track {
+  height: 14px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  border: 1px solid #CBD5E1;
+  overflow: hidden;
+}
+
+.hub-v3-hp-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #22C55E;
+  transition: width 450ms ease, background-color 300ms ease;
+}
+
+.hub-v3-hp-fill.warn { background: #F59E0B; }
+.hub-v3-hp-fill.crit { background: #EF4444; }
+
+.hub-v3-dmg-float {
+  position: absolute;
+  top: 8px;
+  right: 18px;
+  font-family: "Baloo 2", "Be Vietnam Pro", sans-serif;
+  font-weight: 800;
+  font-size: 1.08rem;
+  color: #DC2626;
+  text-shadow: 0 2px 0 #FFFFFF;
+  pointer-events: none;
+  animation: hubDmgRise 1.15s ease forwards;
+}
+
+@keyframes hubDmgRise {
+  0% { opacity: 0; transform: translateY(10px) scale(0.8); }
+  25% { opacity: 1; transform: translateY(0) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-22px) scale(0.95); }
+}
+
+/* Easier Learning UI: Hint & Speak Buttons */
+.hub-v3-learn-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.hub-v3-hint-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid #F59E0B;
+  background: #FFFBEB;
+  color: #92400E;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hub-v3-hint-btn:hover {
+  background: #FEF3C7;
+}
+
+.hub-v3-speak-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #7DD3FC;
+  background: #F0F9FF;
+  color: #0369A1;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hub-v3-speak-btn.speaking {
+  background: #0284C7;
+  border-color: #0369A1;
+  color: #FFFFFF;
+}
+
+.hub-v3-hint-box {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px dashed #F59E0B;
+  background: #FFFDF0;
+  color: #78350F;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+/* Car SVG Micro-animations */
+@keyframes policeFlash {
+  0%, 49% { fill: #EF4444; }
+  50%, 100% { fill: #3B82F6; }
+}
+.car-police-flash {
+  animation: policeFlash 520ms infinite;
 }
 
 @media (max-width: 780px) {
@@ -177,7 +733,7 @@
     padding: 5px 10px;
     gap: 5px;
   }
-  .hub-nav-pill, .hub-coins-badge, .hub-backup-btn {
+  .hub-nav-pill, .hub-coins-badge, .hub-backup-btn, .hub-shop-btn, .hub-profile-btn {
     font-size: 0.72rem;
     padding: 3px 8px;
   }
@@ -187,15 +743,27 @@
   }
   .hub-v2-inline .hub-nav-pill,
   .hub-v2-inline .hub-coins-badge,
-  .hub-v2-inline .hub-backup-btn {
-    height: 28px;
-    font-size: 0.71rem;
-    padding: 0 7px;
+  .hub-v2-inline .hub-backup-btn,
+  .hub-v2-inline .hub-shop-btn,
+  .hub-v2-inline .hub-profile-btn {
+    height: 27px;
+    font-size: 0.7rem;
+    padding: 0 6px;
+  }
+  .hub-v3-boss-arena {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .hub-v3-boss-avatar {
+    width: 60px;
+    height: 60px;
   }
 }
 
 @media print {
-  .hub-v2-ribbon, .hub-v2-inline, .hub-v2-toast {
+  .hub-v2-ribbon, .hub-v2-inline, .hub-v2-toast,
+  .hub-v3-backdrop, .hub-v3-boss-arena, .hub-v3-combo,
+  .hub-v3-learn-bar, .hub-v3-hint-box, .hub-v3-speak-btn {
     display: none !important;
   }
 }

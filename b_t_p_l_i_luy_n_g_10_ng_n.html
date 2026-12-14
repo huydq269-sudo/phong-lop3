@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bé tập lái - Luyện gõ 10 ngón</title>
-<link rel="icon" href="data:," />
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#3B82F6" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<link rel="apple-touch-icon" href="assets/v3/img/icon-192.png" />
+<link rel="icon" href="assets/v3/img/icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -78,6 +82,10 @@
   .shell {
     width: min(1180px, calc(100% - 24px));
     margin-inline: auto;
+  }
+
+  .topbar .shell {
+    width: min(1290px, calc(100% - 20px));
   }
 
   /* ==================== SLIM TOP BAR ==================== */
@@ -1216,6 +1224,7 @@
   <div class="lesson-list" id="lesson-list"></div>
 </dialog>
 
+<script src="assets/v3/media/manifest-media.js?v=3"></script>
 <script src="assets/core.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
 <script>
@@ -2202,7 +2211,10 @@
     byId(!line ? 'finish-title' : game.telex ? 'telex-input' : 'practice').focus({ preventScroll: true });
   }
 
+  let typingCombo = 0;
+
   function recordWrong(game, key, expected) {
+    typingCombo = 0;
     game.progress.misses[game.index] += 1;
     if (!game.isDynamic) save();
     if (window.HubV2 && expected && expected.length === 1 && expected !== ' ') {
@@ -2242,6 +2254,10 @@
     if (!game.isDynamic) save();
 
     triggerCarBounce();
+    typingCombo += count;
+    if (window.HubV2 && typingCombo >= 10 && (typingCombo === 10 || typingCombo === 20 || typingCombo % 25 === 0)) {
+      window.HubV2.showCombo(typingCombo);
+    }
     if (finished) {
       playFinishFanfare();
       if (window.HubV2) {
@@ -2261,6 +2277,7 @@
           );
           if (reward.added > 0) window.HubV2.showToast(`🎉 Hoàn thành ${lessons[index].title}! +${reward.added} 🪙`);
         }
+        window.HubV2.recordMissionProgress('typing', 1);
       }
     } else playSuccessSound();
 
@@ -2547,8 +2564,21 @@
     chooseLesson(index);
   });
 
+  function applyEquippedCarSkin() {
+    const carEl = byId('car');
+    if (!carEl || !window.HubV2) return;
+    const oldSvg = carEl.querySelector('.car-svg');
+    const html = window.HubV2.getCarSvg(window.HubV2.getEquippedCar());
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    const newSvg = tmp.firstElementChild;
+    if (newSvg && oldSvg) oldSvg.replaceWith(newSvg);
+  }
+
   if (window.HubV2) {
     window.HubV2.mountNavBar('typing', { mode: 'inline', target: byId('hub-v2-mount') });
+    applyEquippedCarSkin();
+    window.addEventListener('hub:car-changed', applyEquippedCarSkin);
   }
 
   makeKeyboard();

@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:," />
   <title>Luyện Đề Cuối Học Kì 1 Lớp 3 - Toán &amp; Tiếng Việt (60 Đề)</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#3B82F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" href="assets/v3/img/icon-192.png" />
+  <link rel="icon" href="assets/v3/img/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1496,6 +1500,7 @@
     <canvas id="math-scratch-canvas" class="scratch-canvas"></canvas>
   </div>
 
+  <script src="assets/v3/media/manifest-media.js?v=3"></script>
   <script src="assets/core.js?v=3"></script>
   <script src="https://cdn.jsdelivr.net/npm/diff@7.0.0/dist/diff.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
@@ -1709,11 +1714,15 @@
         } else {
           const fKey = `${fieldPrefix}-b${boxIdx++}`;
           const isBox = tok === '[[BOX]]';
-          const inp = el('input', {
+          const inpProps = {
             type: 'text',
             className: isBox ? 'inline-box' : ('inline-dots' + (forceWide || tok.length > 10 ? ' wide' : '')),
             placeholder: isBox ? '?' : 'Gõ vào đây...'
-          });
+          };
+          if (subj === 'toan' && (isBox || !/dư|viết/i.test(text))) {
+            inpProps.inputMode = 'decimal';
+          }
+          const inp = el('input', inpProps);
           inp.value = getAns(subj, num, fKey) || '';
           inp.addEventListener('input', () => setAns(subj, num, fKey, inp.value));
           p.append(inp);
@@ -1942,6 +1951,66 @@
       card.append(bar);
     }
 
+    function buildStep1Hint(sampleText) {
+      const firstLine = String(sampleText || '')
+        .split(/\n+/)
+        .map(s => s.trim())
+        .find(Boolean) || '';
+      if (!firstLine) return 'Đọc kỹ dữ kiện đề bài và thực hiện từng bước nhé!';
+      return firstLine
+        .replace(/(Đáp số\s*:).*$/i, '$1 ...')
+        .replace(/(=)\s*[-+]?[\d.,]+(?:\s*[^\n]*)?$/g, '$1 ...');
+    }
+
+    function attachEaseLearningTools(card, subj, num, q, speechParts) {
+      if (!window.HubV2) return;
+      const learnBar = el('div', { className: 'hub-v3-learn-bar' });
+      let hasControl = false;
+
+      if (speechParts && speechParts.length) {
+        const readText = speechParts.filter(Boolean).join('. ');
+        const spkBtn = el('button', { type: 'button', className: 'hub-v3-speak-btn', text: '🔊 Đọc đề' });
+        spkBtn.addEventListener('click', () => window.HubV2.speakVi(readText, spkBtn));
+        learnBar.append(spkBtn);
+        hasControl = true;
+      }
+
+      let hintBox = null;
+      if (q && q.sampleAnswer) {
+        const hintId = `hk1:${subj}-${num}-q${q.id || ''}-${q.label || ''}`;
+        const unlocked = window.HubV2.isHintUnlocked(hintId);
+        const hintBtn = el('button', {
+          type: 'button',
+          className: 'hub-v3-hint-btn',
+          text: unlocked ? '💡 Gợi ý (Đã mở)' : '💡 Gợi ý (-5 Xu)'
+        });
+        hintBox = el('div', {
+          className: 'hub-v3-hint-box',
+          hidden: !unlocked,
+          text: '💡 Định hướng bước 1: ' + buildStep1Hint(q.sampleAnswer)
+        });
+        hintBtn.addEventListener('click', () => {
+          const res = window.HubV2.unlockHint(hintId, 5);
+          if (!res.ok) return;
+          hintBtn.textContent = '💡 Gợi ý (Đã mở)';
+          hintBox.hidden = false;
+        });
+        learnBar.append(hintBtn);
+        hasControl = true;
+      }
+
+      if (hasControl) {
+        const parentBar = card.querySelector('.parent-bar');
+        if (parentBar) {
+          parentBar.before(learnBar);
+          if (hintBox) parentBar.before(hintBox);
+        } else {
+          card.append(learnBar);
+          if (hintBox) card.append(hintBox);
+        }
+      }
+    }
+
     function decorateCardWithGrade(card, res, isSubmitted, sampleText) {
       if (isSubmitted && res) {
         card.classList.add(res.full ? 'graded-correct' : 'graded-wrong');
@@ -1982,7 +2051,9 @@
         } catch (e) {}
         activeAudio = null;
       }
-      if ('speechSynthesis' in window) {
+      if (window.HubV2 && typeof window.HubV2.stopSpeakVi === 'function') {
+        window.HubV2.stopSpeakVi();
+      } else if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
     }
@@ -2191,6 +2262,7 @@
         }
 
         decorateCardWithGrade(qCard, gradeInfo?.byId.get(q), isSubmitted, q.sampleAnswer);
+        attachEaseLearningTools(qCard, subj, num, q, [q.prompt, ...(q.lines || [])]);
         secA.append(qCard);
       }
 
@@ -2413,6 +2485,7 @@
         }
 
         decorateCardWithGrade(qCard, gradeInfo?.byId.get(q), isSubmitted, q.sampleAnswer);
+        attachEaseLearningTools(qCard, subj, num, q, [q.prompt, ...(q.lines || [])]);
         sec1.append(qCard);
       }
       frag.append(sec1);
@@ -2447,7 +2520,7 @@
               l1.append(el('span', { className: 'compute-expr', text: '=' }), stepInp);
 
               const l2 = el('div', { className: 'expr-step-line' });
-              const finInp = el('input', { type: 'text', className: 'compute-input', placeholder: 'Kết quả cuối...' });
+              const finInp = el('input', { type: 'text', inputMode: 'decimal', className: 'compute-input', placeholder: 'Kết quả cuối...' });
               finInp.value = getAns(subj, num, `${fBase}-c${idx}`) || '';
               finInp.addEventListener('input', () => setAns(subj, num, `${fBase}-c${idx}`, finInp.value));
               l2.append(el('span', { className: 'compute-expr', text: '=' }), finInp);
@@ -2458,7 +2531,13 @@
             } else {
               const row = el('div', { className: 'compute-row' });
               row.append(richEl('span', 'compute-expr', expr + ' ='));
-              const inp = el('input', { type: 'text', className: 'compute-input', placeholder: 'VD: 142 dư 5' });
+              const isDivExpr = expr.includes(':') || /dư/i.test(expr);
+              const inp = el('input', {
+                type: 'text',
+                inputMode: isDivExpr ? 'text' : 'decimal',
+                className: 'compute-input',
+                placeholder: isDivExpr ? 'VD: 142 dư 5' : 'Nhập số...'
+              });
               inp.value = getAns(subj, num, `${fBase}-c${idx}`) || '';
               inp.addEventListener('input', () => setAns(subj, num, `${fBase}-c${idx}`, inp.value));
               row.append(inp);
@@ -2476,7 +2555,7 @@
               if (cellVal) {
                 cell.textContent = cellVal;
               } else {
-                const inp = el('input', { type: 'text', className: 'table-input', placeholder: '?' });
+                const inp = el('input', { type: 'text', inputMode: 'decimal', className: 'table-input', placeholder: '?' });
                 inp.value = getAns(subj, num, `${fBase}-t${rIdx}-${cIdx}`) || '';
                 inp.addEventListener('input', () => setAns(subj, num, `${fBase}-t${rIdx}-${cIdx}`, inp.value));
                 cell.append(inp);
@@ -2491,7 +2570,7 @@
           q.slotLabels.forEach((lbl, sIdx) => {
             const item = el('div', { className: 'slot-item' });
             item.append(el('label', { className: 'slot-label', text: lbl }));
-            const inp = el('input', { type: 'text', className: 'compute-input', style: 'width:100%;', placeholder: 'Điền số...' });
+            const inp = el('input', { type: 'text', inputMode: 'decimal', className: 'compute-input', style: 'width:100%;', placeholder: 'Điền số...' });
             inp.value = getAns(subj, num, `${fBase}-s${sIdx}`) || '';
             inp.addEventListener('input', () => setAns(subj, num, `${fBase}-s${sIdx}`, inp.value));
             item.append(inp);
@@ -2511,6 +2590,7 @@
         }
 
         decorateCardWithGrade(qCard, gradeInfo?.byId.get(q), isSubmitted, q.sampleAnswer);
+        attachEaseLearningTools(qCard, subj, num, q, [q.prompt, ...(q.lines || [])]);
         sec2.append(qCard);
       }
       frag.append(sec2);
@@ -2615,22 +2695,25 @@
       return box;
     }
 
+    let justSubmittedExamKey = null;
+
     function submitCurrentExam(subj, exam) {
       const key = examKey(subj, exam.num);
       state.submitted[key] = true;
+      justSubmittedExamKey = key;
       saveState();
       const gradeInfo = computeExamGrade(subj, exam);
       if (window.HubV2) {
-        const baseRes = window.HubV2.addCoins(10, `Nộp bài ${exam.title}`, `hk1-submit:${key}`);
+        const baseRes = window.HubV2.addCoins(10, `Nộp bài ${exam.title}`, `hk1-submit:${key}`, { silentRankUp: true });
         if (gradeInfo && gradeInfo.score10 >= 8.0) {
-          const bonusRes = window.HubV2.addCoins(20, `Đạt >= 8.0 điểm ${exam.title}`, `hk1-high:${key}`);
-          window.HubV2.fireConfetti();
+          const bonusRes = window.HubV2.addCoins(20, `Đạt >= 8.0 điểm ${exam.title}`, `hk1-high:${key}`, { silentRankUp: true });
           if (bonusRes.added > 0 || baseRes.added > 0) {
             showToast(`🎉 Xuất sắc! Đạt ${gradeInfo.score10.toFixed(1).replace('.', ',')}/10 điểm (+${baseRes.added + bonusRes.added} 🪙)`);
           }
         } else if (baseRes.added > 0) {
           showToast(`✅ Đã nộp bài và nhận +${baseRes.added} 🪙!`);
         }
+        window.HubV2.recordMissionProgress('hk1', 1);
       }
       renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2684,6 +2767,39 @@
       headerCard.append(titleBox, hActions);
 
       const nodes = [printHeader, headerCard];
+
+      if (window.HubV2) {
+        const isMath = subj === 'toan';
+        const boss = window.HubV2.createBossArena({
+          bossKey: isMath ? 'boss-slime' : 'boss-robot',
+          bossName: isMath ? '🟣 Quái Vật Mực Tím (Boss Toán)' : '🤖 Robot Chính Tả (Boss Tiếng Việt)',
+          bossSub: 'Nộp bài đạt >= 8,0 điểm để hạ gục Boss!',
+          fallbackImg: isMath ? 'assets/v3/img/boss-slime.webp' : 'assets/v3/img/boss-robot.webp'
+        });
+        nodes.push(boss.el);
+        if (isSubmitted && gradeInfo) {
+          const pct = Math.round(gradeInfo.score10 * 10);
+          if (gradeInfo.score10 >= 8.0) {
+            if (justSubmittedExamKey === key) {
+              justSubmittedExamKey = null;
+              boss.triggerDefeat({
+                title: isMath ? '🎉 Đã Hạ Gục Quái Vật Mực Tím!' : '🎉 Đã Hạ Gục Robot Chính Tả!',
+                subtitle: `Bé đạt ${gradeInfo.score10.toFixed(1).replace('.', ',')}/10 điểm! Xuất sắc!`,
+                badgeText: isMath ? '💥 CHIẾN THẮNG BOSS TOÁN' : '💥 CHIẾN THẮNG BOSS TIẾNG VIỆT'
+              });
+            } else {
+              boss.setProgress({ hpPercent: 0 });
+            }
+          } else {
+            boss.setProgress({
+              hpPercent: Math.max(10, 100 - pct),
+              damageText: justSubmittedExamKey === key ? `-${pct} HP!` : ''
+            });
+            justSubmittedExamKey = null;
+          }
+        }
+      }
+
       if (isSubmitted && gradeInfo) {
         nodes.push(buildGradeSummaryBanner(subj, exam, gradeInfo));
       }

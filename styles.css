@@ -575,6 +575,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   color: #7f1d1d;
 }
 
+.opt-btn.eliminated {
+  opacity: 0.35;
+  text-decoration: line-through;
+  background: #F1F5F9;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
 .opt-letter {
   width: 26px;
   height: 26px;
