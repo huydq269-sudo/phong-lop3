@@ -178,3 +178,13 @@
   - `node --check` toàn bộ `10` tệp `.js` của Phong: `0` lỗi.
   - `python -X utf8 tests/verify_ioe_v33.py`: PASS (`50 mock exams`, `Console errors: 0`, `HTTP >= 400: 0`).
   - Playwright (`1366x768` & `390x844`): không tràn ngang, Typing `scrollHeight = 768` + `#hands-overlay` nguyên vẹn, kế thừa `wrongKeys` thành công, ôn đúng đẩy SRS lên `+3.00 ngày`, test cô lập chéo giữ nguyên `mo_guard` & `mo_hub_v3_state`, và Service Worker `phong-lop3-v3.5` reload offline thành công với `0` lỗi Console / HTTP.
+
+## 15/12/2026 — Bài gõ Tiếng Việt của Phong
+
+- Thêm Bài 16, khổ đầu Đi học vui sao (Phạm Anh Xuân, Tiếng Việt 3, tập một, Kết nối tri thức). Nối cuối danh sách để giữ số bài và tiến độ cũ. Rà soát nhật ký riêng của Mỡ để đề xuất bước học tiếp.
+
+## V3.6 — Tin học HK1 và luyện dạng sai
+
+- Thêm ba đề Tin học tự soạn (35 phút, 8 câu trắc nghiệm và 6 ý tự luận). Lưu riêng môn Tin trong phong_hk1_exams_v1, kết nối SRS và báo cáo. Cache Phong v3.6 chỉ dọn cache cùng tiền tố.
+- Báo cáo Bố Mẹ có nút luyện tối đa 5 câu thuộc dạng sai nhiều nhất còn cần ôn.
+- Chrome kiểm tra ba đề, điểm 9/10 và 10/10, câu vào SRS, báo cáo, luyện 5 câu, mo_guard, khung 1366×768 và offline Tin học. Bộ IOE kiểm 50 đề và ba trang desktop/mobile, 0 Console/HTTP lỗi. Mỡ kiểm riêng ở thư mục bị bỏ qua bởi Git.

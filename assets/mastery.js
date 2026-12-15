@@ -192,6 +192,7 @@
       userAnswer: String(entry.userAnswer || '(Chưa trả lời)'),
       correctAnswer: String(entry.correctAnswer || ''),
       explanation: String(entry.explanation || ''),
+      acceptedAnswers: Array.isArray(entry.acceptedAnswers) ? entry.acceptedAnswers.slice() : null,
       options: Array.isArray(entry.options) ? entry.options.slice() : null,
       kind: entry.kind || (Array.isArray(entry.options) ? 'mcq' : 'text'),
       level: 0,
@@ -583,7 +584,7 @@
       if (!it.mastered) skillMap[tag].pending++;
     });
     const topWeakSkills = Object.values(skillMap)
-      .sort((a, b) => (b.pending - a.pending) || (b.totalMisses - a.totalMisses))
+      .sort((a, b) => (b.totalMisses - a.totalMisses) || (b.pending - a.pending))
       .slice(0, 6);
 
     return {
@@ -652,6 +653,7 @@
       if (subj === 'en') return '🇬🇧 IOE';
       if (subj === 'toan') return '🧮 Toán';
       if (subj === 'tv') return '📖 Tiếng Việt';
+      if (subj === 'tin') return 'Tin học';
       return '⌨️ Tập gõ';
     }
 
@@ -782,7 +784,7 @@
             toast('Con hãy nhập câu trả lời hoặc bấm Xem đáp án nhé!');
             return;
           }
-          const ok = normCmp(val) === normCmp(item.correctAnswer);
+          const ok = (item.acceptedAnswers || [item.correctAnswer]).some(answer => normCmp(val) === normCmp(answer));
           applyOutcome(ok);
         });
 
@@ -1006,7 +1008,7 @@
 
     if (opts.autoStartReview) {
       const target = getPendingItems(stateUI.skillTag);
-      if (target.length) stateUI.reviewQueue = target;
+      if (target.length) stateUI.reviewQueue = opts.reviewLimit ? target.slice(0, opts.reviewLimit) : target;
     }
 
     render();
@@ -1116,6 +1118,19 @@
     } else {
       const tbl = document.createElement('div');
       tbl.className = 'report-skill-list';
+      const weakest = s.topWeakSkills.find(skill => skill.pending > 0);
+      if (weakest) {
+        const topDrill = document.createElement('button');
+        topDrill.id = 'report-weakest-five';
+        topDrill.type = 'button';
+        topDrill.className = 'mastery-btn primary';
+        topDrill.textContent = 'Luyện ' + Math.min(5, weakest.pending) + ' câu dạng hay sai nhất';
+        topDrill.addEventListener('click', () => {
+          bd.remove();
+          openMistakeBookModal({ filter: 'pending', skillTag: weakest.skillTag, autoStartReview: true, reviewLimit: 5 });
+        });
+        skillPanel.appendChild(topDrill);
+      }
       s.topWeakSkills.forEach(sk => {
         const row = document.createElement('div');
         row.className = 'report-skill-row';

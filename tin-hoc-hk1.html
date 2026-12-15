@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đề thi Tin học lớp 3 · HK1</title>
+<link rel="stylesheet" href="assets/core.css?v=3.6">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ecf5ff;color:#183152;font:17px/1.5 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:16px}header,section{background:white;border:1px solid #bcd7ee;border-radius:14px;padding:14px;margin:10px 0}header{position:sticky;top:0;z-index:2}h1,h2,p{margin:0 0 8px}h1{font-size:1.45rem}h2{font-size:1.15rem}button,select,input{font:inherit;color:inherit;border:1px solid #869ebc;border-radius:7px;background:white;padding:7px;max-width:100%}button{cursor:pointer}button.primary{background:#174f9e;color:#fff}input[type=text]{width:min(100%,420px)}label{display:block;margin:4px 0}.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:4px}.choices label{background:#eff6ff;border-radius:8px;padding:4px 9px}.correct{color:#176344}.wrong{color:#993421}.guide{background:#fff6da;padding:8px;border-radius:8px;margin:8px 0 0}#timer{font-variant-numeric:tabular-nums;font-weight:bold}a{color:#16478c}
+</style>
+<body><main>
+<header><a href="b_t_p_l_i_luy_n_g_10_ng_n.html">← Tập gõ 10 ngón</a><h1>Đề thi Tin học lớp 3 · Học kỳ 1</h1>
+<p>Đề tự luyện theo Kết nối tri thức. Thời gian 35 phút.</p>
+<div class="tools"><label>Chọn đề <select id="pick"><option value="0">Đề 1</option><option value="1">Đề 2</option><option value="2">Đề 3</option></select></label>
+<button id="clock">Bắt đầu</button><span id="timer" aria-label="Thời gian còn lại"></span>
+<button id="parent">Chế độ Bố Mẹ</button><button id="report">Báo cáo Bố Mẹ</button></div></header>
+<div id="result" role="status"></div><form id="paper"></form><button class="primary" id="submit">Nộp bài</button>
+</main><script src="assets/core.js?v=3.6"></script><script src="assets/mastery.js?v=3.6"></script><script src="tin-hoc-data.js?v=3.6"></script>
+<script>
+"use strict";
+const key="phong_hk1_exams_v1", pick=document.querySelector("#pick"), paper=document.querySelector("#paper");
+const result=document.querySelector("#result");
+const skills=["Thông tin","Bộ phận máy tính","An toàn và tư thế","Bàn phím","Chuột","Internet an toàn","Sắp xếp","Thư mục và sơ đồ cây"];
+function read(){try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}}
+let archive=read().tin || {};
+let idx=Number(archive.selected)||0, running=false, deadline=0;
+if(idx<0 || idx>=TIN.length) idx=0;
+pick.value=idx;
+function entry(){return archive[idx] ||= {answers:{},remaining:2100}}
+function save(){
+  const latest=read();
+  latest.tin={...latest.tin,[idx]:entry(),selected:idx};
+  localStorage.setItem(key,JSON.stringify(latest));
+}
+function norm(value){return String(value??"").normalize("NFC").trim().toLowerCase().replace(/[.!?]+$/,"").trim().replace(/\s+/g," ")}
+function questions(){
+  return [...TIN[idx].map(([prompt,right,...rest],i)=>{
+    const opts=[right,...rest.slice(0,3)], shift=(i*3+idx+1)%4;
+    return {prompt,answers:[right],opts:opts.slice(shift).concat(opts.slice(0,shift)),why:rest[3],tip:rest[4],skill:skills[i],points:.5};
+  }), ...TIN_WRITE[idx].map(([prompt,answers,why,tip],i)=>({
+    prompt,answers:answers.split("/"),why,tip,skill:idx===0?["Thông tin","Chuột","Chuột","Chuột","An toàn và tư thế","Internet an toàn"][i]:
+      idx===1?["Thư mục và sơ đồ cây","Bàn phím","Bộ phận máy tính","Bộ phận máy tính","An toàn và tư thế","An toàn và tư thế"][i]:
+      ["Thông tin","Bàn phím","Chuột","Thư mục và sơ đồ cây","Sắp xếp","An toàn và tư thế"][i],
+    points:1,match:i===2||i===3
+  }))];
+}
+function check(q,value){return q.answers.some(a=>norm(a)===norm(value))}
+function node(tag,text){const el=document.createElement(tag);if(text)el.textContent=text;return el;}
+function draw(){
+ const e=entry(), qs=questions(), parent=HubV2.isParentMode();
+ paper.replaceChildren();
+ for(const [i,q] of qs.entries()){
+   if(i===0||i===8) paper.append(node("h2",i===0?"I. Trắc nghiệm (4 điểm)":"II. Tự luận (6 điểm)"));
+   const card=node("section"), heading=node("strong",(i+1)+". "+q.prompt);
+   card.append(heading);
+   if(q.opts){
+     const choices=node("div");choices.className="choices";
+     for(const [j,option] of q.opts.entries()){
+       const label=node("label"), input=node("input");input.type="radio";input.name="q"+i;input.value=option;
+       input.checked=e.answers[i]===option;input.disabled=!!e.submitted;
+       label.append(input," "+String.fromCharCode(65+j)+". "+option);choices.append(label);
+     }
+     card.append(choices);
+   }else{
+     const field=node(q.match?"select":"input");field.name="q"+i;field.setAttribute("aria-label","Câu "+(i+1));field.disabled=!!e.submitted;
+     if(q.match){
+       field.append(new Option("Chọn để nối",""));
+       for(const word of [...new Set([qs[11].answers[0],qs[10].answers[0],"Màn hình","Thư mục con"])])field.append(new Option(word,word));
+     }else{field.type="text";field.placeholder="Nhập câu trả lời ngắn";}
+     field.value=e.answers[i]||"";card.append(field);
+   }
+   if(e.submitted){
+     const grade=node("p",check(q,e.answers[i])?"Đúng":"Chưa đúng · Mẫu: "+q.answers[0]);
+     grade.className=check(q,e.answers[i])?"correct":"wrong";card.append(grade);
+   }
+   if(parent){
+     const guide=node("div");guide.className="guide";
+     guide.append(node("p","Đáp án: "+q.answers[0]),node("p","Giải thích: "+q.why),node("p","Bố mẹ giảng: "+q.tip));card.append(guide);
+   }
+   paper.append(card);
+ }
+ result.textContent=e.submitted?"Kết quả: "+e.score+"/10 điểm":"";
+ const submit=document.querySelector("#submit");
+ submit.textContent=e.submitted?"Làm lại đề":"Nộp bài";
+ document.querySelector("#parent").textContent=parent?"Chế độ Bố Mẹ: Bật":"Chế độ Bố Mẹ";
+ updateTimer();
+}
+function submit(){
+ const e=entry();
+ if(e.submitted)return;
+ running=false;
+ const qs=questions();
+ const score=qs.reduce((sum,q,i)=>sum+(check(q,e.answers[i])?q.points:0),0);
+ e.submitted=true;e.score=score;save();
+ qs.forEach((q,i)=>{
+  const id="tin:"+idx+":"+i;
+  if(check(q,e.answers[i])) Mastery.recordReviewResult(id,true);
+  else Mastery.recordWrong({id,subject:"tin",sourceLabel:"Tin học · Đề "+(idx+1),skillTag:"Tin học · "+q.skill,prompt:q.prompt,userAnswer:e.answers[i],correctAnswer:q.answers[0],acceptedAnswers:q.answers,explanation:q.why,options:q.opts});
+ });
+ Mastery.recordSession({subject:"tin",title:"Tin học HK1 · Đề "+(idx+1),score10:score,total:qs.length,correct:qs.filter((q,i)=>check(q,e.answers[i])).length,pct:score*10});
+ draw();result.scrollIntoView({block:"center"});
+}
+function updateTimer(){
+ const e=entry();
+ if(running){e.remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));if(!e.remaining){submit();return}}
+ document.querySelector("#timer").textContent=Math.floor(e.remaining/60)+":"+String(e.remaining%60).padStart(2,"0");
+ const b=document.querySelector("#clock");b.disabled=!!e.submitted;b.textContent=running?"Tạm dừng":e.remaining===2100?"Bắt đầu":"Tiếp tục";
+}
+function pause(){if(running){updateTimer();running=false;save();updateTimer()}}
+paper.addEventListener("input",ev=>{if(/^q\d+$/.test(ev.target.name)){entry().answers[ev.target.name.slice(1)]=ev.target.value;save()}});
+paper.addEventListener("submit",ev=>ev.preventDefault());
+pick.addEventListener("change",()=>{pause();idx=Number(pick.value);save();draw()});
+document.querySelector("#clock").onclick=()=>{if(running)pause();else{deadline=Date.now()+entry().remaining*1000;running=true;updateTimer()}};
+setInterval(()=>{if(running){const old=entry().remaining;updateTimer();if(old!==entry().remaining)save()}},250);
+window.addEventListener("pagehide",pause);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+document.querySelector("#submit").onclick=()=>{
+ if(entry().submitted){if(confirm("Đặt lại bài làm đề này?")){archive[idx]={answers:{},remaining:2100};save();draw()}return}
+ if(questions().some((_,i)=>!norm(entry().answers[i])) && !confirm("Còn câu chưa làm. Câu trống tính 0 điểm. Nộp bài?"))return;
+ submit();
+};
+document.querySelector("#parent").onclick=()=>{
+ if(HubV2.isParentMode()){HubV2.setParentMode(false);draw()}
+ else HubV2.askParentMathGate("Chế độ Bố Mẹ","Mở đáp án và cách giảng.",()=>{HubV2.setParentMode(true);draw()});
+};
+document.querySelector("#report").onclick=()=>HubV2.askParentMathGate("Báo cáo Bố Mẹ","Mở báo cáo kết quả.",()=>Mastery.openParentReportModal());
+HubV2.registerPWA();draw();
+</script></body></html>

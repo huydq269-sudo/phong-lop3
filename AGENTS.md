@@ -7,7 +7,8 @@
 
 ## Trạng thái
 
-- V3.5 đã kiểm thử cục bộ (`node --check`, `tests/verify_ioe_v33.py`, Playwright Desktop/Mobile, test cô lập chéo `mo_*`, Service Worker offline `phong-lop3-v3.5`).
 - Bổ sung `assets/mastery.js` quản lý Sổ lỗi sai SRS 1–3–7 ngày (`phong_lop3_srs_v1`, kế thừa `wrongKeys` và ưu tiên câu đến hạn trong **Ôn 5 phút**), Báo cáo Bố Mẹ 1 màn hình, và Xuất/Nhập JSON cô lập (`phong-lop3-backup-YYYY-MM-DD.json`).
 - Cache và query của ba trang dùng `v3.5` (`sw.js` `CACHE_NAME = 'phong-lop3-v3.5'`).
 - Thi thử lưu câu, lựa chọn, thứ tự đáp án và thời gian; có 25 câu thuộc đủ 16 dạng; mục Ôn 5 phút chọn tối đa 5 câu từ Săn lại câu sai (ưu tiên câu đến hạn SRS).
+- Bé tập lái của Phong đã có Bài 16 Đi học vui sao. Chrome đã gõ hết khổ đầu ở chế độ có dấu và khôi phục trạng thái hoàn thành sau khi tải lại.
+- V3.6 bổ sung Tin học HK1 và luyện tối đa 5 câu dạng sai nhiều nhất. Kiểm thử với tests/verify_tin_v36.py và tests/verify_ioe_v33.py. Giữ Mỡ tách riêng.

@@ -1,20 +1,22 @@
-const CACHE_NAME = 'phong-lop3-v3.5';
+const CACHE_NAME = 'phong-lop3-v3.6';
 const SHELL_ASSETS = [
   './',
   './index.html',
+  './tin-hoc-hk1.html',
+  './tin-hoc-data.js?v=3.6',
   './luyen-de-hk1.html',
   './b_t_p_l_i_luy_n_g_10_ng_n.html',
-  './styles.css?v=3.5',
-  './assets/core.css?v=3.5',
-  './assets/core.js?v=3.5',
-  './assets/mastery.js?v=3.5',
-  './assets/v3/media/manifest-media.js?v=3.5',
-  './config.js?v=3.5',
-  './data.js?v=3.5',
-  './ioe-parent-guide.js?v=3.5',
-  './app.js?v=3.5',
-  './read-aloud-data.js?v=3.5',
-  './exams-data.js?v=3.5',
+  './styles.css?v=3.6',
+  './assets/core.css?v=3.6',
+  './assets/core.js?v=3.6',
+  './assets/mastery.js?v=3.6',
+  './assets/v3/media/manifest-media.js?v=3.6',
+  './config.js?v=3.6',
+  './data.js?v=3.6',
+  './ioe-parent-guide.js?v=3.6',
+  './app.js?v=3.6',
+  './read-aloud-data.js?v=3.6',
+  './exams-data.js?v=3.6',
   './manifest.json'
 ];
 
@@ -29,7 +31,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('phong-lop3-') && k !== CACHE_NAME).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
