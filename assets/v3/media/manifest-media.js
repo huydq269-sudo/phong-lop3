@@ -6,5 +6,7 @@ window.V3_MEDIA = {
   'victory-hero': true,
   'car-turbo': true,
   'phong-welcome': true,
-  'phong-cheer': true
+  'phong-cheer': true,
+  'phong-tease': true,
+  'phong-praise': true
 };

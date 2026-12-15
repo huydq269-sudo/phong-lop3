@@ -1720,6 +1720,9 @@ function gradeAndSyncSections(sections) {
   if (maxCombo >= 3 && window.HubV2) {
     window.HubV2.showCombo(maxCombo);
   }
+  if (gradedTotal >= 5 && window.HubV2 && typeof window.HubV2.showScoreReaction === "function") {
+    window.HubV2.showScoreReaction(Number(((gradedCorrect / gradedTotal) * 10).toFixed(1)));
+  }
   if (coinsGained > 0) {
     showToast(`🪙 Tuyệt vời! Con nhận thêm +${coinsGained} Xu từ các câu làm đúng!`);
   } else if (newWrongCount > 0) {
@@ -2398,6 +2401,9 @@ function submitMockExam() {
   window.HubV2?.addCoins(15, "Hoàn thành đề thi thử IOE 30 phút", "ioe-mock-done:" + mockSession.id);
   if (correct * 100 >= 80 * total) {
     window.HubV2?.addCoins(25, "Thi thử IOE ≥ 80%", "ioe-mock-high:" + mockSession.id, { silentRankUp: true });
+  }
+  if (window.HubV2 && typeof window.HubV2.showScoreReaction === "function") {
+    window.HubV2.showScoreReaction(Number((percent / 10).toFixed(1)));
   }
 
   if (typeof window.sendReport === "function") {

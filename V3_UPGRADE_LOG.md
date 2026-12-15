@@ -212,3 +212,14 @@
 - **Kiểm thử & Cache (`v3.6.2`):**
   - Nâng query `?v=3.6.2` trên 4 trang HTML và `CACHE_NAME = 'phong-lop3-v3.6.2'` trong [`sw.js`](sw.js).
   - `node --check`, [`tests/verify_ioe_v33.py`](tests/verify_ioe_v33.py), [`tests/verify_tin_v36.py`](tests/verify_tin_v36.py) và Playwright kiểm tra dock/modal 2 clip (`1366x768` & `390x844`, Typing `scrollHeight = 768`): **PASS**, `0` lỗi Console / HTTP.
+
+## V3.6.3 — Phong Chibi Phản Ứng Theo Điểm Số (`< 7đ` Gáy Nhẹ · `>= 7đ` Khen Rực Rỡ, 15/12/2026)
+
+- **Tài nguyên mới (2 ảnh Chibi 16:9 + 2 clip Google Flow Veo 3.1 có giọng bé trai, nén FFmpeg):**
+  - Dưới 7đ (`tease`): [`assets/v3/img/phong-tease-chibi.webp`](assets/v3/img/phong-tease-chibi.webp) (`16.1 KB`) + [`assets/v3/media/phong-tease.mp4`](assets/v3/media/phong-tease.mp4) (`242.4 KB`) — *"Ớ ờ, được có thế thôi á? Làm lại đi xem có thắng được tớ không nào!"*
+  - Từ 7đ trở lên (`praise`): [`assets/v3/img/phong-praise-chibi.webp`](assets/v3/img/phong-praise-chibi.webp) (`23.7 KB`) + [`assets/v3/media/phong-praise.mp4`](assets/v3/media/phong-praise.mp4) (`440.4 KB`) — *"Oa, đỉnh thật! Cậu làm thế này chắc sắp nhiều Xu hơn tớ mất rồi!"*
+  - Cập nhật [`assets/v3/media/manifest-media.js`](assets/v3/media/manifest-media.js).
+- **Tích hợp phản ứng điểm số (`HubV2.showScoreReaction`):**
+  - Cài đặt trong [`assets/core.js`](assets/core.js) & [`assets/core.css`](assets/core.css), gắn vào [`luyen-de-hk1.html`](luyen-de-hk1.html) (Toán & TV HK1), [`tin-hoc-hk1.html`](tin-hoc-hk1.html) (kèm icon tránh 404 `/favicon.ico`) và [`app.js`](app.js) (Thi thử IOE & chấm luyện tập `>= 5` câu).
+  - Nâng cache [`sw.js`](sw.js) sang `phong-lop3-v3.6.3` và query `?v=3.6.3`.
+- **Kiểm thử:** `node --check`, `tests/verify_ioe_v33.py`, `tests/verify_tin_v36.py` và Playwright 2 ngưỡng `< 7,0` / `>= 7,0` (`1366x768` & `390x844`): **PASS**, `0` lỗi Console / HTTP.

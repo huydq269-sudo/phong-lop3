@@ -1,22 +1,22 @@
-const CACHE_NAME = 'phong-lop3-v3.6.2';
+const CACHE_NAME = 'phong-lop3-v3.6.3';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './tin-hoc-hk1.html',
-  './tin-hoc-data.js?v=3.6.2',
+  './tin-hoc-data.js?v=3.6.3',
   './luyen-de-hk1.html',
   './b_t_p_l_i_luy_n_g_10_ng_n.html',
-  './styles.css?v=3.6.2',
-  './assets/core.css?v=3.6.2',
-  './assets/core.js?v=3.6.2',
-  './assets/mastery.js?v=3.6.2',
-  './assets/v3/media/manifest-media.js?v=3.6.2',
-  './config.js?v=3.6.2',
-  './data.js?v=3.6.2',
-  './ioe-parent-guide.js?v=3.6.2',
-  './app.js?v=3.6.2',
-  './read-aloud-data.js?v=3.6.2',
-  './exams-data.js?v=3.6.2',
+  './styles.css?v=3.6.3',
+  './assets/core.css?v=3.6.3',
+  './assets/core.js?v=3.6.3',
+  './assets/mastery.js?v=3.6.3',
+  './assets/v3/media/manifest-media.js?v=3.6.3',
+  './config.js?v=3.6.3',
+  './data.js?v=3.6.3',
+  './ioe-parent-guide.js?v=3.6.3',
+  './app.js?v=3.6.3',
+  './read-aloud-data.js?v=3.6.3',
+  './exams-data.js?v=3.6.3',
   './manifest.json'
 ];
 
