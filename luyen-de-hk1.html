@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/core.css?v=3.4" />
+  <link rel="stylesheet" href="assets/core.css?v=3.5" />
   <style>
     :root {
       --bg: #EBF4FC;
@@ -1724,6 +1724,8 @@
       <div class="utils-menu">
         <button id="utils-toggle-btn" class="btn" type="button" aria-expanded="false" aria-haspopup="true">⚙ Tiện ích ▾</button>
         <div id="utils-dropdown" class="utils-dropdown" hidden role="menu">
+          <button id="report-menu-btn" type="button" role="menuitem">📊 Báo cáo cho Bố Mẹ</button>
+          <button id="srs-menu-btn" type="button" role="menuitem">📒 Sổ lỗi sai (Ôn tập)</button>
           <button id="print-btn" type="button" role="menuitem">🖨️ In đề / Lưu PDF</button>
           <button id="export-json-btn" type="button" role="menuitem">💾 Xuất sao lưu (.json)</button>
           <button id="import-json-btn" type="button" role="menuitem">📂 Nhập khôi phục (.json)</button>
@@ -1805,13 +1807,14 @@
     <canvas id="math-scratch-canvas" class="scratch-canvas"></canvas>
   </div>
 
-  <script src="assets/v3/media/manifest-media.js?v=3.4"></script>
+  <script src="assets/v3/media/manifest-media.js?v=3.5"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" crossorigin="anonymous"></script>
-  <script src="assets/core.js?v=3.4"></script>
+  <script src="assets/core.js?v=3.5"></script>
+  <script src="assets/mastery.js?v=3.5"></script>
   <script src="https://cdn.jsdelivr.net/npm/diff@7.0.0/dist/diff.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
-  <script src="read-aloud-data.js?v=3.4"></script>
-  <script src="exams-data.js?v=3.4"></script>
+  <script src="read-aloud-data.js?v=3.5"></script>
+  <script src="exams-data.js?v=3.5"></script>
   <script>
     'use strict';
 
@@ -3377,12 +3380,140 @@
 
     let justSubmittedExamKey = null;
 
+    function formatSrsFieldVal(val) {
+      return Array.isArray(val) ? val.join(', ') : String(val || '').trim();
+    }
+
+    function buildExamSrsEntry(subj, exam, q) {
+      const fBase = subj === 'tv' ? `q${q.id}` : (q.label && q.label.startsWith('Bài') ? `p2-b${q.id}` : `p1-q${q.id}`);
+      const num = exam.num;
+      let userAns = '(Chưa làm)';
+      let correctAns = '';
+      let opts = null;
+      let kind = q.kind === 'mcq' ? 'mcq' : 'text';
+
+      if (q.kind === 'mcq') {
+        userAns = formatSrsFieldVal(getAns(subj, num, fBase)) || '(Chưa chọn)';
+        opts = Array.isArray(q.options) ? q.options.slice() : null;
+        const matchedOpt = (opts || []).find(o => String(o).trim() === q.answer || String(o).trim().startsWith(q.answer + '.'));
+        correctAns = matchedOpt || String(q.answer || '');
+      } else if (q.kind === 'tf' || q.kind === 'tf-table') {
+        userAns = q.answer.map((_, idx) => getAns(subj, num, `${fBase}-tf${idx}`) || '?').join(', ');
+        correctAns = q.answer.join(', ');
+      } else if (q.kind === 'match') {
+        userAns = q.answer.map((_, idx) => getAns(subj, num, `${fBase}-m${idx}`) || '?').join(', ');
+        correctAns = q.answer.join(', ');
+      } else if (q.kind === 'order-table') {
+        userAns = q.answer.map((_, idx) => getAns(subj, num, `${fBase}-ord${idx}`) || '?').join(' → ');
+        correctAns = q.answer.join(' → ');
+      } else if (q.kind === 'odd-group') {
+        userAns = q.answer.map((_, idx) => getAns(subj, num, `${fBase}-odd${idx}`) || '?').join(', ');
+        correctAns = q.answer.join(', ');
+      } else if (q.kind === 'categorize-table') {
+        userAns = q.answer.map((_, idx) => getAns(subj, num, `${fBase}-cat${idx}`) || '?').join(' | ');
+        correctAns = q.answer.map(arr => arr.join(', ')).join(' | ');
+      } else if (q.kind === 'fill') {
+        const keys = extractFillInputKeys(subj, num, fBase, q);
+        userAns = keys.map(k => getAns(subj, num, k) || '?').join(', ');
+        correctAns = q.answer.join(', ');
+      } else if (q.kind === 'compute') {
+        userAns = q.answer.map((_, idx) => getAns(subj, num, `${fBase}-c${idx}`) || '?').join(', ');
+        correctAns = q.answer.join(', ');
+      } else if (q.kind === 'table-fill') {
+        const uParts = [], cParts = [];
+        ['1', '2'].forEach(rKey => {
+          (q.answer[rKey] || []).forEach((exp, idx) => {
+            uParts.push(getAns(subj, num, `${fBase}-t${rKey}-${idx + 1}`) || '?');
+            cParts.push(exp);
+          });
+        });
+        userAns = uParts.join(', ');
+        correctAns = cParts.join(', ');
+      } else if (q.kind === 'flow-fill' || q.kind === 'puzzle-fill') {
+        userAns = q.answer.map((_, idx) => getAns(subj, num, `${fBase}-s${idx}`) || '?').join(' → ');
+        correctAns = q.answer.join(' → ');
+      }
+
+      const rawPrompt = [q.label ? q.label + ':' : '', q.prompt || '', Array.isArray(q.lines) ? q.lines.join(' / ') : '']
+        .filter(Boolean)
+        .join(' ')
+        .trim();
+
+      return {
+        id: `${subj}:${exam.num}-${fBase}`,
+        subject: subj,
+        sourceLabel: `${subj === 'toan' ? 'Toán' : 'Tiếng Việt'} ${exam.title} · ${q.label || ('Câu ' + q.id)}`,
+        skillTag: window.Mastery ? window.Mastery.classifyExamSkill(subj, q) : (subj === 'toan' ? 'Toán Lớp 3' : 'Tiếng Việt Lớp 3'),
+        prompt: rawPrompt || '(Xem đề bài)',
+        userAnswer: userAns,
+        correctAnswer: correctAns || String(q.sampleAnswer || ''),
+        explanation: buildHk1TeachingTip(subj, q, q.sampleAnswer || correctAns, { subj, q }),
+        options: opts,
+        kind
+      };
+    }
+
+    function syncHk1MasterySnapshot() {
+      if (!window.Mastery) return;
+      const toanList = DATA.toan || [];
+      const tvList = DATA.tv || [];
+      let toanDone = 0, tvDone = 0;
+      const toanScores = [], tvScores = [], oralScores = [];
+      toanList.forEach(ex => {
+        if (state.submitted[examKey('toan', ex.num)]) {
+          toanDone++;
+          const g = computeExamGrade('toan', ex);
+          if (g) toanScores.push(g.score10);
+        }
+      });
+      tvList.forEach(ex => {
+        if (state.submitted[examKey('tv', ex.num)]) {
+          tvDone++;
+          const g = computeExamGrade('tv', ex);
+          if (g) {
+            tvScores.push(g.score10);
+            oralScores.push(g.oralScore);
+          }
+        }
+      });
+      window.Mastery.updateSnapshot('hk1', {
+        toanDone,
+        tvDone,
+        doneAll: toanDone + tvDone,
+        toanAvg: toanScores.length ? Number((toanScores.reduce((a, b) => a + b, 0) / toanScores.length).toFixed(1)) : null,
+        tvAvg: tvScores.length ? Number((tvScores.reduce((a, b) => a + b, 0) / tvScores.length).toFixed(1)) : null,
+        oralAvg: oralScores.length ? Number((oralScores.reduce((a, b) => a + b, 0) / oralScores.length).toFixed(1)) : null
+      });
+    }
+
     function submitCurrentExam(subj, exam) {
       const key = examKey(subj, exam.num);
       state.submitted[key] = true;
       justSubmittedExamKey = key;
       saveState();
       const gradeInfo = computeExamGrade(subj, exam);
+      if (window.Mastery && gradeInfo) {
+        const qs = subj === 'tv' ? exam.questions : [...exam.part1, ...exam.part2];
+        qs.forEach(q => {
+          const res = gradeInfo.byId.get(q);
+          if (!res) return;
+          const entry = buildExamSrsEntry(subj, exam, q);
+          if (!res.full) {
+            window.Mastery.recordWrong(entry);
+          } else {
+            window.Mastery.recordReviewResult(entry.id, true);
+          }
+        });
+        window.Mastery.recordSession({
+          subject: subj,
+          title: `${subj === 'toan' ? 'Toán' : 'Tiếng Việt'} · ${exam.title}`,
+          correct: gradeInfo.slotCorrect,
+          total: gradeInfo.slotTotal,
+          score10: Number(gradeInfo.score10.toFixed(1)),
+          pct: Math.round(gradeInfo.score10 * 10)
+        });
+        syncHk1MasterySnapshot();
+      }
       if (window.HubV2) {
         const baseRes = window.HubV2.addCoins(10, `Nộp bài ${exam.title}`, `hk1-submit:${key}`, { silentRankUp: true });
         if (gradeInfo && gradeInfo.score10 >= 8.0) {
@@ -3522,7 +3653,16 @@
             showToast('🔒 Đã khóa Chế độ Bố Mẹ.');
           }
         });
-        pActions.append(expAllBtn, lockQuickBtn);
+        const reportQuickBtn = el('button', {
+          type: 'button',
+          id: 'parent-report-btn',
+          className: 'hub-parent-mini-btn',
+          text: '📊 Báo cáo Bố Mẹ'
+        });
+        reportQuickBtn.addEventListener('click', () => {
+          window.Mastery?.openParentReportModal();
+        });
+        pActions.append(expAllBtn, reportQuickBtn, lockQuickBtn);
         pBanner.append(pLeft, pActions);
         nodes.push(pBanner);
       }
@@ -3686,62 +3826,22 @@
       }
     }
 
-    // JSON Backup & Restore
+    // JSON Backup & Restore (Unified Isolated)
     function exportJsonBackup() {
-      const payload = JSON.stringify({
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        data: {
-          subject: state.subject,
-          examNum: state.examNum,
-          studentName: state.studentName,
-          studentClass: state.studentClass,
-          answers: state.answers,
-          hideDictation: state.hideDictation,
-          submitted: state.submitted,
-          examTimers: state.examTimers
-        }
-      }, null, 2);
-      const blob = new Blob([payload], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `luyen-de-hk1-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('💾 Đã tải xuống file sao lưu JSON.');
+      if (window.Mastery && typeof window.Mastery.exportUnifiedBackup === 'function') {
+        window.Mastery.exportUnifiedBackup();
+        return;
+      }
+      window.HubV2?.exportAllBackup();
     }
 
     function handleImportFile(file) {
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || ''));
-          const src = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
-          if (!src || typeof src.answers !== 'object') throw new Error('Sai định dạng');
-          stopSpeech();
-          stopTimer();
-          if (src.subject === 'tv' || src.subject === 'toan') state.subject = src.subject;
-          if (src.examNum) Object.assign(state.examNum, src.examNum);
-          if (typeof src.studentName === 'string') state.studentName = src.studentName;
-          if (typeof src.studentClass === 'string') state.studentClass = src.studentClass;
-          state.answers = src.answers || {};
-          state.hideDictation = src.hideDictation || {};
-          state.submitted = src.submitted || {};
-          state.examTimers = src.examTimers || {};
-          document.getElementById('student-name').value = state.studentName;
-          document.getElementById('student-class').value = state.studentClass;
-          saveState();
-          renderAll();
-          showToast('📂 Khôi phục dữ liệu thành công!');
-        } catch (err) {
-          showToast('⚠️ File sao lưu không hợp lệ hoặc bị hỏng.');
-        }
-      };
-      reader.readAsText(file);
+      if (window.Mastery && typeof window.Mastery.importUnifiedBackup === 'function') {
+        window.Mastery.importUnifiedBackup(file);
+        return;
+      }
+      window.HubV2?.importAllBackup(file);
     }
 
     // Init
@@ -3836,6 +3936,14 @@
       }
     });
 
+    document.getElementById('report-menu-btn')?.addEventListener('click', () => {
+      utilsMenu.hidden = true;
+      window.Mastery?.openParentReportModal();
+    });
+    document.getElementById('srs-menu-btn')?.addEventListener('click', () => {
+      utilsMenu.hidden = true;
+      window.Mastery?.openMistakeBookModal({ filter: 'due' });
+    });
     document.getElementById('print-btn').addEventListener('click', () => {
       utilsMenu.hidden = true;
       window.print();
@@ -4077,6 +4185,9 @@
     }
 
     renderAll();
+    if (Object.values(state.submitted || {}).some(Boolean)) {
+      syncHk1MasterySnapshot();
+    }
   </script>
 </body>
 </html>

@@ -4,9 +4,12 @@
   const HUB_KEY = 'hub_v2_state';
   const LEGACY_KEYS = {
     ioe: 'ioe_grade3_practice_v1',
+    mock: 'ioe_grade3_mock_draft_v33',
     hk1: 'phong_hk1_exams_v1',
-    typing: 'be-tap-lai-v1'
+    typing: 'be-tap-lai-v1',
+    srs: 'phong_lop3_srs_v1'
   };
+  const PHONG_WHITELIST = [HUB_KEY, LEGACY_KEYS.ioe, LEGACY_KEYS.mock, LEGACY_KEYS.hk1, LEGACY_KEYS.typing, LEGACY_KEYS.srs];
 
   const RANKS = [
     { name: 'Tân Binh', min: 0, ring: '#94A3B8', badge: '🌱', img: 'assets/v3/img/rank-1.webp' },
@@ -1349,49 +1352,60 @@
   }
 
   function exportAllBackup() {
+    if (window.Mastery && typeof window.Mastery.exportUnifiedBackup === 'function') {
+      window.Mastery.exportUnifiedBackup();
+      return;
+    }
+    const keysObj = {};
+    PHONG_WHITELIST.forEach(k => {
+      if (k.startsWith('mo_')) return;
+      const v = readJson(k);
+      if (v !== null && v !== undefined) keysObj[k] = v;
+    });
     const payload = {
-      version: 3,
-      app: 'lop3-v2-hub',
+      version: 2,
+      app: 'phong-lop3',
       exportedAt: new Date().toISOString(),
-      keys: {
-        [HUB_KEY]: readJson(HUB_KEY) || hubState,
-        [LEGACY_KEYS.ioe]: readJson(LEGACY_KEYS.ioe),
-        [LEGACY_KEYS.hk1]: readJson(LEGACY_KEYS.hk1),
-        [LEGACY_KEYS.typing]: readJson(LEGACY_KEYS.typing)
-      }
+      keys: keysObj
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `lop3-v3-all-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `phong-lop3-backup-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast('💾 Đã xuất sao lưu gộp cả 3 môn (.json).');
+    showToast('💾 Đã xuất sao lưu gộp Phong Lớp 3 (.json).');
   }
 
   function importAllBackup(file, onAfterRestore) {
     if (!file) return;
+    if (window.Mastery && typeof window.Mastery.importUnifiedBackup === 'function') {
+      window.Mastery.importUnifiedBackup(file, onAfterRestore);
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result || ''));
-        if (parsed && parsed.app === 'lop3-v2-hub' && parsed.keys) {
+        if (parsed && parsed.app === 'phong-lop3' && parsed.keys) {
           Object.entries(parsed.keys).forEach(([k, val]) => {
-            if (val !== null && val !== undefined) writeJson(k, val);
+            if (!k.startsWith('mo_') && PHONG_WHITELIST.includes(k) && val !== null && val !== undefined) {
+              writeJson(k, val);
+            }
           });
           loadState();
           updateCoinsUI();
-          showToast('📂 Khôi phục dữ liệu cả 3 môn thành công!');
+          showToast('📂 Khôi phục dữ liệu Phong Lớp 3 thành công!');
           if (typeof onAfterRestore === 'function') onAfterRestore();
           else setTimeout(() => window.location.reload(), 350);
           return;
         }
-        throw new Error('Không đúng định dạng file sao lưu 3 môn.');
+        throw new Error('Không đúng định dạng file sao lưu Phong Lớp 3.');
       } catch (err) {
-        showToast('⚠️ File sao lưu tổng không hợp lệ.');
+        showToast('⚠️ File sao lưu không phải của Phong Lớp 3.');
       }
     };
     reader.readAsText(file);
@@ -1501,7 +1515,23 @@
 
     menu.append(expBtn, impBtn);
     wrap.append(bBtn, menu, impInput);
-    right.append(profBtn, coins, shopBtn, wrap);
+
+    if (!compact) {
+      const srsBtn = document.createElement('button');
+      srsBtn.type = 'button';
+      srsBtn.id = 'hub-srs-btn';
+      srsBtn.className = 'hub-srs-btn';
+      srsBtn.title = 'Mở Sổ lỗi sai & Ôn cách quãng';
+      srsBtn.innerHTML = '📒 Sổ lỗi <span class="hub-srs-badge" id="hub-srs-badge">0</span>';
+      srsBtn.addEventListener('click', () => {
+        if (window.Mastery && typeof window.Mastery.openMistakeBookModal === 'function') {
+          window.Mastery.openMistakeBookModal({ filter: 'due' });
+        }
+      });
+      right.append(srsBtn, profBtn, coins, shopBtn, wrap);
+    } else {
+      right.append(profBtn, coins, shopBtn, wrap);
+    }
 
     return { nav, right };
   }
@@ -1520,6 +1550,9 @@
       strip.className = 'hub-v2-ribbon';
       strip.append(nav, right);
       target.prepend(strip);
+    }
+    if (window.Mastery && typeof window.Mastery.updateBadges === 'function') {
+      window.Mastery.updateBadges();
     }
     registerPWA();
   }

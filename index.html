@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/core.css?v=3.4" />
-  <link rel="stylesheet" href="styles.css?v=3.4" />
+  <link rel="stylesheet" href="assets/core.css?v=3.5" />
+  <link rel="stylesheet" href="styles.css?v=3.5" />
 </head>
 <body>
   <div class="app-shell">
@@ -50,6 +50,8 @@
         <div class="utils-menu">
           <button id="utils-toggle-btn" class="secondary-btn" type="button" aria-expanded="false" aria-haspopup="true">⚙ Tiện ích ▾</button>
           <div id="utils-dropdown" class="utils-dropdown" hidden role="menu">
+            <button id="report-menu-btn" type="button" role="menuitem">📊 Báo cáo cho Bố Mẹ</button>
+            <button id="srs-menu-btn" type="button" role="menuitem">📒 Sổ lỗi sai (Ôn tập)</button>
             <button id="print-btn" type="button" role="menuitem">🖨️ In phần này / Lưu PDF</button>
             <button id="export-json-btn" type="button" role="menuitem">💾 Xuất sao lưu (.json)</button>
             <button id="import-json-btn" type="button" role="menuitem">📂 Nhập khôi phục (.json)</button>
@@ -122,13 +124,14 @@
 
   <div id="toast-banner" class="toast-banner" hidden role="status"></div>
 
-  <script src="assets/v3/media/manifest-media.js?v=3.4"></script>
+  <script src="assets/v3/media/manifest-media.js?v=3.5"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" crossorigin="anonymous"></script>
-  <script src="assets/core.js?v=3.4"></script>
+  <script src="assets/core.js?v=3.5"></script>
+  <script src="assets/mastery.js?v=3.5"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
-  <script src="config.js?v=3.4"></script>
-  <script src="data.js?v=3.4"></script>
-  <script src="ioe-parent-guide.js?v=3.4"></script>
-  <script src="app.js?v=3.4"></script>
+  <script src="config.js?v=3.5"></script>
+  <script src="data.js?v=3.5"></script>
+  <script src="ioe-parent-guide.js?v=3.5"></script>
+  <script src="app.js?v=3.5"></script>
 </body>
 </html>

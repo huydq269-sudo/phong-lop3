@@ -162,3 +162,19 @@
 - **Kết quả kiểm thử:**
   - `tests/verify_ioe_v33.py`: `50 mock exams`, `Console errors: 0`, `HTTP >= 400: 0`.
   - Playwright (`1366x768` & `390x844`) trên 3 trang: `Typing Desktop` `scrollHeight: 768`, `overflowX: false`, `CONSOLE_ERRORS: []`, `HTTP_ERRORS: []`, `brokenImgs: []`.
+
+---
+
+## V3.5 — Sổ Lỗi Sai (SRS 1–3–7 ngày), Báo Cáo Bố Mẹ & Backup Cô Lập (15/12/2026)
+
+- **Trạng thái:** `DONE` (đã kiểm thử `verify_ioe_v33.py`, Playwright Desktop/Mobile, test cô lập chéo `mo_*` và Service Worker offline `phong-lop3-v3.5`).
+- **Tệp tạo mới / cập nhật:**
+  - [`assets/mastery.js`](assets/mastery.js) (mới): lõi SRS 1 → 3 → 7 ngày (`phong_lop3_srs_v1`), tự động phân loại `skillTag` cho đủ 16 dạng IOE (`320` câu) và 60 đề Toán/Tiếng Việt HK1, kế thừa `wrongKeys` từ mục *Săn lại câu sai*, modal Sổ lỗi sai (có **🎯 Ôn câu đến hạn** và **⚡ Ôn ngay tất cả câu sai**), modal **📊 Báo Cáo Cho Bố Mẹ (1 màn hình)** và Xuất/Nhập JSON cô lập `phong-lop3-backup-YYYY-MM-DD.json` (`app: "phong-lop3"`, chỉ đọc/ghi 6 key của Phong).
+  - [`assets/core.js`](assets/core.js) & [`assets/core.css`](assets/core.css): gắn nút **📒 Sổ lỗi** (`#hub-srs-btn` + `#hub-srs-badge`) trên `index.html` & `luyen-de-hk1.html`, giữ nguyên thanh gọn ở `b_t_p_l_i_luy_n_g_10_ng_n.html`, ủy quyền backup cho `Mastery`.
+  - [`app.js`](app.js): đồng bộ kế thừa `wrongKeys` khi khởi động, ưu tiên câu đến hạn SRS trong **Ôn 5 phút**, đồng bộ kết quả chấm luyện tập/thi thử/ôn nhanh sang `phong_lop3_srs_v1`, gắn nút **📊 Báo cáo Bố Mẹ** trong `.hub-parent-banner`, màn Tổng kết và menu Tiện ích.
+  - [`luyen-de-hk1.html`](luyen-de-hk1.html): ghi câu sai, lịch sử nộp bài và điểm trung bình Đọc thành tiếng (`oralAvg`) sang `Mastery`, gắn nút Báo cáo Bố Mẹ trong `.hub-parent-banner` và menu Tiện ích.
+  - [`b_t_p_l_i_luy_n_g_10_ng_n.html`](b_t_p_l_i_luy_n_g_10_ng_n.html), [`index.html`](index.html), [`sw.js`](sw.js): nâng query `?v=3.5` và `CACHE_NAME = 'phong-lop3-v3.5'` (thêm `./assets/mastery.js?v=3.5`).
+- **Kết quả kiểm thử:**
+  - `node --check` toàn bộ `10` tệp `.js` của Phong: `0` lỗi.
+  - `python -X utf8 tests/verify_ioe_v33.py`: PASS (`50 mock exams`, `Console errors: 0`, `HTTP >= 400: 0`).
+  - Playwright (`1366x768` & `390x844`): không tràn ngang, Typing `scrollHeight = 768` + `#hands-overlay` nguyên vẹn, kế thừa `wrongKeys` thành công, ôn đúng đẩy SRS lên `+3.00 ngày`, test cô lập chéo giữ nguyên `mo_guard` & `mo_hub_v3_state`, và Service Worker `phong-lop3-v3.5` reload offline thành công với `0` lỗi Console / HTTP.
