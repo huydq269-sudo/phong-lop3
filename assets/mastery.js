@@ -387,10 +387,43 @@
 
   function normCmp(s) {
     return String(s || '')
+      .normalize('NFC')
       .trim()
       .toLowerCase()
       .replace(/^[a-d]\.\s*/i, '')
-      .replace(/\s+/g, ' ');
+      .replace(/[.,!?;:"'“”()\[\]…]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function stripPoliteVi(value) {
+    let s = normCmp(value);
+    let prev = '';
+    const lead = /^(?:dạ|vâng|thưa|con sẽ|em sẽ|con nên|em nên|con phải|em phải|con|em|phải|nên|đó là|là|tên là|có|đang)\s+/;
+    const tail = /\s+(?:ạ|nhé|nha|nhỉ|đâu|ngay|liền|đó|vậy|luôn|trước)$/;
+    while (s !== prev) {
+      prev = s;
+      s = s.replace(lead, '').replace(tail, '').trim();
+    }
+    return s;
+  }
+
+  function hasWordPhrase(haystack, phrase) {
+    const esc = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(?:^| )' + esc + '(?: |$)').test(haystack);
+  }
+
+  function matchFlexibleAccepted(answers, value) {
+    const raw = normCmp(value);
+    if (!raw) return false;
+    const ansNorms = (answers || []).map(normCmp).filter(Boolean);
+    if (ansNorms.includes('xa hơn') && hasWordPhrase(raw, 'gần hơn') && !hasWordPhrase(raw, 'không')) return false;
+    if (ansNorms.includes('tránh xa') && (hasWordPhrase(raw, 'tới gần') || hasWordPhrase(raw, 'lại gần')) && !hasWordPhrase(raw, 'không')) return false;
+    if ((ansNorms.includes('2') || ansNorms.includes('hai')) && /(?:^| )(1|3|4|5|6|7|8|9|0|một|ba|bốn|năm)(?: |$)/.test(raw)) return false;
+    if (ansNorms[0] && !ansNorms[0].startsWith('không') && ansNorms[0] !== 'từ chối' && /(?:^| )(không lau|chưa lau|không cần|không phải|không báo|không tránh|không gửi|chẳng cần)(?: |$)/.test(raw)) return false;
+    const clean = stripPoliteVi(raw);
+    if (ansNorms.some(a => a === raw || (clean && a === clean))) return true;
+    return ansNorms.some(a => a.length >= 2 && a !== 'con' && hasWordPhrase(raw, a));
   }
 
   function askMasteryConfirm(title, message, onConfirm, okLabel) {
@@ -784,7 +817,10 @@
             toast('Con hãy nhập câu trả lời hoặc bấm Xem đáp án nhé!');
             return;
           }
-          const ok = (item.acceptedAnswers || [item.correctAnswer]).some(answer => normCmp(val) === normCmp(answer));
+          const candidates = item.acceptedAnswers || [item.correctAnswer];
+          const ok = (item.subject === 'tin' || Array.isArray(item.acceptedAnswers))
+            ? matchFlexibleAccepted(candidates, val)
+            : candidates.some(answer => normCmp(val) === normCmp(answer));
           applyOutcome(ok);
         });
 

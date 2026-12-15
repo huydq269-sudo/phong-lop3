@@ -188,3 +188,11 @@
 - Thêm ba đề Tin học tự soạn (35 phút, 8 câu trắc nghiệm và 6 ý tự luận). Lưu riêng môn Tin trong phong_hk1_exams_v1, kết nối SRS và báo cáo. Cache Phong v3.6 chỉ dọn cache cùng tiền tố.
 - Báo cáo Bố Mẹ có nút luyện tối đa 5 câu thuộc dạng sai nhiều nhất còn cần ôn.
 - Chrome kiểm tra ba đề, điểm 9/10 và 10/10, câu vào SRS, báo cáo, luyện 5 câu, mo_guard, khung 1366×768 và offline Tin học. Bộ IOE kiểm 50 đề và ba trang desktop/mobile, 0 Console/HTTP lỗi. Mỡ kiểm riêng ở thư mục bị bỏ qua bởi Git.
+
+## V3.6.1 — Chấm đáp án Tin học linh hoạt & Đóng gói 1 file gửi Zalo (15/12/2026)
+
+- **Chấm tự luận ngắn linh hoạt ([`tin-hoc-data.js`](tin-hoc-data.js), [`tin-hoc-hk1.html`](tin-hoc-hk1.html), [`assets/mastery.js`](assets/mastery.js)):**
+  - Mở rộng biến thể đúng cho 12 câu gõ tự luận Tin học (ví dụ `chuột máy tính`, `con chuột`, `không ạ`, `dạ con không gửi đâu ạ`, `lau khô tay ạ`, `thư mục con`, `phím J`, `em báo cho bố mẹ ạ`...), thêm bóc từ lễ phép/đệm (`dạ`, `con`, `em`, `ạ`, `nhé`...) và khớp cụm từ có rào chắn chặn các câu trả lời trái nghĩa (`gần hơn`, `tới gần`, `không lau khô`, `3 nhóm`, `có gửi`). Đồng bộ logic này vào phần ôn Sổ lỗi sai của `assets/mastery.js`.
+  - Nâng cache PWA [`sw.js`](sw.js) sang `phong-lop3-v3.6.1` và query `?v=3.6.1`; vượt qua `tests/verify_tin_v36.py` và `tests/verify_ioe_v33.py`.
+- **Đóng gói bản gửi Zalo độc lập (`IOE-Lop3-Gui-Zalo.html`):**
+  - Xuất 1 tệp HTML duy nhất dung lượng ~`2.08 MB` từ `index.html` nhúng toàn bộ CSS, JS và `39` ảnh Base64, chạy trực tiếp qua `file://` với `0` lỗi Console; đã thêm `*-Gui-Zalo.html` và `__pycache__/` vào [`.gitignore`](.gitignore) để không làm phình repo Git.

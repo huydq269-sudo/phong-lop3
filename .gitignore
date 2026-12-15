@@ -8,6 +8,10 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 *.tmp
+__pycache__/
+
+# Standalone single-file Zalo bundles (built from index.html)
+*-Gui-Zalo.html
 
 # Separate nested repo for Bé Mỡ Lớp 2
 Mỡ/

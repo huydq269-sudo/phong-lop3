@@ -41,12 +41,42 @@ with ThreadingHTTPServer(("127.0.0.1",0),partial(QuietHandler,directory=ROOT)) a
   assert p.evaluate("localStorage.getItem('mo_guard')")=="untouched"
   p.set_viewport_size({"width":390,"height":844})
   assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
-  p.wait_for_function("caches.has('phong-lop3-v3.6')")
+  p.wait_for_function("caches.has('phong-lop3-v3.6.1')")
   c.set_offline(True)
   p.reload(wait_until="domcontentloaded")
   expect(p.locator("#result")).to_contain_text("10/10")
+  c.set_offline(False)
+  flex_ok = p.evaluate("""() => {
+    const cases = [
+      [0, 9, 'chuột máy tính', true],
+      [0, 9, 'con chuột ạ', true],
+      [0, 12, 'con lấy khăn lau khô tay ạ', true],
+      [0, 12, 'không lau khô', false],
+      [0, 13, 'không ạ', true],
+      [0, 13, 'dạ con không gửi đâu ạ', true],
+      [0, 13, 'có gửi', false],
+      [1, 8, 'thư mục con', true],
+      [1, 8, 'con không biết', false],
+      [1, 9, 'phím J', true],
+      [1, 12, 'con nên ngồi xa hơn ạ', true],
+      [1, 12, 'gần hơn', false],
+      [1, 13, 'em báo cho bố mẹ ạ', true],
+      [2, 12, 'có 2 nhóm ạ', true],
+      [2, 12, '3 nhóm', false],
+      [2, 13, 'con nên tránh xa và báo người lớn', true],
+      [2, 13, 'tới gần', false]
+    ];
+    for (const [dIdx, qIdx, val, exp] of cases) {
+      idx = dIdx;
+      const q = questions()[qIdx];
+      const got = check(q, val);
+      if (got !== exp) return `Mismatch đề ${dIdx+1} câu ${qIdx+1} val='${val}': got=${got} exp=${exp}`;
+    }
+    return 'OK';
+  }""")
+  assert flex_ok == 'OK', flex_ok
   assert not errors,errors
-  print("Tin học: 3 đề, 9/10 và 10/10, SRS/báo cáo, ôn 5, mo_guard, mobile, cache ngoại tuyến OK")
+  print("Tin học: 3 đề, 9/10 và 10/10, chấm linh hoạt, SRS/báo cáo, ôn 5, mo_guard, mobile, cache ngoại tuyến OK")
   b.close()
 
  server.shutdown()

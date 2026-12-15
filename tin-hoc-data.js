@@ -27,22 +27,22 @@ Hinh.png nằm trong thư mục Bài tập. Mục nào chứa mục kia?|Bài t�
 ].map(s => s.split('\n').map(row => row.split('|')));
 
 const TIN_WRITE = [
-`Điền: Nhìn trời nhiều mây rồi quyết định mang áo mưa là đang ___ thông tin.|xử lí/xử lý|Con lấy thông tin để đưa ra quyết định.|Hỏi con thấy gì rồi quyết định gì.
-Điền: Thiết bị giúp rê con trỏ là ___.|chuột|Chuột điều khiển con trỏ.|Cho con rê thử.
+`Điền: Nhìn trời nhiều mây rồi quyết định mang áo mưa là đang ___ thông tin.|xử lí/xử lý/xử lí thông tin/xử lý thông tin|Con lấy thông tin để đưa ra quyết định.|Hỏi con thấy gì rồi quyết định gì.
+Điền: Thiết bị giúp rê con trỏ là ___.|chuột/chuột máy tính/con chuột/con chuột máy tính|Chuột điều khiển con trỏ.|Cho con rê thử.
 Nối: Giữ nút trái, rê rồi thả ↔ tên thao tác nào?|kéo thả/kéo và thả|Có đủ ba bước giữ, rê, thả.|Cho con làm từng bước.
 Nối: Nháy nhanh hai lần ↔ tên thao tác nào?|nháy đúp/nhấp đúp/nháy đôi|Hai lần nháy nhanh tạo thành nháy đúp.|So sánh với nháy đơn.
-Tình huống: Tay đang ướt. Con làm gì với tay trước khi dùng máy?|lau khô/lau khô tay/lau tay khô|Lau khô tay trước khi dùng máy.|Hỏi con sẽ lấy khăn ở đâu.
-Tình huống: Người lạ đòi mật khẩu. Con có nên gửi không?|không/không gửi/không nên/không nên gửi|Mật khẩu là thông tin riêng tư.|Đóng vai để con tập cách từ chối.`,
-`Điền: Thư mục Ảnh nằm trong Gia đình. Ảnh là thư mục ___.|con|Mục nằm bên trong là thư mục con.|Vẽ hai ô lồng nhau.
-Điền: Hai ngón trỏ ở F và ___.|J|Ngón trỏ phải đặt ở J.|Cho con dò gờ J.
+Tình huống: Tay đang ướt. Con làm gì với tay trước khi dùng máy?|lau khô/lau khô tay/lau tay khô/lau tay cho khô/lấy khăn lau khô/lấy khăn lau khô tay/làm khô tay/sấy khô tay/để khô tay|Lau khô tay trước khi dùng máy.|Hỏi con sẽ lấy khăn ở đâu.
+Tình huống: Người lạ đòi mật khẩu. Con có nên gửi không?|không/không gửi/không nên/không nên gửi/không được gửi/tuyệt đối không/tuyệt đối không gửi/không bao giờ/không bao giờ gửi/không cho/không đưa/không nói/từ chối|Mật khẩu là thông tin riêng tư.|Đóng vai để con tập cách từ chối.`,
+`Điền: Thư mục Ảnh nằm trong Gia đình. Ảnh là thư mục ___.|con/thư mục con|Mục nằm bên trong là thư mục con.|Vẽ hai ô lồng nhau.
+Điền: Hai ngón trỏ ở F và ___.|J/phím J/chữ J/gờ J|Ngón trỏ phải đặt ở J.|Cho con dò gờ J.
 Nối: Nhập chữ ↔ thiết bị nào?|bàn phím|Bàn phím dùng để gõ.|Gõ tên con.
 Nối: Nghe tiếng từ máy ↔ thiết bị nào?|loa/tai nghe|Loa và tai nghe phát âm thanh.|Chỉ cả hai thiết bị.
-Tình huống: Mắt cách màn hình 20 cm. Con nên ngồi gần hơn hay xa hơn?|xa hơn/ngồi xa hơn/lùi ra|20 cm gần hơn khoảng 50–80 cm trong bài học.|Đo và chỉnh ghế cùng con.
-Tình huống: Thấy dây điện hở. Con báo cho ai?|bố/mẹ/bố mẹ/người lớn/thầy cô/thầy/cô/ba/cha/ông/bà|Tránh xa và báo người lớn tin cậy.|Cho con tập nói cách báo.`,
-`Điền: Nhìn tranh để nhận thông tin dạng ___.|hình ảnh/hình|Tranh truyền thông tin bằng hình ảnh.|Dùng tranh không có chữ.
-Điền: Ngón trỏ trái nghỉ trên phím ___.|F|Gờ F giúp tìm vị trí.|Dò gờ mà không nhìn.
+Tình huống: Mắt cách màn hình 20 cm. Con nên ngồi gần hơn hay xa hơn?|xa hơn/ngồi xa hơn/lùi ra/lùi ra xa/ngồi lùi ra/ra xa hơn/xa màn hình hơn|20 cm gần hơn khoảng 50–80 cm trong bài học.|Đo và chỉnh ghế cùng con.
+Tình huống: Thấy dây điện hở. Con báo cho ai?|bố/mẹ/bố mẹ/ba mẹ/người lớn/thầy cô/thầy/cô/cô giáo/thầy giáo/ba/cha/ông/bà/ông bà/người thân/gia đình|Tránh xa và báo người lớn tin cậy.|Cho con tập nói cách báo.`,
+`Điền: Nhìn tranh để nhận thông tin dạng ___.|hình ảnh/hình/dạng hình ảnh/dạng hình/thông tin dạng hình ảnh|Tranh truyền thông tin bằng hình ảnh.|Dùng tranh không có chữ.
+Điền: Ngón trỏ trái nghỉ trên phím ___.|F/phím F/chữ F/gờ F|Gờ F giúp tìm vị trí.|Dò gờ mà không nhìn.
 Nối: Bấm nút trái một lần ↔ tên thao tác nào?|nháy chuột/nháy một lần/nháy đơn/nhấp một lần|Nháy đơn là nháy một lần.|Thực hành chọn biểu tượng.
 Nối: Tin học nằm trong Học tập ↔ mục nào là thư mục mẹ?|Học tập|Học tập chứa Tin học.|Vẽ Học tập ở trên cùng.
-Tình huống: Có ảnh mèo và ảnh chó. Chia theo loài thì có mấy nhóm?|2/hai/2 nhóm/hai nhóm|Có hai loài cần hai nhóm.|Viết nhãn Mèo và Chó.
-Tình huống: Con thấy khói từ ổ điện. Con nên tới gần hay tránh xa?|tránh xa/lùi ra/đi ra xa|Tránh xa và báo người lớn ngay.|Cho con tập lùi ra và gọi trợ giúp.`
+Tình huống: Có ảnh mèo và ảnh chó. Chia theo loài thì có mấy nhóm?|2/hai/2 nhóm/hai nhóm/2 nhóm ảnh/hai nhóm ảnh/2 loài/hai loài|Có hai loài cần hai nhóm.|Viết nhãn Mèo và Chó.
+Tình huống: Con thấy khói từ ổ điện. Con nên tới gần hay tránh xa?|tránh xa/lùi ra/đi ra xa/lùi ra xa/chạy ra xa/không tới gần/không lại gần|Tránh xa và báo người lớn ngay.|Cho con tập lùi ra và gọi trợ giúp.`
 ].map(s => s.split('\n').map(row => row.split('|')));
