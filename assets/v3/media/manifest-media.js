@@ -4,5 +4,7 @@ window.V3_MEDIA = {
   'boss-robot-idle': true,
   'boss-defeat': true,
   'victory-hero': true,
-  'car-turbo': true
+  'car-turbo': true,
+  'phong-welcome': true,
+  'phong-cheer': true
 };

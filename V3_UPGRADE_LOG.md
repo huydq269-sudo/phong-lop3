@@ -196,3 +196,19 @@
   - Nâng cache PWA [`sw.js`](sw.js) sang `phong-lop3-v3.6.1` và query `?v=3.6.1`; vượt qua `tests/verify_tin_v36.py` và `tests/verify_ioe_v33.py`.
 - **Đóng gói bản gửi Zalo độc lập (`IOE-Lop3-Gui-Zalo.html`):**
   - Xuất 1 tệp HTML duy nhất dung lượng ~`2.08 MB` từ `index.html` nhúng toàn bộ CSS, JS và `39` ảnh Base64, chạy trực tiếp qua `file://` với `0` lỗi Console; đã thêm `*-Gui-Zalo.html` và `__pycache__/` vào [`.gitignore`](.gitignore) để không làm phình repo Git.
+
+## V3.6.2 — Nhân Vật Phong Chibi 3D & 2 Clip Chào Mở Đầu Có Giọng Bé Trai (15/12/2026)
+
+- **Dọn máy & Tài nguyên đa phương tiện mới:**
+  - Xóa tệp cục bộ `IOE-Lop3-Gui-Zalo.html` khỏi `D:\Phong` (dùng link GitHub Pages tự cập nhật).
+  - Tạo ảnh **Phong Chibi 3D Pixar** dựa trên ảnh thật bằng Nano Banana 3 → [`assets/v3/img/phong-welcome-chibi.webp`](assets/v3/img/phong-welcome-chibi.webp) (`512x512`, `17.0 KB`).
+  - Tạo 2 clip hoạt hình có giọng bé trai tiếng Việt hào hứng bằng Google Flow (Veo 3.1 Lite) rồi nén nhẹ bằng FFmpeg (`540x304`, 24fps H.264 + AAC 64kbps):
+    - [`assets/v3/media/phong-welcome.mp4`](assets/v3/media/phong-welcome.mp4) (`272.9 KB`): *"Chào cậu, tớ là Phong đây! Tớ cày sẵn một đống Xu rồi đấy, xem hôm nay cậu có vượt được tớ không nào!"*
+    - [`assets/v3/media/phong-cheer.mp4`](assets/v3/media/phong-cheer.mp4) (`238.3 KB`): *"Chào cậu, tớ là Phong đây! Chúng mình cùng cố gắng học nhé!"*
+  - Cập nhật [`assets/v3/media/manifest-media.js`](assets/v3/media/manifest-media.js) (`'phong-welcome': true`, `'phong-cheer': true`).
+- **Thẻ chào lần đầu & Hộp thoại 2 clip ([`assets/core.js`](assets/core.js), [`assets/core.css`](assets/core.css)):**
+  - Tự hiện thẻ nổi góc dưới phải `.hub-welcome-dock` (không chắn click, chỉ hiện 1 lần đầu khi `!hubState.welcomeSeen` trên `index.html` & `luyen-de-hk1.html`, không hiện trên `b_t_p_l_i_luy_n_g_10_ng_n.html`).
+  - Bấm **🔊 Nghe Phong nói** mở hộp thoại `#hub-welcome-modal` phát trọn vẹn clip có tiếng + phụ đề + 2 tab chuyển giữa **🏆 Phong thách đấu Xu** và **💪 Phong cổ vũ**, kèm nút **👋 Nghe lại lời chào & cổ vũ của Phong** trong Modal Nhiệm Vụ.
+- **Kiểm thử & Cache (`v3.6.2`):**
+  - Nâng query `?v=3.6.2` trên 4 trang HTML và `CACHE_NAME = 'phong-lop3-v3.6.2'` trong [`sw.js`](sw.js).
+  - `node --check`, [`tests/verify_ioe_v33.py`](tests/verify_ioe_v33.py), [`tests/verify_tin_v36.py`](tests/verify_tin_v36.py) và Playwright kiểm tra dock/modal 2 clip (`1366x768` & `390x844`, Typing `scrollHeight = 768`): **PASS**, `0` lỗi Console / HTTP.

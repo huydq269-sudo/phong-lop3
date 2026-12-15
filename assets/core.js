@@ -82,7 +82,8 @@
       redeemHistory: [],
       unlockedHints: {},
       lastRankIndex: 0,
-      parentMode: false
+      parentMode: false,
+      welcomeSeen: false
     };
   }
 
@@ -728,7 +729,17 @@
       rankRow.appendChild(tag);
     });
 
-    dialog.append(head, banner, listWrap, chestNote, rankRow);
+    const welcomeBtn = document.createElement('button');
+    welcomeBtn.type = 'button';
+    welcomeBtn.id = 'hub-replay-welcome-btn';
+    welcomeBtn.className = 'hub-welcome-replay-btn';
+    welcomeBtn.textContent = '👋 Nghe lại lời chào & cổ vũ của Phong';
+    welcomeBtn.addEventListener('click', () => {
+      backdrop.remove();
+      openWelcomeModal('welcome');
+    });
+
+    dialog.append(head, banner, listWrap, chestNote, rankRow, welcomeBtn);
     backdrop.appendChild(dialog);
     backdrop.addEventListener('click', e => { if (e.target === backdrop) backdrop.remove(); });
     document.body.appendChild(backdrop);
@@ -1554,7 +1565,207 @@
     if (window.Mastery && typeof window.Mastery.updateBadges === 'function') {
       window.Mastery.updateBadges();
     }
+    mountWelcomeDock(activePage);
     registerPWA();
+  }
+
+  /* ==================== PHONG WELCOME DOCK & MODAL ==================== */
+  const PHONG_CLIPS = {
+    welcome: {
+      mediaKey: 'phong-welcome',
+      tabLabel: '🏆 Phong thách đấu Xu',
+      quote: '“Chào cậu, tớ là Phong đây! Tớ cày sẵn một đống Xu rồi đấy, xem hôm nay cậu có vượt được tớ không nào!”'
+    },
+    cheer: {
+      mediaKey: 'phong-cheer',
+      tabLabel: '💪 Phong cổ vũ',
+      quote: '“Chào cậu, tớ là Phong đây! Chúng mình cùng cố gắng học nhé!”'
+    }
+  };
+
+  function openWelcomeModal(initialClip) {
+    let activeKey = (initialClip && PHONG_CLIPS[initialClip]) ? initialClip : 'welcome';
+    document.getElementById('hub-welcome-dock')?.remove();
+    document.getElementById('hub-welcome-modal')?.remove();
+
+    hubState.welcomeSeen = true;
+    saveState();
+
+    const bd = document.createElement('div');
+    bd.id = 'hub-welcome-modal';
+    bd.className = 'hub-v3-backdrop';
+    bd.setAttribute('role', 'dialog');
+    bd.setAttribute('aria-modal', 'true');
+
+    const card = document.createElement('div');
+    card.className = 'hub-welcome-modal';
+
+    const head = document.createElement('div');
+    head.className = 'hub-welcome-head';
+    const title = document.createElement('h3');
+    title.textContent = '👋 Phong Lớp 3 Gửi Lời Chào!';
+    const xBtn = document.createElement('button');
+    xBtn.type = 'button';
+    xBtn.className = 'hub-v3-close';
+    xBtn.textContent = '✕';
+    xBtn.setAttribute('aria-label', 'Đóng');
+    xBtn.addEventListener('click', () => bd.remove());
+    head.append(title, xBtn);
+
+    const stage = document.createElement('div');
+    stage.className = 'hub-welcome-stage';
+
+    const quoteEl = document.createElement('div');
+    quoteEl.className = 'hub-welcome-quote';
+
+    const tabsRow = document.createElement('div');
+    tabsRow.className = 'hub-welcome-tabs';
+
+    let currentVideo = null;
+    function renderClip() {
+      const cfg = PHONG_CLIPS[activeKey] || PHONG_CLIPS.welcome;
+      stage.replaceChildren();
+      quoteEl.textContent = cfg.quote;
+      if (mediaAvailable(cfg.mediaKey)) {
+        const vid = document.createElement('video');
+        vid.src = `assets/v3/media/${cfg.mediaKey}.mp4`;
+        vid.poster = 'assets/v3/img/phong-welcome-chibi.webp';
+        vid.controls = true;
+        vid.autoplay = true;
+        vid.playsInline = true;
+        vid.onerror = () => {
+          const im = document.createElement('img');
+          im.src = 'assets/v3/img/phong-welcome-chibi.webp';
+          im.alt = 'Phong Chibi';
+          stage.replaceChildren(im);
+        };
+        stage.appendChild(vid);
+        currentVideo = vid;
+        vid.play().catch(() => {});
+      } else {
+        const im = document.createElement('img');
+        im.src = 'assets/v3/img/phong-welcome-chibi.webp';
+        im.alt = 'Phong Chibi';
+        stage.appendChild(im);
+        currentVideo = null;
+      }
+      tabsRow.querySelectorAll('button').forEach(b => {
+        b.classList.toggle('active', b.dataset.clip === activeKey);
+      });
+    }
+
+    if (mediaAvailable('phong-cheer')) {
+      ['welcome', 'cheer'].forEach(k => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.clip = k;
+        b.className = 'hub-welcome-tab' + (k === activeKey ? ' active' : '');
+        b.textContent = PHONG_CLIPS[k].tabLabel;
+        b.addEventListener('click', () => {
+          activeKey = k;
+          renderClip();
+        });
+        tabsRow.appendChild(b);
+      });
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'hub-welcome-actions';
+    const replayBtn = document.createElement('button');
+    replayBtn.type = 'button';
+    replayBtn.className = 'hub-v3-btn';
+    replayBtn.textContent = '🔁 Nghe lại';
+    replayBtn.addEventListener('click', () => {
+      if (currentVideo) {
+        currentVideo.currentTime = 0;
+        currentVideo.muted = false;
+        currentVideo.play().catch(() => {});
+      } else {
+        renderClip();
+      }
+    });
+
+    const goBtn = document.createElement('button');
+    goBtn.type = 'button';
+    goBtn.id = 'hub-welcome-start-btn';
+    goBtn.className = 'hub-v3-btn primary';
+    goBtn.textContent = '🚀 Vào học ngay!';
+    goBtn.addEventListener('click', () => {
+      fireConfetti();
+      bd.remove();
+    });
+
+    actions.append(replayBtn, goBtn);
+    card.append(head, stage, quoteEl);
+    if (tabsRow.childElementCount > 0) card.appendChild(tabsRow);
+    card.appendChild(actions);
+    bd.appendChild(card);
+    bd.addEventListener('click', e => { if (e.target === bd) bd.remove(); });
+    document.body.appendChild(bd);
+    renderClip();
+  }
+
+  function mountWelcomeDock(activePage) {
+    if (activePage !== 'ioe' && activePage !== 'hk1') return;
+    if (hubState.welcomeSeen) return;
+    if (document.getElementById('hub-welcome-dock')) return;
+
+    const dock = document.createElement('aside');
+    dock.id = 'hub-welcome-dock';
+    dock.className = 'hub-welcome-dock';
+    dock.setAttribute('aria-label', 'Lời chào từ Phong');
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.id = 'hub-welcome-dock-close';
+    closeBtn.className = 'hub-welcome-dock-x';
+    closeBtn.textContent = '×';
+    closeBtn.setAttribute('aria-label', 'Đóng lời chào');
+    closeBtn.addEventListener('click', () => {
+      hubState.welcomeSeen = true;
+      saveState();
+      dock.remove();
+    });
+
+    const thumb = document.createElement('div');
+    thumb.className = 'hub-welcome-dock-thumb';
+    if (mediaAvailable('phong-welcome')) {
+      const vid = document.createElement('video');
+      vid.src = 'assets/v3/media/phong-welcome.mp4';
+      vid.poster = 'assets/v3/img/phong-welcome-chibi.webp';
+      vid.autoplay = true;
+      vid.loop = true;
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.onerror = () => {
+        const im = document.createElement('img');
+        im.src = 'assets/v3/img/phong-welcome-chibi.webp';
+        im.alt = 'Phong Chibi';
+        thumb.replaceChildren(im);
+      };
+      thumb.appendChild(vid);
+    } else {
+      const im = document.createElement('img');
+      im.src = 'assets/v3/img/phong-welcome-chibi.webp';
+      im.alt = 'Phong Chibi';
+      thumb.appendChild(im);
+    }
+
+    const info = document.createElement('div');
+    info.className = 'hub-welcome-dock-info';
+    const bubble = document.createElement('div');
+    bubble.className = 'hub-welcome-dock-bubble';
+    bubble.textContent = '👋 Phong có lời nhắn cho cậu nè!';
+    const hearBtn = document.createElement('button');
+    hearBtn.type = 'button';
+    hearBtn.id = 'hub-welcome-hear-btn';
+    hearBtn.className = 'hub-welcome-dock-btn';
+    hearBtn.textContent = '🔊 Nghe Phong nói';
+    hearBtn.addEventListener('click', () => openWelcomeModal('welcome'));
+
+    info.append(bubble, hearBtn);
+    dock.append(closeBtn, thumb, info);
+    document.body.appendChild(dock);
   }
 
   function isParentMode() {
@@ -1624,6 +1835,7 @@
     importAllBackup,
     fireConfetti,
     mountNavBar,
+    openWelcomeModal,
     showToast
   };
 })();
