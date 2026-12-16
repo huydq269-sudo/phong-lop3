@@ -1095,7 +1095,15 @@
       card.className = `report-kpi-card ${accentCls || ''}`;
       const t = document.createElement('div');
       t.className = 'report-kpi-title';
-      t.textContent = `${ico} ${title}`;
+      if (String(ico).endsWith('.png') || String(ico).endsWith('.webp')) {
+        const im = document.createElement('img');
+        im.className = 'hub-ico-sm';
+        im.src = ico;
+        im.alt = '';
+        t.append(im, document.createTextNode(' ' + title));
+      } else {
+        t.textContent = `${ico} ${title}`;
+      }
       const m = document.createElement('div');
       m.className = 'report-kpi-main';
       m.textContent = main;
@@ -1108,21 +1116,21 @@
 
     kpiGrid.append(
       makeKpi(
-        '🇬🇧',
+        'assets/v4/icons/ioe.png',
         'IOE Tiếng Anh 3',
         `${s.en.answered} / ${s.en.total} câu`,
         `Đúng: ${s.en.accuracy !== null ? s.en.accuracy + '%' : 'Chưa chấm'} · ${s.en.checkedSections}/${s.en.totalSections} dạng`,
         'en'
       ),
       makeKpi(
-        '📘',
+        'assets/v4/icons/toan.png',
         'Toán & Tiếng Việt',
         `${s.hk1.doneAll} / ${s.hk1.totalExams} đề`,
         `Toán: ${s.hk1.toanDone}/${s.hk1.totalToan} (TB ${s.hk1.toanAvg !== null ? s.hk1.toanAvg : '--'}) · TV: ${s.hk1.tvDone}/${s.hk1.totalTv} (TB ${s.hk1.tvAvg !== null ? s.hk1.tvAvg : '--'}${s.hk1.oralAvg !== null ? ` · Đọc ${s.hk1.oralAvg}/3` : ''})`,
         'hk1'
       ),
       makeKpi(
-        '⌨️',
+        'assets/v4/icons/typing.png',
         'Bé Tập Lái (Gõ phím)',
         `${s.typing.done} / ${s.typing.total} bài`,
         `Chính xác TB: ${s.typing.accuracy !== null ? s.typing.accuracy + '%' : '--'}`,

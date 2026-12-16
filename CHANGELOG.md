@@ -12,6 +12,7 @@ File này gộp HISTORY.md và V3_UPGRADE_LOG.md cũ (từ V3.7.3). Bản mới 
 - V3.7.4 (16/12/2026): trang Công nghệ dùng đúng khung của Toán/Tiếng Việt (thanh trên có nhãn môn, đồng hồ 35 phút, tiến độ "x / 2 đề", menu 👪 Bố mẹ đủ mục; cột trái là bản đồ: Kiến thức cần nhớ + 2 đề có sao; nội dung đề bên phải, nút Đề trước/Đề tiếp theo). Logic ở assets/cn.js, dữ liệu cũ giữ nguyên.
 - V3.7.5 (16/12/2026): Công nghệ thêm Đề 3–6 luyện thêm (cùng dạng 7 trắc nghiệm + 3 tự luận, theo 5 bài HK1 Kết nối tri thức).
 - V3.7.6 (16/12/2026): Công nghệ đảo vị trí đáp án để đáp án đúng rải đều A, B, C, D (bài đã làm vẫn giữ đúng).
+- V4.0.0 (16/12/2026): Bộ đồ họa Chibi 3D V4 trong `assets/v4/` (5 Quái 3 trạng thái khỏe/bị đánh/gục 512×512 PNG nền trong suốt + clip gục MP4 ≤ 1 MB tải khi cần `preload="none"`, 6 Icon môn học 256×256 PNG, 5 Huy hiệu danh hiệu 256×256 PNG, 4 sơ đồ bộ phận Công nghệ có chú thích tiếng Việt gắn vào Kiến thức cần nhớ); giữ lời chào chung "Chào bạn!" và clip Phong chào/khen/gáy; đồng bộ cache ngoại tuyến `phong-lop3-v4.0.0`.
 
 ---
 

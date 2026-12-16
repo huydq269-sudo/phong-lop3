@@ -148,9 +148,9 @@
     let boss = bossCache && bossCache.i === i ? bossCache.boss : null;
     if (!boss) {
       boss = window.HubV2.createBossArena({
-        bossKey: 'boss-slime', bossName: '⚡ Quái Chập Điện (Boss Công nghệ)',
+        bossKey: 'boss-slime', monsterKey: 'electric', bossName: 'Quái Chập Điện (Boss Công nghệ)',
         bossSub: 'Đạt từ 8 điểm để hạ gục Boss! Tự luận do bố mẹ chấm là đòn cuối.',
-        fallbackImg: 'assets/v3/img/boss-slime.webp'
+        fallbackImg: 'assets/v4/monsters/electric-healthy.png'
       });
       boss.el.id = 'cn-boss';
       bossCache = { i, boss };
@@ -176,13 +176,28 @@
     bar.append(box);
     return bar;
   }
+  const CN_DIAGRAMS = {
+    1: { src: 'assets/v4/cong-nghe/den-hoc.webp', cap: 'Hình minh họa: Các bộ phận của đèn học' },
+    2: { src: 'assets/v4/cong-nghe/quat-dien.webp', cap: 'Hình minh họa: Các bộ phận của quạt điện' },
+    3: { src: 'assets/v4/cong-nghe/may-thu-thanh.webp', cap: 'Hình minh họa: Các bộ phận của máy thu thanh (ra-đi-ô)' },
+    4: { src: 'assets/v4/cong-nghe/ti-vi.webp', cap: 'Hình minh họa: Các bộ phận của ti vi và điều khiển từ xa' }
+  };
   function renderTips() {
     const card = el('div', { className: 'exam-header-card' }, [
-      el('div', {}, [el('h2', { text: '📚 KIẾN THỨC CẦN NHỚ – CÔNG NGHỆ HỌC KÌ I' }), el('p', { text: 'Bài 1 đến Bài 5 · Kết nối tri thức · đọc 15 phút trước khi làm đề' })])
+      el('div', {}, [el('h2', { text: '📚 KIẾN THỨC CẦN NHỚ – CÔNG NGHỆ HỌC KÌ I' }), el('p', { text: 'Bài 1 đến Bài 5 · Kết nối tri thức · đọc 15 phút và xem sơ đồ bộ phận trước khi làm đề' })])
     ]);
     const sec = el('section', { className: 'section-card' });
-    CN_TIPS.forEach(([t, b]) => {
-      sec.append(el('div', { className: 'q-card' }, [el('p', { className: 'q-prompt', text: t }), el('p', { text: b })]));
+    CN_TIPS.forEach(([t, b], idx) => {
+      const box = el('div', { className: 'q-card' }, [el('p', { className: 'q-prompt', text: t }), el('p', { text: b })]);
+      const diag = CN_DIAGRAMS[idx];
+      if (diag) {
+        const fig = el('figure', { className: 'cn-diagram-fig' }, [
+          el('img', { src: diag.src, alt: diag.cap, loading: 'lazy' }),
+          el('figcaption', { text: diag.cap })
+        ]);
+        box.append(fig);
+      }
+      sec.append(box);
     });
     const startBtn = el('button', { type: 'button', className: 'btn btn-primary', text: 'Bắt đầu làm Đề 1 →' });
     startBtn.addEventListener('click', () => go(0));

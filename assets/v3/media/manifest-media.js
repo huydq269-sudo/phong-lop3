@@ -8,5 +8,10 @@ window.V3_MEDIA = {
   'phong-welcome': true,
   'phong-cheer': true,
   'phong-tease': true,
-  'phong-praise': true
+  'phong-praise': true,
+  'v4-dragon-defeat': true,
+  'v4-math-defeat': true,
+  'v4-letter-defeat': true,
+  'v4-robot-defeat': true,
+  'v4-electric-defeat': true
 };

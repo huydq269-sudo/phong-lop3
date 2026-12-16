@@ -493,9 +493,9 @@ function renderSectionBoss(section, header) {
   let boss = ioeBossCache && ioeBossCache.sectionId === section.id ? ioeBossCache.boss : null;
   if (!boss) {
     boss = window.HubV2.createBossArena({
-      bossKey: "boss-dragon", bossName: "🐉 Rồng Từ Vựng",
+      bossKey: "boss-dragon", monsterKey: "dragon", bossName: "Rồng Từ Vựng",
       bossSub: "Bấm “Chấm điểm phần này”, đúng từ 80% số câu để hạ gục Rồng!",
-      fallbackImg: "assets/v3/img/boss-dragon.webp"
+      fallbackImg: "assets/v4/monsters/dragon-healthy.png"
     });
     boss.el.id = "section-boss";
     document.getElementById("section-boss")?.remove();
@@ -2519,9 +2519,9 @@ function renderMockExamView() {
   container.replaceChildren();
   if (window.HubV2) {
     const boss = window.HubV2.createBossArena({
-      bossKey: "boss-dragon", bossName: "🐉 Boss Rồng Từ Vựng",
+      bossKey: "boss-dragon", monsterKey: "dragon", bossName: "Boss Rồng Từ Vựng",
       bossSub: "Đạt ít nhất 80% tổng số câu để hạ gục Rồng Từ Vựng!",
-      fallbackImg: "assets/v3/img/boss-dragon.webp", hearts: 5
+      fallbackImg: "assets/v4/monsters/dragon-healthy.png", hearts: 5
     });
     container.appendChild(boss.el);
     if (submitted) {

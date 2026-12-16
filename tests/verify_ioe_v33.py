@@ -13,6 +13,9 @@ import os, sys
 CHROME = os.environ.get("CHROME_PATH") or ("C:/Program Files/Google/Chrome/Application/chrome.exe" if sys.platform == "win32" else "/usr/bin/google-chrome")
 DRAFT = "ioe_grade3_mock_draft_v33"
 
+class LocalServer(ThreadingHTTPServer):
+    request_queue_size = 64
+
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -183,7 +186,7 @@ def verify_draft_handoff(context, page, url):
 
 
 def main():
-    with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=ROOT)) as server:
+    with LocalServer(("127.0.0.1", 0), partial(QuietHandler, directory=ROOT)) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         url = f"http://127.0.0.1:{server.server_port}/ioe.html"
         with sync_playwright() as p:

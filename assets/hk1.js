@@ -1776,9 +1776,10 @@
         const isMath = subj === 'toan';
         const boss = window.HubV2.createBossArena({
           bossKey: isMath ? 'boss-slime' : 'boss-robot',
-          bossName: isMath ? '🟣 Quái Vật Mực Tím (Boss Toán)' : '🤖 Robot Chính Tả (Boss Tiếng Việt)',
+          monsterKey: isMath ? 'math' : 'letter',
+          bossName: isMath ? 'Quái Số Học (Boss Toán)' : 'Quái Chữ Cái (Boss Tiếng Việt)',
           bossSub: 'Nộp bài đạt >= 8,0 điểm để hạ gục Boss!',
-          fallbackImg: isMath ? 'assets/v3/img/boss-slime.webp' : 'assets/v3/img/boss-robot.webp'
+          fallbackImg: isMath ? 'assets/v4/monsters/math-healthy.png' : 'assets/v4/monsters/letter-healthy.png'
         });
         nodes.push(boss.el);
         if (isSubmitted && gradeInfo) {

@@ -81,6 +81,9 @@
     }
 
     .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       background: linear-gradient(135deg, #1D5DC7, #2B87E8);
       color: #FFFFFF;
       font-family: var(--font-display);
@@ -89,6 +92,28 @@
       padding: 4px 10px;
       border-radius: 10px;
       white-space: nowrap;
+    }
+
+    .cn-diagram-fig {
+      margin: 12px 0 2px;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: #FFFFFF;
+      text-align: center;
+    }
+    .cn-diagram-fig img {
+      display: block;
+      width: min(100%, 620px);
+      height: auto;
+      margin: 0 auto;
+      border-radius: 10px;
+    }
+    .cn-diagram-fig figcaption {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
     }
 
     .brand h1 {

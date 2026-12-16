@@ -1035,11 +1035,12 @@
 }
 
 .hub-v3-boss-avatar {
-  width: 98px;
-  height: 98px;
+  width: 104px;
+  height: 104px;
   border-radius: 18px;
-  background: rgba(15, 23, 42, 0.65);
+  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.24) 0%, rgba(15, 23, 42, 0.72) 78%);
   border: 2.5px solid #FACC15;
+  padding: 5px;
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -1051,17 +1052,38 @@
 .hub-v3-boss-avatar img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .hub-v3-boss-avatar img.boss-idle {
   animation: hubBossFloat 2.4s ease-in-out infinite;
 }
 
+.hub-v3-boss-avatar[data-state="hit"] img {
+  animation: hubBossHitFlash 0.45s ease;
+}
+
+.hub-v3-boss-avatar[data-state="defeat"] img,
 .hub-v3-boss-arena.defeated .hub-v3-boss-avatar img,
 .hub-v3-boss-arena.defeated .hub-v3-boss-avatar video {
-  filter: grayscale(0.55);
-  opacity: 0.72;
+  animation: none;
+  transform: rotate(-6deg) translateY(3px) scale(0.95);
+  filter: saturate(0.82);
+  opacity: 0.92;
+}
+
+@keyframes hubBossHitFlash {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  35% { transform: translateX(-5px) rotate(-6deg) scale(1.06); filter: brightness(1.28) drop-shadow(0 0 10px #FCA5A5); }
+  70% { transform: translateX(4px) rotate(4deg) scale(0.96); }
+}
+
+.hub-brand-ico {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  vertical-align: middle;
+  flex-shrink: 0;
 }
 
 @keyframes hubBossFloat {

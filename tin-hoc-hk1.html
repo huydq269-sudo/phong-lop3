@@ -4,20 +4,20 @@
 <link rel="icon" href="assets/v3/img/icon-192.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#3B82F6">
-<link rel="stylesheet" href="assets/core.css?v=3.7.6">
+<link rel="stylesheet" href="assets/core.css?v=4.0.0">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#ecf5ff;color:#183152;font:17px/1.5 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:16px}header,section{background:white;border:1px solid #bcd7ee;border-radius:14px;padding:14px;margin:10px 0}header{position:sticky;top:0;z-index:2}h1,h2,p{margin:0 0 8px}h1{font-size:1.45rem}h2{font-size:1.15rem}button,select,input{font:inherit;color:inherit;border:1px solid #869ebc;border-radius:7px;background:white;padding:7px;max-width:100%}button{cursor:pointer}button.primary{background:#174f9e;color:#fff}input[type=text]{width:min(100%,420px)}label{display:block;margin:4px 0}.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:4px}.choices label{background:#eff6ff;border-radius:8px;padding:4px 9px}.correct{color:#176344}.wrong{color:#993421}.guide{background:#fff6da;padding:8px;border-radius:8px;margin:8px 0 0}#timer{font-variant-numeric:tabular-nums;font-weight:bold}a{color:#16478c}
 .hub-v2-ribbon~main header{position:relative;top:auto}
-.tin-brand{display:flex;align-items:center;gap:10px;margin-bottom:8px}.tin-brand h1{margin:0;font-size:1.25rem;line-height:1.15}.tin-brand .tin-sub{margin:0;font-size:.8rem;font-weight:600;color:#5b7390}.tin-badge{background:linear-gradient(135deg,#6D28D9,#8B5CF6);color:#fff;font-weight:800;font-size:.85rem;padding:5px 11px;border-radius:10px;white-space:nowrap}#tin-boss{margin:10px 0}
+.tin-brand{display:flex;align-items:center;gap:10px;margin-bottom:8px}.tin-brand h1{margin:0;font-size:1.25rem;line-height:1.15}.tin-brand .tin-sub{margin:0;font-size:.8rem;font-weight:600;color:#5b7390}.tin-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#6D28D9,#8B5CF6);color:#fff;font-weight:800;font-size:.85rem;padding:4px 11px;border-radius:10px;white-space:nowrap}#tin-boss{margin:10px 0}
 </style>
 <body><main>
-<header><div class="tin-brand"><span class="tin-badge">💻 TIN HỌC</span><div><h1>Tin học lớp 3</h1><p class="tin-sub">Cuối học kì 1 · 6 đề</p></div></div>
+<header><div class="tin-brand"><span class="tin-badge"><img class="hub-brand-ico" src="assets/v4/icons/tin-hoc.png" alt=""> TIN HỌC</span><div><h1>Tin học lớp 3</h1><p class="tin-sub">Cuối học kì 1 · 6 đề</p></div></div>
 <p>Đề tự luyện theo Kết nối tri thức. Đề 1–3 có tự luận; Đề 4–6 gồm 20 câu trắc nghiệm. Thời gian 35 phút.</p>
 <div class="tools"><label>Chọn đề <select id="pick"><option value="0">Đề 1</option><option value="1">Đề 2</option><option value="2">Đề 3</option></select></label>
 <button id="clock">Bắt đầu</button><span id="timer" aria-label="Thời gian còn lại"></span>
 <button id="parent">Chế độ Bố Mẹ</button><button id="report">Báo cáo Bố Mẹ</button></div></header>
 <div id="result" role="status"></div><form id="paper"></form><button class="primary" id="submit">Nộp bài</button>
-</main><script src="assets/v3/media/manifest-media.js?v=3.7.6"></script><script src="assets/core.js?v=3.7.6"></script><script src="assets/mastery.js?v=3.7.6"></script><script src="tin-hoc-data.js?v=3.7.6"></script>
+</main><script src="assets/v3/media/manifest-media.js?v=4.0.0"></script><script src="assets/core.js?v=4.0.0"></script><script src="assets/mastery.js?v=4.0.0"></script><script src="tin-hoc-data.js?v=4.0.0"></script>
 <script>
 "use strict";
 const key="phong_hk1_exams_v1", pick=document.querySelector("#pick"), paper=document.querySelector("#paper");
@@ -129,7 +129,7 @@ function tinBoss(e){
  let boss=tinBossCache&&tinBossCache.idx===idx?tinBossCache.boss:null;
  if(!boss){
   document.querySelector("#tin-boss")?.remove();
-  boss=HubV2.createBossArena({bossKey:"boss-robot",bossName:"👾 Robot Lỗi Máy (Boss Tin học)",bossSub:"Nộp bài đạt từ 8 điểm để hạ gục Boss!",fallbackImg:"assets/v3/img/boss-robot.webp"});
+  boss=HubV2.createBossArena({bossKey:"boss-robot",monsterKey:"robot",bossName:"Robot Lỗi Máy (Boss Tin học)",bossSub:"Nộp bài đạt từ 8 điểm để hạ gục Boss!",fallbackImg:"assets/v4/monsters/robot-healthy.png"});
   boss.el.id="tin-boss";result.before(boss.el);tinBossCache={idx,boss};
  }
  const just=tinJustSubmitted;tinJustSubmitted=false;

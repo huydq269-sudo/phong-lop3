@@ -12,11 +12,11 @@
   const PHONG_WHITELIST = [HUB_KEY, LEGACY_KEYS.ioe, LEGACY_KEYS.mock, LEGACY_KEYS.hk1, LEGACY_KEYS.typing, LEGACY_KEYS.srs];
 
   const RANKS = [
-    { name: 'Tân Binh', min: 0, ring: '#94A3B8', badge: '🌱', img: 'assets/v3/img/rank-1.webp' },
-    { name: 'Tay Đua Nhí', min: 100, ring: '#38BDF8', badge: '🏎️', img: 'assets/v3/img/rank-2.webp' },
-    { name: 'Chiến Binh Lớp 3', min: 300, ring: '#A78BFA', badge: '⚔️', img: 'assets/v3/img/rank-3.webp' },
-    { name: 'Siêu Nhân Tri Thức', min: 600, ring: '#FBBF24', badge: '⚡', img: 'assets/v3/img/rank-4.webp' },
-    { name: 'Trùm Cuối Vũ Trụ', min: 1000, ring: '#F43F5E', badge: '👑', img: 'assets/v3/img/rank-5.webp' }
+    { name: 'Tân Binh', min: 0, ring: '#94A3B8', badge: '🌱', img: 'assets/v4/badges/rank-1.png' },
+    { name: 'Tay Đua Nhí', min: 100, ring: '#38BDF8', badge: '🏎️', img: 'assets/v4/badges/rank-2.png' },
+    { name: 'Chiến Binh Lớp 3', min: 300, ring: '#A78BFA', badge: '⚔️', img: 'assets/v4/badges/rank-3.png' },
+    { name: 'Siêu Nhân Tri Thức', min: 600, ring: '#FBBF24', badge: '⚡', img: 'assets/v4/badges/rank-4.png' },
+    { name: 'Trùm Cuối Vũ Trụ', min: 1000, ring: '#F43F5E', badge: '👑', img: 'assets/v4/badges/rank-5.png' }
   ];
 
   const AVATARS_CATALOG = [
@@ -291,7 +291,7 @@
     return Boolean(window.V3_MEDIA && window.V3_MEDIA[key] === true);
   }
 
-  function showCutscenePopup({ mediaKey, fallbackImg, fallbackCarId, title, subtitle, badgeText }) {
+  function showCutscenePopup({ mediaKey, videoSrc, fallbackImg, fallbackCarId, title, subtitle, badgeText }) {
     let backdrop = document.getElementById('hub-v3-cutscene-backdrop');
     if (backdrop) backdrop.remove();
 
@@ -318,16 +318,24 @@
 
     const stage = document.createElement('div');
     stage.className = 'hub-v3-cutscene-stage';
-    if (mediaKey && mediaAvailable(mediaKey)) {
+    const resolvedSrc = videoSrc || (mediaKey && mediaAvailable(mediaKey) ? `assets/v3/media/${mediaKey}.mp4` : '');
+    if (resolvedSrc) {
       const vid = document.createElement('video');
-      vid.src = `assets/v3/media/${mediaKey}.mp4`;
+      vid.preload = 'none';
+      vid.src = resolvedSrc;
+      if (fallbackImg) vid.poster = fallbackImg;
       vid.autoplay = true;
       vid.playsInline = true;
       vid.controls = true;
+      vid.volume = 0.35;
       vid.onerror = () => {
         stage.replaceChildren(buildFallbackVisual(fallbackImg, fallbackCarId));
       };
       stage.appendChild(vid);
+      vid.play().catch(() => {
+        vid.muted = true;
+        vid.play().catch(() => {});
+      });
     } else {
       stage.appendChild(buildFallbackVisual(fallbackImg, fallbackCarId));
     }
@@ -678,9 +686,9 @@
 
     const d = hubState.daily;
     const missions = [
-      { icon: 'assets/v3/img/nav-ioe.webp', title: 'Làm đúng 10 câu IOE Tiếng Anh', cur: Math.min(10, d.ioeCorrect), target: 10, bonus: '+15 Xu', done: d.claimed.ioe_10, go: [{ href: 'ioe.html', label: 'Làm luôn' }] },
-      { icon: 'assets/v3/img/nav-typing.webp', title: 'Hoàn thành 1 bài Gõ 10 ngón / Từ yếu', cur: Math.min(1, d.typingDone), target: 1, bonus: '+15 Xu', done: d.claimed.typing_1, go: [{ href: 'b_t_p_l_i_luy_n_g_10_ng_n.html', label: 'Làm luôn' }] },
-      { icon: 'assets/v3/img/nav-hk1.webp', title: 'Nộp 1 đề Toán hoặc Tiếng Việt HK1', cur: Math.min(1, d.hk1Done), target: 1, bonus: '+20 Xu', done: d.claimed.hk1_1, go: [{ href: 'toan.html', label: '📐 Toán' }, { href: 'tieng-viet.html', label: '📘 Tiếng Việt' }] }
+      { icon: 'assets/v4/icons/ioe.png', title: 'Làm đúng 10 câu IOE Tiếng Anh', cur: Math.min(10, d.ioeCorrect), target: 10, bonus: '+15 Xu', done: d.claimed.ioe_10, go: [{ href: 'ioe.html', label: 'Làm luôn' }] },
+      { icon: 'assets/v4/icons/typing.png', title: 'Hoàn thành 1 bài Gõ 10 ngón / Từ yếu', cur: Math.min(1, d.typingDone), target: 1, bonus: '+15 Xu', done: d.claimed.typing_1, go: [{ href: 'b_t_p_l_i_luy_n_g_10_ng_n.html', label: 'Làm luôn' }] },
+      { icon: 'assets/v4/icons/toan.png', title: 'Nộp 1 đề Toán hoặc Tiếng Việt HK1', cur: Math.min(1, d.hk1Done), target: 1, bonus: '+20 Xu', done: d.claimed.hk1_1, go: [{ href: 'toan.html', label: 'Toán' }, { href: 'tieng-viet.html', label: 'Tiếng Việt' }] }
     ];
     const currentPage = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
 
@@ -1133,38 +1141,93 @@
     'boss-robot': 'assets/v3/img/bg-arena-robot.webp'
   };
 
-  function createBossArena({ bossKey, bossName, bossSub, fallbackImg, hearts }) {
+  const MONSTER_PACK = {
+    dragon: {
+      healthy: 'assets/v4/monsters/dragon-healthy.png',
+      hit: 'assets/v4/monsters/dragon-hit.png',
+      defeat: 'assets/v4/monsters/dragon-defeat.png',
+      video: 'assets/v4/monsters/dragon-defeat.mp4',
+      mediaKey: 'v4-dragon-defeat',
+      bg: 'assets/v3/img/bg-arena-dragon.webp'
+    },
+    math: {
+      healthy: 'assets/v4/monsters/math-healthy.png',
+      hit: 'assets/v4/monsters/math-hit.png',
+      defeat: 'assets/v4/monsters/math-defeat.png',
+      video: 'assets/v4/monsters/math-defeat.mp4',
+      mediaKey: 'v4-math-defeat',
+      bg: 'assets/v3/img/bg-arena-slime.webp'
+    },
+    letter: {
+      healthy: 'assets/v4/monsters/letter-healthy.png',
+      hit: 'assets/v4/monsters/letter-hit.png',
+      defeat: 'assets/v4/monsters/letter-defeat.png',
+      video: 'assets/v4/monsters/letter-defeat.mp4',
+      mediaKey: 'v4-letter-defeat',
+      bg: 'assets/v3/img/bg-arena-robot.webp'
+    },
+    robot: {
+      healthy: 'assets/v4/monsters/robot-healthy.png',
+      hit: 'assets/v4/monsters/robot-hit.png',
+      defeat: 'assets/v4/monsters/robot-defeat.png',
+      video: 'assets/v4/monsters/robot-defeat.mp4',
+      mediaKey: 'v4-robot-defeat',
+      bg: 'assets/v3/img/bg-arena-robot.webp'
+    },
+    electric: {
+      healthy: 'assets/v4/monsters/electric-healthy.png',
+      hit: 'assets/v4/monsters/electric-hit.png',
+      defeat: 'assets/v4/monsters/electric-defeat.png',
+      video: 'assets/v4/monsters/electric-defeat.mp4',
+      mediaKey: 'v4-electric-defeat',
+      bg: 'assets/v3/img/bg-arena-slime.webp'
+    }
+  };
+
+  function createBossArena({ bossKey, monsterKey, bossName, bossSub, fallbackImg, hearts }) {
+    const resolvedMonsterKey = monsterKey || (bossKey === 'boss-dragon' ? 'dragon' : bossKey === 'boss-robot' ? 'robot' : bossKey === 'boss-slime' ? 'math' : '');
+    const monster = MONSTER_PACK[resolvedMonsterKey] || null;
+
     const el = document.createElement('section');
     el.className = 'hub-v3-boss-arena hub-boss-bg';
-    const bgImg = ARENA_BG[bossKey];
+    const bgImg = (monster && monster.bg) || ARENA_BG[bossKey];
     if (bgImg) {
       el.style.backgroundImage = `linear-gradient(100deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.56) 55%, rgba(15, 23, 42, 0.82) 100%), url('${bgImg}')`;
     }
 
     const avBox = document.createElement('div');
     avBox.className = 'hub-v3-boss-avatar';
-    const idleKey = `${bossKey}-idle`;
-    if (mediaAvailable(idleKey)) {
-      const vid = document.createElement('video');
-      vid.src = `assets/v3/media/${idleKey}.mp4`;
-      vid.autoplay = true;
-      vid.loop = true;
-      vid.muted = true;
-      vid.playsInline = true;
-      vid.onerror = () => {
-        const img = document.createElement('img');
-        img.src = fallbackImg;
-        img.alt = bossName;
-        img.className = 'boss-idle';
-        avBox.replaceChildren(img);
+    avBox.dataset.state = 'healthy';
+    let avImg = null;
+    if (monster) {
+      avImg = document.createElement('img');
+      avImg.src = monster.healthy;
+      avImg.alt = bossName;
+      avImg.className = 'boss-idle hub-v4-monster-img';
+      avImg.onerror = () => {
+        if (fallbackImg && avImg.getAttribute('src') !== fallbackImg) avImg.src = fallbackImg;
       };
-      avBox.appendChild(vid);
+      avBox.appendChild(avImg);
     } else {
+      const idleKey = `${bossKey}-idle`;
       const img = document.createElement('img');
       img.src = fallbackImg;
       img.alt = bossName;
       img.className = 'boss-idle';
-      avBox.appendChild(img);
+      avImg = img;
+      if (mediaAvailable(idleKey)) {
+        const vid = document.createElement('video');
+        vid.preload = 'none';
+        vid.src = `assets/v3/media/${idleKey}.mp4`;
+        vid.autoplay = true;
+        vid.loop = true;
+        vid.muted = true;
+        vid.playsInline = true;
+        vid.onerror = () => avBox.replaceChildren(img);
+        avBox.appendChild(vid);
+      } else {
+        avBox.appendChild(img);
+      }
     }
 
     const info = document.createElement('div');
@@ -1205,6 +1268,7 @@
     info.append(top, sub, track);
     el.append(avBox, info);
 
+    let hitTimer = null;
     function setProgress({ hpPercent, heartsLeft, damageText, critical }) {
       const clamped = Math.max(0, Math.min(100, Math.round(hpPercent)));
       if (window.gsap) {
@@ -1220,6 +1284,29 @@
       fill.classList.toggle('crit', clamped <= 30);
       hpText.textContent = `${clamped}% HP`;
       el.classList.toggle('defeated', clamped === 0);
+
+      if (monster && avImg) {
+        clearTimeout(hitTimer);
+        if (clamped === 0) {
+          avImg.src = monster.defeat;
+          avBox.dataset.state = 'defeat';
+        } else if (damageText) {
+          avImg.src = monster.hit;
+          avBox.dataset.state = 'hit';
+          hitTimer = setTimeout(() => {
+            if (!el.classList.contains('defeated')) {
+              const settleHit = clamped <= 60;
+              avImg.src = settleHit ? monster.hit : monster.healthy;
+              avBox.dataset.state = settleHit ? 'hit' : 'healthy';
+            }
+          }, 950);
+        } else {
+          const bruised = clamped <= 60;
+          avImg.src = bruised ? monster.hit : monster.healthy;
+          avBox.dataset.state = bruised ? 'hit' : 'healthy';
+        }
+      }
+
       if (typeof heartsLeft === 'number') {
         const lost = Math.max(0, (hearts || 5) - heartsLeft);
         heartsSpan.textContent = '❤️'.repeat(Math.max(0, heartsLeft)) + '🤍'.repeat(lost);
@@ -1243,11 +1330,13 @@
 
     function triggerDefeat({ title, subtitle, badgeText }) {
       setProgress({ hpPercent: 0, damageText: '-100% K.O!', critical: true });
+      const hasV4Vid = monster && mediaAvailable(monster.mediaKey);
       showCutscenePopup({
-        mediaKey: 'boss-defeat',
-        fallbackImg,
+        mediaKey: monster ? null : 'boss-defeat',
+        videoSrc: hasV4Vid ? monster.video : null,
+        fallbackImg: (monster && monster.defeat) || fallbackImg,
         title: title || `🎉 Đã Hạ Gục ${bossName}!`,
-        subtitle: subtitle || 'Chiến thắng vang dội! Boss đã nổ tung thành mưa Xu vàng!',
+        subtitle: subtitle || 'Chiến thắng vang dội! Boss đã bị hạ gục hoàn toàn!',
         badgeText: badgeText || '💥 HẠ GỤC BOSS THÀNH CÔNG'
       });
     }
@@ -1448,12 +1537,12 @@
   function buildNavMarkup(activePage, compact) {
     const pages = [
       { id: 'home', href: 'index.html', emoji: '🏠', label: 'Trang chủ', iconOnly: true },
-      { id: 'ioe', href: 'ioe.html', icon: 'assets/v3/img/nav-ioe.webp', label: 'IOE' },
-      { id: 'toan', href: 'toan.html', emoji: '📐', label: 'Toán' },
-      { id: 'tv', href: 'tieng-viet.html', emoji: '📘', label: 'Tiếng Việt' },
-      { id: 'tin', href: 'tin-hoc-hk1.html', emoji: '💻', label: 'Tin học' },
-      { id: 'cn', href: 'cong-nghe.html', emoji: '🔧', label: 'Công nghệ' },
-      { id: 'typing', href: 'b_t_p_l_i_luy_n_g_10_ng_n.html', icon: 'assets/v3/img/nav-typing.webp', label: 'Gõ 10 ngón' }
+      { id: 'ioe', href: 'ioe.html', icon: 'assets/v4/icons/ioe.png', label: 'IOE' },
+      { id: 'toan', href: 'toan.html', icon: 'assets/v4/icons/toan.png', label: 'Toán' },
+      { id: 'tv', href: 'tieng-viet.html', icon: 'assets/v4/icons/tieng-viet.png', label: 'Tiếng Việt' },
+      { id: 'tin', href: 'tin-hoc-hk1.html', icon: 'assets/v4/icons/tin-hoc.png', label: 'Tin học' },
+      { id: 'cn', href: 'cong-nghe.html', icon: 'assets/v4/icons/cong-nghe.png', label: 'Công nghệ' },
+      { id: 'typing', href: 'b_t_p_l_i_luy_n_g_10_ng_n.html', icon: 'assets/v4/icons/typing.png', label: 'Gõ 10 ngón' }
     ];
 
     const nav = document.createElement('nav');
@@ -1696,6 +1785,7 @@
       quoteEl.textContent = cfg.quote;
       if (mediaAvailable(cfg.mediaKey)) {
         const vid = document.createElement('video');
+        vid.preload = 'none';
         vid.src = `assets/v3/media/${cfg.mediaKey}.mp4`;
         vid.poster = 'assets/v3/img/phong-welcome-chibi.webp';
         vid.controls = true;
