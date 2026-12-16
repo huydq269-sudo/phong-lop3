@@ -25,6 +25,31 @@
   let timerId = null;
   let bossCache = null;
   let justHit = false;
+  let activeDuel = null;
+  let duelStartedAt = Date.now();
+  let examOpenedAt = Date.now();
+
+  function applyDuelFromHash() {
+    if (!window.DuelCard || typeof window.DuelCard.parseDuelFromHash !== 'function') return false;
+    const d = window.DuelCard.parseDuelFromHash('cn');
+    if (!d) return false;
+    const targetIdx = Math.round(Number(d.examId)) - 1;
+    if (!Number.isFinite(targetIdx) || targetIdx < 0 || targetIdx >= CN.length) return false;
+    view = targetIdx;
+    activeDuel = d;
+    duelStartedAt = Date.now();
+    examOpenedAt = Date.now();
+    return true;
+  }
+
+  function getCnScoreTuple(i, e) {
+    const done = essayDone(i, e);
+    return {
+      score: done ? total(i, e) : mcqScore(i, e),
+      maxScore: done ? 10 : 7,
+      sec: e.elapsed > 0 ? e.elapsed : Math.max(1, Math.min(2100, Math.round((Date.now() - examOpenedAt) / 1000)))
+    };
+  }
 
   function entry(i) {
     const e = archive[i] || (archive[i] = { answers: {}, essay: {} });
@@ -221,6 +246,18 @@
       el('p', { text: 'Môn: Công nghệ – Lớp 3 · Kết nối tri thức · Năm học 2026 – 2027 · 35 phút' })
     ]), acts);
     nodes.push(head);
+    if (window.DuelCard && activeDuel && Number(activeDuel.examId) === i + 1) {
+      const tuple = getCnScoreTuple(i, e);
+      nodes.push(window.DuelCard.createDuelBanner({
+        ghost: activeDuel,
+        startedAt: duelStartedAt,
+        submitted: !!e.submitted,
+        myScore: e.submitted ? tuple.score : 0,
+        myMaxScore: tuple.maxScore,
+        mySec: tuple.sec,
+        onDismiss: () => { activeDuel = null; }
+      }));
+    }
     const b = bossNode(i, e);
     if (b) nodes.push(b);
 
@@ -236,6 +273,22 @@
         el('div', { className: 'grade-score-main', text: done ? `Kết quả: ${total(i, e)} / 10 điểm (trắc nghiệm ${m}/7, tự luận ${essayScore(e)}/3)` : `Trắc nghiệm: ${m} / 7 điểm` }),
         el('div', { className: 'grade-score-sub', text: done ? 'Bố mẹ đã chấm xong phần tự luận.' : 'Bố mẹ đọc đáp án mẫu rồi bấm Đạt / Chưa đạt ở 3 câu tự luận bên dưới để ra điểm cuối.' })
       ]));
+      if (window.DuelCard && typeof window.DuelCard.createPostSubmitActions === 'function') {
+        const tuple = getCnScoreTuple(i, e);
+        const duelOutcome = activeDuel && Number(activeDuel.examId) === i + 1
+          ? window.DuelCard.evaluateOutcome(activeDuel, tuple.score, tuple.maxScore, tuple.sec)
+          : null;
+        box.append(window.DuelCard.createPostSubmitActions({
+          subj: 'cn',
+          examId: i + 1,
+          examLabel: ex.title,
+          score: tuple.score,
+          maxScore: tuple.maxScore,
+          sec: tuple.sec,
+          bossDefeated: done && total(i, e) >= 8,
+          duelOutcome
+        }));
+      }
       nodes.push(box);
     }
 
@@ -309,6 +362,8 @@
   function go(v) {
     stopTimer();
     view = v;
+    examOpenedAt = Date.now();
+    if (activeDuel && Number(activeDuel.examId) !== Number(v) + 1) activeDuel = null;
     save();
     document.getElementById('sidebar').classList.remove('open');
     render();
@@ -422,5 +477,12 @@
 
   // Cho phép kiểm thử gọi lại
   window.CNPage = { mcq, entry, go, render };
+  applyDuelFromHash();
+  window.addEventListener('hashchange', () => {
+    if (applyDuelFromHash()) {
+      save();
+      render();
+    }
+  });
   render();
 })();

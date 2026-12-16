@@ -16,8 +16,8 @@
 <div class="tools"><label>Chọn đề <select id="pick"><option value="0">Đề 1</option><option value="1">Đề 2</option><option value="2">Đề 3</option></select></label>
 <button id="clock">Bắt đầu</button><span id="timer" aria-label="Thời gian còn lại"></span>
 <button id="parent">Chế độ Bố Mẹ</button><button id="report">Báo cáo Bố Mẹ</button></div></header>
-<div id="result" role="status"></div><form id="paper"></form><button class="primary" id="submit">Nộp bài</button>
-</main><script src="assets/v3/media/manifest-media.js?v=4.0.0"></script><script src="assets/vendor/zzfx.min.js?v=4.0.0"></script><script src="assets/vendor/confetti.min.js?v=4.0.0"></script><script src="assets/core.js?v=4.0.0"></script><script src="assets/sfx.js?v=4.0.0"></script><script src="assets/mastery.js?v=4.0.0"></script><script src="tin-hoc-data.js?v=4.0.0"></script>
+<div id="result" role="status"></div><div id="tin-post-actions"></div><form id="paper"></form><button class="primary" id="submit">Nộp bài</button>
+</main><script src="assets/v3/media/manifest-media.js?v=4.0.0"></script><script src="assets/vendor/zzfx.min.js?v=4.0.0"></script><script src="assets/vendor/confetti.min.js?v=4.0.0"></script><script src="assets/vendor/lz-string.min.js?v=4.0.0"></script><script src="assets/vendor/qrcode.min.js?v=4.0.0"></script><script src="assets/core.js?v=4.0.0"></script><script src="assets/sfx.js?v=4.0.0"></script><script src="assets/mastery.js?v=4.0.0"></script><script src="assets/duel-card.js?v=4.0.0"></script><script src="tin-hoc-data.js?v=4.0.0"></script>
 <script>
 "use strict";
 const key="phong_hk1_exams_v1", pick=document.querySelector("#pick"), paper=document.querySelector("#paper");
@@ -117,13 +117,39 @@ function draw(){
  }
  result.textContent=e.submitted?"Kết quả: "+e.score+"/10 điểm":"";
  tinBoss(e);
+ tinDuelUi(e);
  const submit=document.querySelector("#submit");
  submit.textContent=e.submitted?"Làm lại đề":"Nộp bài";
  document.querySelector("#parent").textContent=parent?"Chế độ Bố Mẹ: Bật":"Chế độ Bố Mẹ";
  updateTimer();
 }
 // v3.7.6: Boss Tin học: nộp bài đạt từ 8 điểm thì hạ gục
-let tinBossCache=null, tinJustSubmitted=false;
+let tinBossCache=null, tinJustSubmitted=false, activeDuel=null, duelStartedAt=Date.now(), examOpenedAt=Date.now();
+function applyDuelFromHash(){
+ if(!window.DuelCard||typeof window.DuelCard.parseDuelFromHash!=="function")return false;
+ const d=window.DuelCard.parseDuelFromHash("tin");
+ if(!d)return false;
+ const targetIdx=Math.round(Number(d.examId))-1;
+ if(!Number.isFinite(targetIdx)||targetIdx<0||targetIdx>=TOTAL)return false;
+ idx=targetIdx;pick.value=String(idx);activeDuel=d;duelStartedAt=Date.now();examOpenedAt=Date.now();return true;
+}
+function tinSec(e){
+ const used=Math.max(0,2100-Number(e.remaining||2100));
+ return used>0?used:Math.max(1,Math.min(2100,Math.round((Date.now()-examOpenedAt)/1000)));
+}
+function tinDuelUi(e){
+ document.querySelector("#duel-ghost-banner")?.remove();
+ const actWrap=document.querySelector("#tin-post-actions");
+ actWrap.replaceChildren();
+ if(window.DuelCard&&activeDuel&&Number(activeDuel.examId)===idx+1){
+  result.before(window.DuelCard.createDuelBanner({ghost:activeDuel,startedAt:duelStartedAt,submitted:!!e.submitted,myScore:e.submitted?e.score:0,myMaxScore:10,mySec:tinSec(e),onDismiss:()=>{activeDuel=null;}}));
+ }
+ if(e.submitted&&window.DuelCard&&typeof window.DuelCard.createPostSubmitActions==="function"){
+  const sec=tinSec(e);
+  const duelOutcome=activeDuel&&Number(activeDuel.examId)===idx+1?window.DuelCard.evaluateOutcome(activeDuel,e.score,10,sec):null;
+  actWrap.append(window.DuelCard.createPostSubmitActions({subj:"tin",examId:idx+1,examLabel:extra()?extra().title:"Đề "+(idx+1),score:e.score,maxScore:10,sec,bossDefeated:e.score>=8,duelOutcome}));
+ }
+}
 function tinBoss(e){
  if(!window.HubV2||typeof HubV2.createBossArena!=="function")return;
  let boss=tinBossCache&&tinBossCache.idx===idx?tinBossCache.boss:null;
@@ -163,7 +189,7 @@ function updateTimer(){
 function pause(){if(running){updateTimer();running=false;save();updateTimer()}}
 paper.addEventListener("input",ev=>{if(/^q\d+$/.test(ev.target.name)){entry().answers[ev.target.name.slice(1)]=ev.target.value;save()}});
 paper.addEventListener("submit",ev=>ev.preventDefault());
-pick.addEventListener("change",()=>{pause();idx=Number(pick.value);save();draw()});
+pick.addEventListener("change",()=>{pause();idx=Number(pick.value);examOpenedAt=Date.now();if(activeDuel&&Number(activeDuel.examId)!==idx+1)activeDuel=null;save();draw()});
 document.querySelector("#clock").onclick=()=>{if(running)pause();else{deadline=Date.now()+entry().remaining*1000;running=true;updateTimer()}};
 setInterval(()=>{if(running){const old=entry().remaining;updateTimer();if(old!==entry().remaining)save()}},250);
 window.addEventListener("pagehide",pause);
@@ -178,5 +204,5 @@ document.querySelector("#parent").onclick=()=>{
  else HubV2.askParentMathGate("Chế độ Bố Mẹ","Mở đáp án và cách giảng.",()=>{HubV2.setParentMode(true);draw()});
 };
 document.querySelector("#report").onclick=()=>HubV2.askParentMathGate("Báo cáo Bố Mẹ","Mở báo cáo kết quả.",()=>Mastery.openParentReportModal());
-HubV2.mountNavBar('tin',{mode:'ribbon',target:document.body});draw();
+HubV2.mountNavBar('tin',{mode:'ribbon',target:document.body});applyDuelFromHash();window.addEventListener('hashchange',()=>{if(applyDuelFromHash()){save();draw();}});draw();
 </script></body></html>

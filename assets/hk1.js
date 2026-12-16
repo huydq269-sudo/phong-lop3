@@ -25,6 +25,30 @@
     let toastTimer = null;
     let pendingConfirmCb = null;
     let parentGateExpected = 56;
+    let activeDuel = null;
+    let duelStartedAt = Date.now();
+    let examOpenedAt = Date.now();
+
+    function applyDuelFromHash() {
+      if (!window.DuelCard || typeof window.DuelCard.parseDuelFromHash !== 'function') return false;
+      const d = window.DuelCard.parseDuelFromHash(LOCKED_SUBJECT || '');
+      if (!d) return false;
+      const list = DATA[d.subj] || [];
+      const targetNum = Math.round(Number(d.examId));
+      if (!Number.isFinite(targetNum) || targetNum < 1 || targetNum > list.length) return false;
+      state.subject = d.subj;
+      state.examNum[d.subj] = targetNum;
+      activeDuel = d;
+      duelStartedAt = Date.now();
+      examOpenedAt = Date.now();
+      return true;
+    }
+
+    function getHk1ElapsedSec(subj, num) {
+      const t = state.examTimers && state.examTimers[examKey(subj, num)];
+      if (t && t.elapsed > 0) return t.elapsed;
+      return Math.max(1, Math.min(2400, Math.round((Date.now() - examOpenedAt) / 1000)));
+    }
 
     function loadState() {
       try {
@@ -51,6 +75,7 @@
         const shared = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
         const next = { ...state };
         if (shared.tin) next.tin = shared.tin;
+        if (shared.cn) next.cn = shared.cn;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch (e) {
         console.warn('Could not save exams:', e);
@@ -1565,6 +1590,22 @@
         renderAll();
       });
       box.append(left, editBtn);
+      if (window.DuelCard && typeof window.DuelCard.createPostSubmitActions === 'function') {
+        const myScore = Number(gradeInfo.score10.toFixed(1));
+        const mySec = getHk1ElapsedSec(subj, exam.num);
+        const duelMatched = activeDuel && activeDuel.subj === subj && Number(activeDuel.examId) === exam.num;
+        const duelOutcome = duelMatched ? window.DuelCard.evaluateOutcome(activeDuel, myScore, 10, mySec) : null;
+        box.append(window.DuelCard.createPostSubmitActions({
+          subj,
+          examId: exam.num,
+          examLabel: exam.title,
+          score: myScore,
+          maxScore: 10,
+          sec: mySec,
+          bossDefeated: myScore >= 8.0,
+          duelOutcome
+        }));
+      }
       return box;
     }
 
@@ -1772,6 +1813,20 @@
 
       const nodes = [printHeader, headerCard];
 
+      if (window.DuelCard && activeDuel && activeDuel.subj === subj && Number(activeDuel.examId) === exam.num) {
+        const myScore = isSubmitted && gradeInfo ? Number(gradeInfo.score10.toFixed(1)) : 0;
+        const mySec = getHk1ElapsedSec(subj, exam.num);
+        nodes.push(window.DuelCard.createDuelBanner({
+          ghost: activeDuel,
+          startedAt: duelStartedAt,
+          submitted: isSubmitted && !!gradeInfo,
+          myScore,
+          myMaxScore: 10,
+          mySec,
+          onDismiss: () => { activeDuel = null; }
+        }));
+      }
+
       if (window.HubV2) {
         const isMath = subj === 'toan';
         const boss = window.HubV2.createBossArena({
@@ -1894,6 +1949,10 @@
       stopTimer();
       state.subject = subj;
       state.examNum[subj] = num;
+      examOpenedAt = Date.now();
+      if (activeDuel && (activeDuel.subj !== subj || Number(activeDuel.examId) !== num)) {
+        activeDuel = null;
+      }
       saveState();
       document.getElementById('sidebar').classList.remove('open');
       updateTimerDisplay();
@@ -2388,6 +2447,13 @@
       });
     }
 
+    applyDuelFromHash();
+    window.addEventListener('hashchange', () => {
+      if (applyDuelFromHash()) {
+        saveState();
+        renderAll();
+      }
+    });
     renderAll();
     if (Object.values(state.submitted || {}).some(Boolean)) {
       syncHk1MasterySnapshot();

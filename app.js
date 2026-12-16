@@ -21,6 +21,34 @@ const state = {
 let activeViewMode = "section";
 let wrongHunterChecked = {};
 let mockSession = null;
+let activeIoeDuel = null;
+let ioeDuelStartedAt = Date.now();
+
+function applyIoeDuelFromHash() {
+  if (!window.DuelCard || typeof window.DuelCard.parseDuelFromHash !== "function") return false;
+  const d = window.DuelCard.parseDuelFromHash("ioe");
+  if (!d) return false;
+  activeIoeDuel = d;
+  ioeDuelStartedAt = Date.now();
+  pauseMockClock();
+  stopIoeAudio();
+  if (mockSession && !mockSession.submitted) {
+    activeViewMode = "mock-exam";
+    startMockClock();
+    return true;
+  }
+  mockSession = {
+    id: Date.now() + "-" + Math.random().toString(36).slice(2),
+    items: pickMockQuestions(),
+    answers: {},
+    remainingSec: MOCK_TIME,
+    submitted: false
+  };
+  saveMockDraft(true);
+  activeViewMode = "mock-exam";
+  startMockClock();
+  return true;
+}
 let mockTimerId = null;
 let mockDeadline = null;
 let quickReview = null;
@@ -1473,6 +1501,10 @@ function init() {
 
   syncTimerUI();
   startTimerLoop();
+  applyIoeDuelFromHash();
+  window.addEventListener("hashchange", () => {
+    if (applyIoeDuelFromHash()) renderAll();
+  });
   renderAll();
 }
 
@@ -2549,6 +2581,19 @@ function renderMockExamView() {
     }
   }
 
+  if (window.DuelCard && activeIoeDuel) {
+    const usedSec = Math.max(0, Math.round(MOCK_TIME - mockSession.remainingSec));
+    container.appendChild(window.DuelCard.createDuelBanner({
+      ghost: activeIoeDuel,
+      startedAt: ioeDuelStartedAt,
+      submitted: Boolean(submitted && result),
+      myScore: submitted && result ? result.correct : 0,
+      myMaxScore: items.length,
+      mySec: usedSec,
+      onDismiss: () => { activeIoeDuel = null; }
+    }));
+  }
+
   if (submitted) {
     const { correct, total, percent } = result;
     const banner = document.createElement("div");
@@ -2556,6 +2601,20 @@ function renderMockExamView() {
     banner.className = `mock-banner ${correct * 100 >= 80 * total ? "good" : ""}`;
     banner.innerHTML = `<h3>Kết quả đã nộp</h3><p><strong>${correct}/${total} câu đúng (${percent}%)</strong></p>
       ${mockAnswered() < items.length ? "<p>Câu trống tính 0 điểm. Con có thể luyện tiếp ở bên dưới, điểm bài thi đã nộp giữ nguyên.</p>" : ""}`;
+    if (window.DuelCard && typeof window.DuelCard.createPostSubmitActions === "function") {
+      const usedSec = Math.max(1, Math.round(MOCK_TIME - mockSession.remainingSec));
+      const duelOutcome = activeIoeDuel ? window.DuelCard.evaluateOutcome(activeIoeDuel, correct, total, usedSec) : null;
+      banner.appendChild(window.DuelCard.createPostSubmitActions({
+        subj: "ioe",
+        examId: "mock",
+        examLabel: `Thi thử IOE ${total} câu`,
+        score: correct,
+        maxScore: total,
+        sec: usedSec,
+        bossDefeated: correct * 100 >= 80 * total,
+        duelOutcome
+      }));
+    }
     container.appendChild(banner);
   }
 

@@ -2274,3 +2274,322 @@
 body.hub-class-watermark::after { content: ""; position: fixed; left: 50%; top: 55%; width: min(70vw, 70vh, 520px); aspect-ratio: 1; transform: translate(-50%, -50%); background: url('v3/img/logo-3a2.webp') center / contain no-repeat; opacity: 0.07; pointer-events: none; z-index: 60; }
 @media print { body.hub-class-watermark::after { display: none; } }
 .hub-nav-pill.hub-nav-cn.active { background: linear-gradient(180deg, #FFEBD2 0%, #FDBA74 100%); border-color: #C2570C; }
+
+/* ==================== V4.1: Đấu Bóng Ma, Thẻ chiến tích & Mã chuyển máy ==================== */
+.duel-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  border: 2px solid #818CF8;
+  background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 22px rgba(30, 27, 75, 0.24);
+}
+.duel-banner.is-win {
+  border-color: #4ADE80;
+  background: linear-gradient(135deg, #064E3B 0%, #0F766E 100%);
+}
+.duel-banner.is-lose {
+  border-color: #FB923C;
+  background: linear-gradient(135deg, #7C2D12 0%, #9A3412 100%);
+}
+.duel-banner.is-draw {
+  border-color: #FBBF24;
+  background: linear-gradient(135deg, #4338CA 0%, #1D4ED8 100%);
+}
+.duel-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.duel-banner-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 2px solid #FDE047;
+  object-fit: cover;
+  background: #E0F2FE;
+  flex-shrink: 0;
+}
+.duel-banner-meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.duel-banner-title {
+  font-family: "Baloo 2", "Nunito", system-ui, sans-serif;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #FDE047;
+  line-height: 1.2;
+}
+.duel-banner-sub {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #E2E8F0;
+}
+.duel-banner-mid {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.duel-pace-label {
+  font-size: 0.83rem;
+  font-weight: 800;
+  color: #BFDBFE;
+  font-variant-numeric: tabular-nums;
+}
+.duel-progress-track {
+  height: 10px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+.duel-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38BDF8 0%, #A78BFA 100%);
+  transition: width 350ms linear;
+}
+.duel-progress-fill.ahead {
+  background: linear-gradient(90deg, #F59E0B 0%, #EF4444 100%);
+}
+.duel-outcome-pill {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+.duel-dismiss-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.duel-dismiss-btn:hover { background: rgba(255, 255, 255, 0.25); }
+
+.duel-post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  width: 100%;
+}
+.duel-act-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid #0F172A;
+  border-bottom-width: 4px;
+  font: 800 0.9rem "Baloo 2", "Nunito", system-ui, sans-serif;
+  cursor: pointer;
+  transition: transform 90ms ease;
+}
+.duel-act-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+.duel-act-btn.challenge {
+  background: linear-gradient(180deg, #FFE47A 0%, #F59E0B 100%);
+  border-color: #92400E;
+  color: #422006;
+}
+.duel-act-btn.trophy {
+  background: linear-gradient(180deg, #93C5FD 0%, #3B82F6 100%);
+  border-color: #1E40AF;
+  color: #FFFFFF;
+}
+.duel-act-btn.neutral {
+  background: #F1F5F9;
+  border-color: #94A3B8;
+  color: #1E293B;
+}
+
+.duel-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(15, 23, 42, 0.68);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+.duel-modal-card {
+  width: min(94vw, 520px);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #FFFFFF;
+  color: #0F172A;
+  border-radius: 22px;
+  border: 2px solid #93C5FD;
+  padding: 18px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+  display: grid;
+  gap: 10px;
+}
+.duel-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.duel-modal-head h3 {
+  margin: 0;
+  font-family: "Baloo 2", "Nunito", system-ui, sans-serif;
+  font-size: 1.25rem;
+  color: #1E3A8A;
+}
+.duel-modal-head p {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+  color: #475569;
+  font-weight: 700;
+}
+.duel-modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1.5px solid #CBD5E1;
+  background: #F8FAFC;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.duel-field-label {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #334155;
+}
+.duel-text-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1.5px solid #93C5FD;
+  background: #F8FAFC;
+  font: 700 0.92rem "Nunito", system-ui, sans-serif;
+  color: #0F172A;
+}
+.duel-text-input.mono {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.8rem;
+}
+.duel-qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #F8FAFC;
+  border: 1.5px dashed #94A3B8;
+}
+.duel-qr-wrap canvas {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.duel-qr-cap {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #475569;
+  text-align: center;
+}
+.duel-card-preview-wrap {
+  display: flex;
+  justify-content: center;
+  background: #0F172A;
+  padding: 10px;
+  border-radius: 16px;
+}
+.duel-card-preview {
+  max-height: 360px;
+  width: auto;
+  max-width: 100%;
+  border-radius: 12px;
+}
+.duel-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.duel-toast {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 105;
+  background: #0F172A;
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.35);
+}
+
+/* Chuyển máy LZString + QR */
+.transfer-box {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #F8FBFF;
+  border: 1.5px solid #CBE0F2;
+}
+.transfer-box h4 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: #1E3A8A;
+}
+.transfer-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 76px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #93C5FD;
+  background: #FFFFFF;
+  font: 600 0.8rem "JetBrains Mono", ui-monospace, monospace;
+  color: #0F172A;
+  resize: vertical;
+}
+.transfer-qr-notice {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #FFFBEB;
+  border: 1.5px dashed #F59E0B;
+  color: #92400E;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.transfer-err {
+  margin: 0;
+  color: #DC2626;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+@media print {
+  .duel-banner, .duel-post-actions, .duel-modal-backdrop { display: none !important; }
+}

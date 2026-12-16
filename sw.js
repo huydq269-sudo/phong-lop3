@@ -18,6 +18,7 @@ const SHELL_ASSETS = [
   './assets/core.js?v=4.0.0',
   './assets/sfx.js?v=4.0.0',
   './assets/mastery.js?v=4.0.0',
+  './assets/duel-card.js?v=4.0.0',
   './assets/hk1.js?v=4.0.0',
   './assets/v3/media/manifest-media.js?v=4.0.0',
   './config.js?v=4.0.0',
