@@ -2200,3 +2200,14 @@
 .brand-badge-tv { background: #2E9A55 !important; }
 
 .hub-backup-menu[hidden] { display: none !important; }
+
+/* Nút "Làm luôn" trong cửa sổ Nhiệm vụ hôm nay */
+.hub-mission-right { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; flex-shrink: 0; }
+.hub-mission-go-wrap { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.hub-mission-go { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px; border: 1.5px solid #C98A00; border-bottom-width: 3px; background: linear-gradient(180deg, #FFE47A 0%, #FFCA3A 100%); color: #3B2600; font: 800 0.92rem "Baloo 2", "Nunito", system-ui, sans-serif; text-decoration: none; white-space: nowrap; }
+.hub-mission-go:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.hub-mission-go:active { transform: translateY(1px); border-bottom-width: 1.5px; }
+@media (max-width: 560px) {
+  .hub-v3-mission-row { flex-wrap: wrap; }
+  .hub-mission-right { width: 100%; flex-direction: row; justify-content: space-between; align-items: center; }
+}

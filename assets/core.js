@@ -678,10 +678,11 @@
 
     const d = hubState.daily;
     const missions = [
-      { icon: 'assets/v3/img/nav-ioe.webp', title: 'Làm đúng 10 câu IOE Tiếng Anh', cur: Math.min(10, d.ioeCorrect), target: 10, bonus: '+15 Xu', done: d.claimed.ioe_10 },
-      { icon: 'assets/v3/img/nav-typing.webp', title: 'Hoàn thành 1 bài Gõ 10 ngón / Từ yếu', cur: Math.min(1, d.typingDone), target: 1, bonus: '+15 Xu', done: d.claimed.typing_1 },
-      { icon: 'assets/v3/img/nav-hk1.webp', title: 'Nộp 1 đề Toán hoặc Tiếng Việt HK1', cur: Math.min(1, d.hk1Done), target: 1, bonus: '+20 Xu', done: d.claimed.hk1_1 }
+      { icon: 'assets/v3/img/nav-ioe.webp', title: 'Làm đúng 10 câu IOE Tiếng Anh', cur: Math.min(10, d.ioeCorrect), target: 10, bonus: '+15 Xu', done: d.claimed.ioe_10, go: [{ href: 'ioe.html', label: 'Làm luôn' }] },
+      { icon: 'assets/v3/img/nav-typing.webp', title: 'Hoàn thành 1 bài Gõ 10 ngón / Từ yếu', cur: Math.min(1, d.typingDone), target: 1, bonus: '+15 Xu', done: d.claimed.typing_1, go: [{ href: 'b_t_p_l_i_luy_n_g_10_ng_n.html', label: 'Làm luôn' }] },
+      { icon: 'assets/v3/img/nav-hk1.webp', title: 'Nộp 1 đề Toán hoặc Tiếng Việt HK1', cur: Math.min(1, d.hk1Done), target: 1, bonus: '+20 Xu', done: d.claimed.hk1_1, go: [{ href: 'toan.html', label: '📐 Toán' }, { href: 'tieng-viet.html', label: '📘 Tiếng Việt' }] }
     ];
+    const currentPage = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
 
     const listWrap = document.createElement('div');
     listWrap.style.cssText = 'display:grid;gap:9px;';
@@ -698,11 +699,32 @@
             <div class="hub-mini-bar"><span style="width:${pct}%"></span></div>
           </div>
         </div>
-        <span class="hub-mission-reward ${m.done ? 'done' : ''}">
-          <img class="hub-ico-sm" src="assets/v3/img/ui-coin.webp" alt="">
-          ${m.done ? '✅ Đã nhận ' + m.bonus : 'Thưởng ' + m.bonus}
-        </span>
+        <div class="hub-mission-right">
+          <span class="hub-mission-reward ${m.done ? 'done' : ''}">
+            <img class="hub-ico-sm" src="assets/v3/img/ui-coin.webp" alt="">
+            ${m.done ? '✅ Đã nhận ' + m.bonus : 'Thưởng ' + m.bonus}
+          </span>
+        </div>
       `;
+      if (!m.done && Array.isArray(m.go)) {
+        const goWrap = document.createElement('div');
+        goWrap.className = 'hub-mission-go-wrap';
+        m.go.forEach(g => {
+          const link = document.createElement('a');
+          link.className = 'hub-mission-go';
+          link.href = g.href;
+          link.textContent = g.label + ' →';
+          // Đang ở đúng trang rồi thì chỉ cần đóng cửa sổ để bé làm tiếp
+          if (g.href.toLowerCase() === currentPage) {
+            link.addEventListener('click', e => {
+              e.preventDefault();
+              backdrop.remove();
+            });
+          }
+          goWrap.appendChild(link);
+        });
+        row.querySelector('.hub-mission-right').appendChild(goWrap);
+      }
       listWrap.appendChild(row);
     });
 
