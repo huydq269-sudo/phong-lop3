@@ -41,8 +41,18 @@
     latest.cn = archive;
     localStorage.setItem(KEY, JSON.stringify(latest));
   }
+  // v3.7.6: đảo vị trí hiển thị để đáp án đúng rải đều A–D. answer / e.answers vẫn là chỉ số gốc
+  // trong dữ liệu (bài đã lưu không bị lệch); order[j] = chỉ số gốc của phương án hiện ở vị trí j.
+  // Mỗi chuỗi là vị trí đáp án đúng của 7 câu trong một đề, xáo sẵn để không thành quy luật A-B-C-D.
+  const ANSWER_POS = ['CADBDAC', 'BDACADB', 'DBCACBD', 'ACBDBCA', 'BADCDCB', 'DCABADC'];
   function mcq(i) {
-    return CN[i].mcq.map(([prompt, a, b, c, d, letter, why]) => ({ prompt, opts: [a, b, c, d], answer: 'ABCD'.indexOf(letter), why }));
+    return CN[i].mcq.map(([prompt, a, b, c, d, letter, why], k) => {
+      const answer = 'ABCD'.indexOf(letter);
+      const answerPos = 'ABCD'.indexOf(ANSWER_POS[i % ANSWER_POS.length][k % 7]);
+      const r = (answer - answerPos + 4) % 4;
+      const order = [0, 1, 2, 3].map(j => (j + r) % 4);
+      return { prompt, opts: [a, b, c, d], answer, answerPos, order, why };
+    });
   }
   const mcqScore = (i, e) => mcq(i).filter((q, k) => e.answers[k] === q.answer).length;
   const essayScore = e => Object.values(e.essay || {}).filter(v => v === true).length;
@@ -224,11 +234,11 @@
       }
       card.append(el('p', { className: 'q-prompt', text: `Câu ${k + 1}. ${q.prompt}` }));
       const grid = el('div', { className: 'mcq-grid' });
-      q.opts.forEach((opt, j) => {
-        const btn = el('button', { type: 'button', className: 'opt-btn' + (e.answers[k] === j ? ' selected' : ''), 'data-opt': String(j), text: `${'ABCD'[j]}. ${opt}` });
+      q.order.forEach((orig, j) => {
+        const btn = el('button', { type: 'button', className: 'opt-btn' + (e.answers[k] === orig ? ' selected' : ''), 'data-opt': String(orig), text: `${'ABCD'[j]}. ${q.opts[orig]}` });
         btn.disabled = !!e.submitted;
         btn.addEventListener('click', () => {
-          e.answers[k] = e.answers[k] === j ? '' : j;
+          e.answers[k] = e.answers[k] === orig ? '' : orig;
           save();
           grid.querySelectorAll('.opt-btn').forEach(x => x.classList.toggle('selected', Number(x.dataset.opt) === e.answers[k]));
           renderSidebar();
@@ -236,7 +246,7 @@
         grid.append(btn);
       });
       card.append(grid);
-      if (e.submitted || parentMode) card.append(parentBox([`Đáp án: ${'ABCD'[q.answer]}. ${q.opts[q.answer]}`, `Vì sao: ${q.why}`]));
+      if (e.submitted || parentMode) card.append(parentBox([`Đáp án: ${'ABCD'[q.answerPos]}. ${q.opts[q.answer]}`, `Vì sao: ${q.why}`]));
       s1.append(card);
     });
     nodes.push(s1);
@@ -314,7 +324,7 @@
       const id = 'cn:' + i + ':' + k;
       if (!window.Mastery) return;
       if (e.answers[k] === q.answer) window.Mastery.recordReviewResult(id, true);
-      else window.Mastery.recordWrong({ id, subject: 'cn', sourceLabel: 'Công nghệ · ' + CN[i].title, skillTag: 'Công nghệ HK1', prompt: q.prompt, userAnswer: typeof e.answers[k] === 'number' ? q.opts[e.answers[k]] : '', correctAnswer: q.opts[q.answer], explanation: q.why, options: q.opts });
+      else window.Mastery.recordWrong({ id, subject: 'cn', sourceLabel: 'Công nghệ · ' + CN[i].title, skillTag: 'Công nghệ HK1', prompt: q.prompt, userAnswer: typeof e.answers[k] === 'number' ? q.opts[e.answers[k]] : '', correctAnswer: q.opts[q.answer], explanation: q.why, options: q.order.map(o => q.opts[o]) });
     });
     justHit = true;
     render();

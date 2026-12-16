@@ -39,7 +39,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=ROOT)
 
         # Đề 1: đúng cả 7 câu, tự luận Đạt / Đạt / Chưa đạt
         cards = p.locator(".section-card").first.locator(".q-card")
-        for k, a in enumerate(p.evaluate("CNPage.mcq(0).map(q=>q.answer)")):
+        for k, a in enumerate(p.evaluate("CNPage.mcq(0).map(q=>q.answerPos)")):
             cards.nth(k).locator(".opt-btn").nth(a).click()
         p.locator(".exam-header-actions .btn-submit").click()
         summary = p.locator("#grade-summary")
@@ -47,6 +47,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=ROOT)
         expect(p.locator("#cn-boss.defeated")).to_have_count(0)
         marks = p.locator(".cn-mark")
         expect(marks).to_have_count(3)
+        pos = p.evaluate("[0,1,2,3,4,5].flatMap(i=>CNPage.mcq(i).map(q=>q.answerPos))")
+        assert all(pos.count(x) >= 10 for x in range(4)), pos
         marks.nth(0).get_by_text("✓ Đạt 1 điểm").click()
         expect(p.locator("#cn-boss.defeated")).to_have_count(1)
         expect(p.locator("#hub-v3-cutscene-backdrop")).to_have_count(1)
@@ -62,7 +64,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=ROOT)
         # Đề 2: một câu sai, sáu câu trống
         p.locator("#exam-nav .stage-item[data-num='2']").click()
         expect(summary).to_have_count(0)
-        cards.nth(0).locator(".opt-btn").nth(1).click()
+        cards.nth(0).locator(".opt-btn").nth((p.evaluate("CNPage.mcq(1)[0].answerPos") + 1) % 4).click()
         p.locator(".exam-header-actions .btn-submit").click()
         p.locator("#confirm-ok-btn").click()
         expect(summary).to_contain_text("0 / 7")

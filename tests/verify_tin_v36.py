@@ -44,7 +44,7 @@ with ThreadingHTTPServer(("127.0.0.1",0),partial(QuietHandler,directory=ROOT)) a
   assert p.evaluate("localStorage.getItem('mo_guard')")=="untouched"
   p.set_viewport_size({"width":390,"height":844})
   assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
-  p.wait_for_function("caches.has('phong-lop3-v3.7.5')")
+  p.wait_for_function("caches.has('phong-lop3-v3.7.6')")
   c.set_offline(True)
   p.reload(wait_until="domcontentloaded")
   expect(p.locator("#result")).to_contain_text("10/10")
