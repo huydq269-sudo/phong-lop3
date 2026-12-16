@@ -13,6 +13,7 @@ File này gộp HISTORY.md và V3_UPGRADE_LOG.md cũ (từ V3.7.3). Bản mới 
 - V3.7.5 (16/12/2026): Công nghệ thêm Đề 3–6 luyện thêm (cùng dạng 7 trắc nghiệm + 3 tự luận, theo 5 bài HK1 Kết nối tri thức).
 - V3.7.6 (16/12/2026): Công nghệ đảo vị trí đáp án để đáp án đúng rải đều A, B, C, D (bài đã làm vẫn giữ đúng).
 - V4.0.0 (16/12/2026): Bộ đồ họa Chibi 3D V4 trong `assets/v4/` (5 Quái 3 trạng thái khỏe/bị đánh/gục 512×512 PNG nền trong suốt + clip gục MP4 ≤ 1 MB tải khi cần `preload="none"`, 6 Icon môn học 256×256 PNG, 5 Huy hiệu danh hiệu 256×256 PNG, 4 sơ đồ bộ phận Công nghệ có chú thích tiếng Việt gắn vào Kiến thức cần nhớ); giữ lời chào chung "Chào bạn!" và clip Phong chào/khen/gáy; đồng bộ cache ngoại tuyến `phong-lop3-v4.0.0`.
+- V4.1.0 (16/12/2026): Hoàn thiện bản nâng cấp "Game Juice + Ghost Duel + QR Sync + Auto-Guard": gom toàn bộ thư viện JS vào `assets/vendor/` chạy ngoại tuyến 100%; thêm công cụ `scripts/bump-version.mjs`; bổ sung hiệu ứng âm thanh ZzFX + pháo hoa `assets/sfx.js` (nút loa topbar, lưu `sfxEnabled` trong `hub_v2_state`); Đấu Bóng Ma `#duel=...` và Thẻ chiến tích PNG 720×960 (`assets/duel-card.js`) trên 5 môn thi; thu giọng `MediaRecorder` trong mục I. Đọc thành tiếng (`tieng-viet.html`); mã chuyển máy LZString + QR có điều kiện trong `assets/mastery.js` giữ cô lập `mo_*`; bộ kiểm `tests/verify_v41.py` và cache ngoại tuyến `phong-lop3-v4.1.0`.
 
 ---
 

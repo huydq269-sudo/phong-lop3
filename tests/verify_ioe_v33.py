@@ -10,7 +10,8 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 import os, sys
-CHROME = os.environ.get("CHROME_PATH") or ("C:/Program Files/Google/Chrome/Application/chrome.exe" if sys.platform == "win32" else "/usr/bin/google-chrome")
+_chrome_candidate = os.environ.get("CHROME_PATH") or ("C:/Program Files/Google/Chrome/Application/chrome.exe" if sys.platform == "win32" else "/usr/bin/google-chrome")
+CHROME = _chrome_candidate if (_chrome_candidate and Path(_chrome_candidate).exists()) else None
 DRAFT = "ioe_grade3_mock_draft_v33"
 
 class LocalServer(ThreadingHTTPServer):
