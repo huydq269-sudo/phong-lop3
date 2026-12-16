@@ -83,7 +83,8 @@
       unlockedHints: {},
       lastRankIndex: 0,
       parentMode: false,
-      welcomeSeen: false
+      welcomeSeen: false,
+      sfxEnabled: true
     };
   }
 
@@ -157,6 +158,7 @@
       if (!Array.isArray(hubState.redeemHistory)) hubState.redeemHistory = [];
       if (!hubState.unlockedHints || typeof hubState.unlockedHints !== 'object') hubState.unlockedHints = {};
       if (typeof saved.lastRankIndex !== 'number') hubState.lastRankIndex = getRankIndexFor(hubState.lifetimeCoins);
+      hubState.sfxEnabled = saved.sfxEnabled !== false;
     }
     ensureDailyCurrent();
 
@@ -255,7 +257,36 @@
     propagateProfileToLegacy();
   }
 
+  function isSfxEnabled() {
+    return hubState.sfxEnabled !== false;
+  }
+
+  function updateSfxUI() {
+    const on = isSfxEnabled();
+    document.querySelectorAll('.hub-sfx-btn').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(on));
+      btn.classList.toggle('muted', !on);
+      btn.textContent = on ? '🔊' : '🔇';
+      btn.title = on ? 'Tắt âm thanh hiệu ứng' : 'Bật âm thanh hiệu ứng';
+    });
+  }
+
+  function setSfxEnabled(val) {
+    hubState.sfxEnabled = Boolean(val);
+    saveState();
+    updateSfxUI();
+    try {
+      window.dispatchEvent(new CustomEvent('hub-sfx-change', { detail: { enabled: hubState.sfxEnabled } }));
+    } catch (_) {}
+    return hubState.sfxEnabled;
+  }
+
+  function toggleSfx() {
+    return setSfxEnabled(!isSfxEnabled());
+  }
+
   function playFanfareSound() {
+    if (!isSfxEnabled()) return;
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
@@ -291,7 +322,7 @@
     return Boolean(window.V3_MEDIA && window.V3_MEDIA[key] === true);
   }
 
-  function showCutscenePopup({ mediaKey, videoSrc, fallbackImg, fallbackCarId, title, subtitle, badgeText }) {
+  function showCutscenePopup({ mediaKey, videoSrc, fallbackImg, fallbackCarId, title, subtitle, badgeText, skipFanfare }) {
     let backdrop = document.getElementById('hub-v3-cutscene-backdrop');
     if (backdrop) backdrop.remove();
 
@@ -365,8 +396,10 @@
     card.appendChild(closeBtn);
     backdrop.appendChild(card);
     document.body.appendChild(backdrop);
-    fireConfetti();
-    playFanfareSound();
+    if (!skipFanfare) {
+      fireConfetti();
+      playFanfareSound();
+    }
   }
 
   function getCarObj(carId) {
@@ -423,6 +456,8 @@
         subtitle: `Chúc mừng bé đã đạt mốc ${hubState.lifetimeCoins} Xu tích lũy!`,
         badgeText: '⚡ THĂNG HẠNG SIÊU NHÂN'
       });
+    } else if (window.Sfx && typeof window.Sfx.coin === 'function') {
+      window.Sfx.coin();
     }
     return { added: true, coins: hubState.coins, rankedUp };
   }
@@ -1312,6 +1347,9 @@
         heartsSpan.textContent = '❤️'.repeat(Math.max(0, heartsLeft)) + '🤍'.repeat(lost);
       }
       if (damageText) {
+        if (clamped > 0 && window.Sfx && typeof window.Sfx.bossHit === 'function') {
+          window.Sfx.bossHit();
+        }
         el.classList.remove('hit');
         void el.offsetWidth;
         el.classList.add('hit');
@@ -1330,6 +1368,9 @@
 
     function triggerDefeat({ title, subtitle, badgeText }) {
       setProgress({ hpPercent: 0, damageText: '-100% K.O!', critical: true });
+      if (window.Sfx && typeof window.Sfx.bossDefeat === 'function') {
+        window.Sfx.bossDefeat();
+      }
       const hasV4Vid = monster && mediaAvailable(monster.mediaKey);
       showCutscenePopup({
         mediaKey: monster ? null : 'boss-defeat',
@@ -1337,7 +1378,8 @@
         fallbackImg: (monster && monster.defeat) || fallbackImg,
         title: title || `🎉 Đã Hạ Gục ${bossName}!`,
         subtitle: subtitle || 'Chiến thắng vang dội! Boss đã bị hạ gục hoàn toàn!',
-        badgeText: badgeText || '💥 HẠ GỤC BOSS THÀNH CÔNG'
+        badgeText: badgeText || '💥 HẠ GỤC BOSS THÀNH CÔNG',
+        skipFanfare: true
       });
     }
 
@@ -1646,6 +1688,20 @@
     // Trang nào đã có mục Sao lưu trong menu Bố mẹ thì không lặp lại nút Sao lưu ở thanh trên
     const pageHasBackup = Boolean(document.getElementById('export-json-btn'));
 
+    const sfxBtn = document.createElement('button');
+    sfxBtn.type = 'button';
+    sfxBtn.className = 'hub-sfx-btn' + (isSfxEnabled() ? '' : ' muted');
+    sfxBtn.setAttribute('aria-label', 'Bật hoặc tắt âm thanh hiệu ứng');
+    sfxBtn.setAttribute('aria-pressed', String(isSfxEnabled()));
+    sfxBtn.textContent = isSfxEnabled() ? '🔊' : '🔇';
+    sfxBtn.title = isSfxEnabled() ? 'Tắt âm thanh hiệu ứng' : 'Bật âm thanh hiệu ứng';
+    sfxBtn.addEventListener('click', () => {
+      const next = toggleSfx();
+      if (next && window.Sfx && typeof window.Sfx.keyClick === 'function') {
+        window.Sfx.keyClick();
+      }
+    });
+
     if (!compact) {
       const srsBtn = document.createElement('button');
       srsBtn.type = 'button';
@@ -1658,9 +1714,9 @@
           window.Mastery.openMistakeBookModal({ filter: 'due' });
         }
       });
-      right.append(srsBtn, profBtn, coins, shopBtn);
+      right.append(srsBtn, profBtn, coins, shopBtn, sfxBtn);
     } else {
-      right.append(profBtn, coins, shopBtn);
+      right.append(profBtn, coins, shopBtn, sfxBtn);
     }
     if (!pageHasBackup) right.append(wrap);
 
@@ -2096,6 +2152,9 @@
     mountNavBar,
     openWelcomeModal,
     showScoreReaction,
-    showToast
+    showToast,
+    isSfxEnabled,
+    setSfxEnabled,
+    toggleSfx
   };
 })();

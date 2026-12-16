@@ -1775,6 +1775,10 @@ function gradeAndSyncSections(sections) {
   if (maxCombo >= 3 && window.HubV2) {
     window.HubV2.showCombo(maxCombo);
   }
+  if (window.Sfx) {
+    if (gradedCorrect > 0) window.Sfx.correct(Math.max(1, maxCombo));
+    else if (gradedTotal > 0) window.Sfx.wrong();
+  }
   if (gradedTotal >= 5 && window.HubV2 && typeof window.HubV2.showScoreReaction === "function") {
     window.HubV2.showScoreReaction(Number(((gradedCorrect / gradedTotal) * 10).toFixed(1)));
   }
@@ -2232,6 +2236,10 @@ function renderQuickReview() {
     }
     quickReview.checked.add(item.key);
     const isOk = isQuestionCorrectWithMap(item.section, item.q, quickReview.answers);
+    if (window.Sfx) {
+      if (isOk) window.Sfx.correct(quickReview.correct + 1);
+      else window.Sfx.wrong();
+    }
     window.Mastery?.recordReviewResult("en:" + item.key, isOk);
     if (isOk) {
       quickReview.correct++;

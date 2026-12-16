@@ -224,6 +224,33 @@
   background: #EFF7FF;
 }
 
+.hub-sfx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1.5px solid #9ECAE8;
+  border-bottom-width: 2.5px;
+  background: #FFFFFF;
+  color: #1A3550;
+  font-size: 0.9rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.hub-sfx-btn:hover {
+  background: #EFF7FF;
+}
+
+.hub-sfx-btn.muted {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #64748B;
+}
+
 .hub-backup-menu {
   position: absolute;
   right: 0;
@@ -299,6 +326,12 @@
   padding: 0 7px;
   height: 29px;
   font-size: 0.72rem;
+}
+.hub-v2-inline .hub-sfx-btn {
+  width: 29px;
+  height: 29px;
+  font-size: 0.78rem;
+  border-bottom-width: 2px;
 }
 .hub-v2-inline .hub-profile-btn {
   height: 29px;

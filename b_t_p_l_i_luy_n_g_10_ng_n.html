@@ -1226,9 +1226,11 @@
 
 <script src="assets/v3/media/manifest-media.js?v=4.0.0"></script>
 <script src="assets/vendor/gsap.min.js?v=4.0.0"></script>
-<script src="assets/core.js?v=4.0.0"></script>
-<script src="assets/mastery.js?v=4.0.0"></script>
+<script src="assets/vendor/zzfx.min.js?v=4.0.0"></script>
 <script src="assets/vendor/confetti.min.js?v=4.0.0"></script>
+<script src="assets/core.js?v=4.0.0"></script>
+<script src="assets/sfx.js?v=4.0.0"></script>
+<script src="assets/mastery.js?v=4.0.0"></script>
 <script>
   'use strict';
 
@@ -1530,6 +1532,11 @@
   }
 
   function playSuccessSound() {
+    if (!state.sound || (window.HubV2 && !window.HubV2.isSfxEnabled())) return;
+    if (window.Sfx && typeof window.Sfx.keyClick === 'function') {
+      window.Sfx.keyClick();
+      return;
+    }
     const ctx = getAudio();
     if (!ctx) return;
     try {
@@ -1572,7 +1579,14 @@
       playTone(587.33, 0.06, 'triangle', 0.065);
     }
   }
-  function playWrongSound() { playTone(210, 0.10, 'sine', 0.07); }
+  function playWrongSound() {
+    if (!state.sound || (window.HubV2 && !window.HubV2.isSfxEnabled())) return;
+    if (window.Sfx && typeof window.Sfx.wrong === 'function') {
+      window.Sfx.wrong();
+      return;
+    }
+    playTone(210, 0.10, 'sine', 0.07);
+  }
   function playFinishFanfare() {
     playTone(523.25, 0.12, 'triangle', 0.085, 0);
     playTone(659.25, 0.12, 'triangle', 0.085, 0.09);
@@ -2539,6 +2553,9 @@
   byId('toggle-sound').addEventListener('click', () => {
     state.sound = !state.sound;
     save();
+    if (window.HubV2 && typeof window.HubV2.setSfxEnabled === 'function') {
+      window.HubV2.setSfxEnabled(state.sound);
+    }
     updateSoundButton();
     if (state.sound) playSuccessSound();
   });
@@ -2599,9 +2616,20 @@
   }
 
   if (window.HubV2) {
+    if (typeof window.HubV2.isSfxEnabled === 'function') {
+      state.sound = window.HubV2.isSfxEnabled();
+    }
     window.HubV2.mountNavBar('typing', { mode: 'inline', target: byId('hub-v2-mount') });
     applyEquippedCarSkin();
     window.addEventListener('hub:car-changed', applyEquippedCarSkin);
+    window.addEventListener('hub-sfx-change', e => {
+      const next = Boolean(e && e.detail ? e.detail.enabled : window.HubV2.isSfxEnabled());
+      if (state.sound !== next) {
+        state.sound = next;
+        save();
+        updateSoundButton();
+      }
+    });
   }
 
   makeKeyboard();

@@ -751,6 +751,10 @@
         if (stateUI.checkedCurrent) return;
         stateUI.checkedCurrent = true;
         if (isOk) stateUI.reviewCorrect++;
+        if (window.Sfx) {
+          if (isOk) window.Sfx.correct(stateUI.reviewCorrect);
+          else window.Sfx.wrong();
+        }
         const updated = recordReviewResult(item.id, isOk);
         feedback.hidden = false;
         feedback.className = 'mastery-review-feedback ' + (isOk ? 'ok' : 'bad');
