@@ -463,6 +463,7 @@
       else window.HubV2?.importAllBackup(f); }
     ev.target.value = '';
   });
+  $('transfer-code-btn')?.addEventListener('click', () => { menu.hidden = true; window.Mastery?.openTransferModal(); });
   $('reset-subject-btn').addEventListener('click', () => {
     menu.hidden = true;
     askConfirm('Xóa toàn bộ bài làm môn Công nghệ?', `Bài làm và điểm của cả ${CN.length} đề Công nghệ sẽ bị xóa, không hoàn tác được.`, () => {

@@ -670,11 +670,39 @@
     let activeAudio = null;
     let activeOralSpeakBtn = null;
     let oralTimerInterval = null;
+    let oralRecorder = null;
+    let oralRecStream = null;
+    let oralRecTimer = null;
+    let oralRecBlobUrl = null;
 
     function stopOralTimer() {
       if (oralTimerInterval) {
         clearInterval(oralTimerInterval);
         oralTimerInterval = null;
+      }
+    }
+
+    function cleanupOralRecording() {
+      if (oralRecTimer) {
+        clearInterval(oralRecTimer);
+        oralRecTimer = null;
+      }
+      if (oralRecorder) {
+        try {
+          oralRecorder.onstop = null;
+          if (oralRecorder.state !== 'inactive') oralRecorder.stop();
+        } catch (_) {}
+        oralRecorder = null;
+      }
+      if (oralRecStream) {
+        try {
+          oralRecStream.getTracks().forEach(t => t.stop());
+        } catch (_) {}
+        oralRecStream = null;
+      }
+      if (oralRecBlobUrl) {
+        try { URL.revokeObjectURL(oralRecBlobUrl); } catch (_) {}
+        oralRecBlobUrl = null;
       }
     }
 
@@ -712,6 +740,7 @@
 
       function renderOralInner() {
         stopOralTimer();
+        cleanupOralRecording();
         oralCard.replaceChildren();
 
         const idx = getOralCardIndex(num);
@@ -856,6 +885,105 @@
         timerPill.append(timerText, timerAlert, timerToggle, timerReset);
         tools.append(speakBtn, timerPill);
 
+        const canRecordVoice = typeof window.MediaRecorder === 'function'
+          && Boolean(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function');
+        let playbackWrap = null;
+        if (canRecordVoice) {
+          const recBtn = el('button', {
+            type: 'button',
+            id: 'oral-record-btn',
+            className: 'btn oral-record-btn',
+            text: '🎙️ Thu giọng nghe lại'
+          });
+          playbackWrap = el('div', { id: 'oral-playback-wrap', className: 'oral-playback-wrap', hidden: true });
+          const recAudio = el('audio', { id: 'oral-playback-audio', controls: 'true' });
+          const playBtn = el('button', { type: 'button', className: 'mini-btn', text: '▶️ Nghe lại' });
+          const delBtn = el('button', { type: 'button', className: 'mini-btn', text: '🗑️ Xóa bản thu' });
+          playBtn.addEventListener('click', () => {
+            try { recAudio.currentTime = 0; recAudio.play(); } catch (_) {}
+          });
+          delBtn.addEventListener('click', () => {
+            cleanupOralRecording();
+            recAudio.removeAttribute('src');
+            playbackWrap.hidden = true;
+            recBtn.classList.remove('recording');
+            recBtn.textContent = '🎙️ Thu giọng nghe lại';
+          });
+          playbackWrap.append(recAudio, playBtn, delBtn);
+
+          if (typeof navigator.mediaDevices.enumerateDevices === 'function') {
+            navigator.mediaDevices.enumerateDevices().then(devs => {
+              if (Array.isArray(devs) && devs.length > 0 && !devs.some(d => d.kind === 'audioinput')) {
+                recBtn.hidden = true;
+              }
+            }).catch(() => {});
+          }
+
+          recBtn.addEventListener('click', async () => {
+            if (oralRecorder && oralRecorder.state === 'recording') {
+              try { oralRecorder.stop(); } catch (_) {}
+              recBtn.classList.remove('recording');
+              recBtn.textContent = '🎙️ Thu giọng nghe lại';
+              return;
+            }
+            stopSpeech();
+            cleanupOralRecording();
+            recAudio.removeAttribute('src');
+            playbackWrap.hidden = true;
+            try {
+              const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              oralRecStream = stream;
+              const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4']
+                .find(m => typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(m)) || '';
+              const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+              oralRecorder = recorder;
+              const chunks = [];
+              let recSec = 0;
+              recorder.ondataavailable = ev => {
+                if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+              };
+              recorder.onstop = () => {
+                if (oralRecTimer) { clearInterval(oralRecTimer); oralRecTimer = null; }
+                if (oralRecStream) {
+                  try { oralRecStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+                  oralRecStream = null;
+                }
+                oralRecorder = null;
+                recBtn.classList.remove('recording');
+                recBtn.textContent = '🎙️ Thu giọng nghe lại';
+                if (chunks.length) {
+                  const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+                  oralRecBlobUrl = URL.createObjectURL(blob);
+                  recAudio.src = oralRecBlobUrl;
+                  playbackWrap.hidden = false;
+                }
+              };
+              recorder.start();
+              recBtn.classList.add('recording');
+              recBtn.textContent = '⏹️ Dừng thu (00:00)';
+              oralRecTimer = setInterval(() => {
+                recSec++;
+                recBtn.textContent = `⏹️ Dừng thu (${formatMmSs(recSec)})`;
+                if (recSec >= 120 && oralRecorder && oralRecorder.state === 'recording') {
+                  try { oralRecorder.stop(); } catch (_) {}
+                }
+              }, 1000);
+            } catch (err) {
+              cleanupOralRecording();
+              recBtn.classList.remove('recording');
+              recBtn.textContent = '🎙️ Thu giọng nghe lại';
+              if (err && (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError')) {
+                recBtn.hidden = true;
+                showToast('Máy chưa có micro để thu âm.');
+              } else {
+                showToast('Chưa mở được micro. Bố mẹ kiểm tra quyền micro nếu muốn thu nhé.');
+              }
+            }
+          });
+
+          tools.append(recBtn);
+        }
+
         // Oral Question + Hint
         const qaBox = el('div', { className: 'oral-qa' });
         qaBox.append(el('p', { className: 'oral-question-text', text: `❓ Câu hỏi phụ: ${card.question}` }));
@@ -936,7 +1064,11 @@
         refreshScoreUI();
 
         rubric.append(checksGrid, rubricActions);
-        oralCard.append(topRow, head, passageBox, tools, qaBox, rubric);
+        if (playbackWrap) {
+          oralCard.append(topRow, head, passageBox, tools, playbackWrap, qaBox, rubric);
+        } else {
+          oralCard.append(topRow, head, passageBox, tools, qaBox, rubric);
+        }
       }
 
       renderOralInner();
@@ -1946,6 +2078,7 @@
 
     function switchExam(subj, num) {
       stopSpeech();
+      cleanupOralRecording();
       stopTimer();
       state.subject = subj;
       state.examNum[subj] = num;
@@ -2224,6 +2357,10 @@
       handleImportFile(file);
       e.target.value = '';
     });
+    document.getElementById('transfer-code-btn')?.addEventListener('click', () => {
+      utilsMenu.hidden = true;
+      window.Mastery?.openTransferModal();
+    });
 
     document.getElementById('menu-toggle').addEventListener('click', () => {
       document.getElementById('sidebar').classList.toggle('open');
@@ -2270,7 +2407,11 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) stopSpeech();
     });
-    window.addEventListener('beforeunload', stopSpeech);
+    window.addEventListener('pagehide', cleanupOralRecording);
+    window.addEventListener('beforeunload', () => {
+      stopSpeech();
+      cleanupOralRecording();
+    });
 
     function normalizeSpellToken(tok) {
       return String(tok || '')

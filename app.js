@@ -1432,6 +1432,10 @@ function init() {
     handleImportFile(e.target.files?.[0]);
     e.target.value = "";
   });
+  document.getElementById("transfer-code-btn")?.addEventListener("click", () => {
+    utilsMenu.hidden = true;
+    window.Mastery?.openTransferModal();
+  });
 
   document.getElementById("confirm-ok-btn").addEventListener("click", () => {
     const cb = pendingConfirmCb;

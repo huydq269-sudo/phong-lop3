@@ -1531,6 +1531,28 @@
       color: #FFFFFF !important;
     }
 
+    .oral-record-btn.recording {
+      background: #DC2626 !important;
+      border-color: #991B1B !important;
+      color: #FFFFFF !important;
+    }
+
+    .oral-playback-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #F0FDF4;
+      border: 1.5px solid #86EFAC;
+    }
+    .oral-playback-wrap[hidden] { display: none; }
+    .oral-playback-wrap audio {
+      height: 32px;
+      max-width: 100%;
+    }
+
     .oral-timer-pill {
       display: inline-flex;
       align-items: center;

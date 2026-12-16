@@ -292,6 +292,7 @@
       <button id="report-btn" class="link-btn" type="button">📊 Báo cáo học tập</button>
       <button id="export-json-btn" class="link-btn" type="button">💾 Sao lưu</button>
       <button id="import-btn" class="link-btn" type="button">📂 Khôi phục</button>
+      <button id="transfer-code-btn" class="link-btn" type="button">📱 Tạo mã chuyển máy</button>
       <input id="import-input" type="file" accept=".json,application/json" hidden />
     </div>
   </main>
@@ -371,6 +372,7 @@
         window.HubV2.askParentMathGate('Báo cáo Bố Mẹ', 'Mở báo cáo kết quả học tập.', () => window.Mastery.openParentReportModal());
       });
       document.getElementById('export-json-btn').addEventListener('click', () => window.Mastery && window.Mastery.exportUnifiedBackup());
+      document.getElementById('transfer-code-btn').addEventListener('click', () => window.Mastery && window.Mastery.openTransferModal());
       document.getElementById('import-btn').addEventListener('click', () => document.getElementById('import-input').click());
       document.getElementById('import-input').addEventListener('change', e => {
         const f = e.target.files && e.target.files[0];

@@ -470,6 +470,284 @@
     ok.focus();
   }
 
+    const TRANSFER_PREFIX = 'PHONG3:';
+    const QR_SAFE_MAX_LEN = 2200;
+
+    function buildTransferPayload() {
+      const keysObj = {};
+      CONFIG.whitelistKeys.forEach(k => {
+        if (k.startsWith('mo_')) return;
+        const val = readJson(k);
+        if (val !== null && val !== undefined) keysObj[k] = val;
+      });
+      return {
+        version: 2,
+        app: CONFIG.appId,
+        childLabel: CONFIG.childLabel,
+        exportedAt: new Date().toISOString(),
+        keys: keysObj
+      };
+    }
+
+    function encodeTransferCode() {
+      if (!window.LZString || typeof window.LZString.compressToEncodedURIComponent !== 'function') {
+        return '';
+      }
+      const payload = buildTransferPayload();
+      return TRANSFER_PREFIX + window.LZString.compressToEncodedURIComponent(JSON.stringify(payload));
+    }
+
+    function summarizeTransferPayload(parsed, validEntries) {
+      const map = Object.fromEntries(validEntries);
+      const hub = map[CONFIG.hubKey] || {};
+      const en = map[CONFIG.enKey] || {};
+      const hk1 = map[CONFIG.hk1Key] || {};
+      const srs = map[CONFIG.srsKey] || {};
+      const enCnt = en.answers && typeof en.answers === 'object' ? Object.keys(en.answers).length : 0;
+      const subMap = hk1.submitted && typeof hk1.submitted === 'object' ? hk1.submitted : {};
+      const hk1Cnt = Object.values(subMap).filter(Boolean).length;
+      const srsCnt = srs.items && typeof srs.items === 'object' ? Object.keys(srs.items).length : 0;
+      const coins = Number(hub.coins || 0);
+      const dateStr = parsed.exportedAt ? String(parsed.exportedAt).slice(0, 10) : 'không rõ ngày';
+      return {
+        keyCount: validEntries.length,
+        dateStr,
+        coins,
+        enCnt,
+        hk1Cnt,
+        srsCnt,
+        text: `Tìm thấy ${validEntries.length} mục dữ liệu (${dateStr}): ${coins} Xu, ${enCnt} câu IOE, ${hk1Cnt} đề Toán/TV, ${srsCnt} câu Sổ lỗi.`
+      };
+    }
+
+    function decodeTransferCode(rawStr) {
+      const trimmed = String(rawStr || '').trim();
+      if (!trimmed) return { ok: false, error: 'Chưa dán mã chuyển máy.' };
+      if (!window.LZString || typeof window.LZString.decompressFromEncodedURIComponent !== 'function') {
+        return { ok: false, error: 'Thiếu thư viện giải nén mã chuyển máy.' };
+      }
+      const token = trimmed.startsWith(TRANSFER_PREFIX) ? trimmed.slice(TRANSFER_PREFIX.length).trim() : trimmed;
+      try {
+        const jsonStr = window.LZString.decompressFromEncodedURIComponent(token);
+        if (!jsonStr) return { ok: false, error: 'Mã chuyển máy không hợp lệ hoặc bị thiếu ký tự.' };
+        const parsed = JSON.parse(jsonStr);
+        if (!parsed || parsed.app !== CONFIG.appId || !parsed.keys || typeof parsed.keys !== 'object') {
+          return { ok: false, error: `Mã này không phải dữ liệu của ${CONFIG.childLabel}.` };
+        }
+        const validEntries = Object.entries(parsed.keys).filter(([k, val]) =>
+          !k.startsWith('mo_') &&
+          CONFIG.whitelistKeys.includes(k) &&
+          val !== null &&
+          val !== undefined
+        );
+        if (!validEntries.length) {
+          return { ok: false, error: 'Mã hợp lệ nhưng chưa có dữ liệu bài học để khôi phục.' };
+        }
+        return {
+          ok: true,
+          payload: parsed,
+          validEntries,
+          summary: summarizeTransferPayload(parsed, validEntries)
+        };
+      } catch (_) {
+        return { ok: false, error: 'Không giải mã được chuỗi. Hãy kiểm tra đã copy đủ mã chưa.' };
+      }
+    }
+
+    function canFitInSingleQr(code) {
+      if (!code || typeof code !== 'string' || code.length > QR_SAFE_MAX_LEN) return null;
+      if (typeof window.qrcode !== 'function') return null;
+      try {
+        const qr = window.qrcode(0, 'L');
+        qr.addData(code);
+        qr.make();
+        return qr;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function renderQrOnCanvas(canvas, qr) {
+      if (!canvas || !qr) return;
+      const count = qr.getModuleCount();
+      const margin = 4;
+      const total = count + margin * 2;
+      const cell = Math.max(2, Math.floor(240 / total));
+      const size = total * cell;
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#0F172A';
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect((c + margin) * cell, (r + margin) * cell, cell, cell);
+          }
+        }
+      }
+    }
+
+    function applyTransferPayload(decoded, onAfterRestore) {
+      if (!decoded || !decoded.ok || !Array.isArray(decoded.validEntries)) return false;
+      const safeEntries = decoded.validEntries.filter(([k, val]) =>
+        !k.startsWith('mo_') &&
+        CONFIG.whitelistKeys.includes(k) &&
+        val !== null &&
+        val !== undefined
+      );
+      if (!safeEntries.length) return false;
+      safeEntries.forEach(([k, val]) => writeJson(k, val));
+      if (window.HubV2 && typeof window.HubV2.loadState === 'function') {
+        window.HubV2.loadState();
+      }
+      updateBadges();
+      toast(`📱 Đã chuyển toàn bộ dữ liệu ${CONFIG.childLabel} thành công!`);
+      if (typeof onAfterRestore === 'function') {
+        onAfterRestore();
+      } else {
+        setTimeout(() => window.location.reload(), 300);
+      }
+      return true;
+    }
+
+    function openTransferModal(options) {
+      const existing = document.getElementById('mastery-transfer-modal');
+      if (existing) existing.remove();
+      const opts = options || {};
+      const code = typeof opts.overrideCode === 'string' ? opts.overrideCode : encodeTransferCode();
+
+      const bd = document.createElement('div');
+      bd.id = 'mastery-transfer-modal';
+      bd.className = 'mastery-backdrop';
+      bd.setAttribute('role', 'dialog');
+      bd.setAttribute('aria-modal', 'true');
+
+      const modal = document.createElement('div');
+      modal.className = 'mastery-modal';
+
+      const header = document.createElement('div');
+      header.className = 'mastery-modal-head';
+      const title = document.createElement('h3');
+      title.textContent = '📱 Tạo mã & Chuyển máy (LZString / QR)';
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'mastery-close-btn';
+      closeBtn.setAttribute('aria-label', 'Đóng');
+      closeBtn.textContent = '✕';
+      closeBtn.addEventListener('click', () => bd.remove());
+      header.append(title, closeBtn);
+
+      const body = document.createElement('div');
+      body.className = 'mastery-modal-body';
+
+      // Export Box
+      const expBox = document.createElement('div');
+      expBox.className = 'transfer-box';
+      const expTitle = document.createElement('h4');
+      expTitle.textContent = '1. Mã chuyển sang máy khác (6 khóa dữ liệu của Phong)';
+      const expOut = document.createElement('textarea');
+      expOut.id = 'transfer-code-out';
+      expOut.className = 'transfer-textarea';
+      expOut.readOnly = true;
+      expOut.value = code;
+
+      const copyRow = document.createElement('div');
+      copyRow.className = 'report-foot-actions';
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.id = 'transfer-copy-btn';
+      copyBtn.className = 'mastery-btn primary';
+      copyBtn.textContent = '📋 Copy mã chuyển máy';
+      const lenSpan = document.createElement('span');
+      lenSpan.style.fontSize = '0.8rem';
+      lenSpan.style.color = '#64748B';
+      lenSpan.style.fontWeight = '700';
+      lenSpan.textContent = `Độ dài: ${code.length} ký tự`;
+      copyBtn.addEventListener('click', () => {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(expOut.value).then(() => toast('📋 Đã copy mã chuyển máy!')).catch(() => {
+            expOut.select();
+            document.execCommand('copy');
+            toast('📋 Đã copy mã chuyển máy!');
+          });
+        } else {
+          expOut.select();
+          document.execCommand('copy');
+          toast('📋 Đã copy mã chuyển máy!');
+        }
+      });
+      copyRow.append(copyBtn, lenSpan);
+
+      const qrBox = document.createElement('div');
+      qrBox.id = 'transfer-qr-box';
+      qrBox.className = 'duel-qr-wrap';
+      const qrObj = canFitInSingleQr(code);
+      if (qrObj) {
+        const canvas = document.createElement('canvas');
+        canvas.id = 'transfer-qr-canvas';
+        renderQrOnCanvas(canvas, qrObj);
+        const cap = document.createElement('span');
+        cap.id = 'transfer-qr-cap';
+        cap.className = 'duel-qr-cap';
+        cap.textContent = 'Dữ liệu gọn vừa 1 mã QR — có thể quét trực tiếp sang máy mới!';
+        qrBox.append(canvas, cap);
+      } else {
+        const notice = document.createElement('p');
+        notice.id = 'transfer-qr-notice';
+        notice.className = 'transfer-qr-notice';
+        notice.textContent = 'Dữ liệu học tập đã nhiều nên không vừa 1 mã QR — bố mẹ bấm nút "Copy mã chuyển máy" ở trên rồi gửi sang máy mới để dán vào mục bên dưới nhé.';
+        qrBox.append(notice);
+      }
+      expBox.append(expTitle, expOut, copyRow, qrBox);
+
+      // Import Box
+      const impBox = document.createElement('div');
+      impBox.className = 'transfer-box';
+      const impTitle = document.createElement('h4');
+      impTitle.textContent = '2. Nhập mã từ máy cũ vào máy này';
+      const impIn = document.createElement('textarea');
+      impIn.id = 'transfer-code-in';
+      impIn.className = 'transfer-textarea';
+      impIn.placeholder = 'Dán mã PHONG3:... vào đây';
+      const impErr = document.createElement('p');
+      impErr.id = 'transfer-import-err';
+      impErr.className = 'transfer-err';
+      impErr.hidden = true;
+      const impApplyBtn = document.createElement('button');
+      impApplyBtn.type = 'button';
+      impApplyBtn.id = 'transfer-apply-btn';
+      impApplyBtn.className = 'mastery-btn primary';
+      impApplyBtn.style.width = 'fit-content';
+      impApplyBtn.textContent = '📥 Kiểm tra & Nhập mã';
+      impApplyBtn.addEventListener('click', () => {
+        const decoded = decodeTransferCode(impIn.value);
+        if (!decoded.ok) {
+          impErr.textContent = decoded.error;
+          impErr.hidden = false;
+          return;
+        }
+        impErr.hidden = true;
+        askMasteryConfirm(
+          `Khôi phục dữ liệu ${CONFIG.childLabel}?`,
+          `${decoded.summary.text} Đồng ý ghi đè dữ liệu hiện tại của Phong? (Dữ liệu Bé Mỡ mo_* được giữ nguyên.)`,
+          () => {
+            bd.remove();
+            applyTransferPayload(decoded, opts.onAfterRestore);
+          },
+          'Xác nhận nhập mã'
+        );
+      });
+      impBox.append(impTitle, impIn, impErr, impApplyBtn);
+
+      body.append(expBox, impBox);
+      modal.append(header, body);
+      bd.appendChild(modal);
+      bd.addEventListener('click', e => { if (e.target === bd) bd.remove(); });
+      document.body.appendChild(bd);
+    }
+
   function exportUnifiedBackup() {
     const keysObj = {};
     CONFIG.whitelistKeys.forEach(k => {
@@ -1279,7 +1557,16 @@
     impBtn.textContent = '📂 Nhập khôi phục (.json)';
     impBtn.addEventListener('click', () => impInput.click());
 
-    foot.append(openSrsBtn, expBtn, impBtn, impInput);
+    const transferBtn = document.createElement('button');
+    transferBtn.type = 'button';
+    transferBtn.className = 'mastery-btn ghost';
+    transferBtn.textContent = '📱 Tạo mã chuyển máy';
+    transferBtn.addEventListener('click', () => {
+      bd.remove();
+      openTransferModal();
+    });
+
+    foot.append(openSrsBtn, expBtn, impBtn, transferBtn, impInput);
     body.appendChild(foot);
 
     modal.append(header, body);
@@ -1309,7 +1596,12 @@
     openMistakeBookModal,
     openParentReportModal,
     exportUnifiedBackup,
-    importUnifiedBackup
+    importUnifiedBackup,
+    encodeTransferCode,
+    decodeTransferCode,
+    canFitInSingleQr,
+    applyTransferPayload,
+    openTransferModal
   };
 
   if (document.readyState === 'loading') {

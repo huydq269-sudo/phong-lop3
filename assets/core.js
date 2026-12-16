@@ -1670,6 +1670,16 @@
       impInput.click();
     });
 
+    const transferBtn = document.createElement('button');
+    transferBtn.type = 'button';
+    transferBtn.setAttribute('role', 'menuitem');
+    transferBtn.textContent = '📱 Tạo mã chuyển máy';
+    transferBtn.addEventListener('click', () => {
+      menu.hidden = true;
+      bBtn.setAttribute('aria-expanded', 'false');
+      window.Mastery?.openTransferModal();
+    });
+
     bBtn.addEventListener('click', e => {
       e.stopPropagation();
       const willOpen = menu.hidden;
@@ -1683,7 +1693,7 @@
       }
     });
 
-    menu.append(expBtn, impBtn);
+    menu.append(expBtn, impBtn, transferBtn);
     wrap.append(bBtn, menu, impInput);
     // Trang nào đã có mục Sao lưu trong menu Bố mẹ thì không lặp lại nút Sao lưu ở thanh trên
     const pageHasBackup = Boolean(document.getElementById('export-json-btn'));
