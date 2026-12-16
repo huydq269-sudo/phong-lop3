@@ -385,7 +385,7 @@
   });
   $('reset-subject-btn').addEventListener('click', () => {
     menu.hidden = true;
-    askConfirm('Xóa toàn bộ bài làm môn Công nghệ?', 'Bài làm và điểm của cả 2 đề Công nghệ sẽ bị xóa, không hoàn tác được.', () => {
+    askConfirm('Xóa toàn bộ bài làm môn Công nghệ?', `Bài làm và điểm của cả ${CN.length} đề Công nghệ sẽ bị xóa, không hoàn tác được.`, () => {
       archive = {}; bossCache = null; save(); render(); toast('🗑️ Đã xóa bài làm môn Công nghệ.');
     }, 'Xóa');
   });

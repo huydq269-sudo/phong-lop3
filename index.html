@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/core.css?v=3.7.4" />
+  <link rel="stylesheet" href="assets/core.css?v=3.7.5" />
   <style>
     :root {
       --ink: #16324F;
@@ -272,9 +272,9 @@
       <a class="subject-card s-cn" href="cong-nghe.html">
         <div class="subject-icon">🔧</div>
         <h3>Công nghệ</h3>
-        <p class="desc">2 đề học kì 1: đèn học, quạt điện, ra-đi-ô, ti vi.</p>
+        <p class="desc">6 đề học kì 1: đèn học, quạt điện, ra-đi-ô, ti vi.</p>
         <div class="bar"><span data-bar="cn"></span></div>
-        <div class="stat"><span>Đã nộp</span><strong data-stat="cn">0 / 2 đề</strong></div>
+        <div class="stat"><span>Đã nộp</span><strong data-stat="cn">0 / 6 đề</strong></div>
         <span class="go">Vào học →</span>
       </a>
       <a class="subject-card s-typing" href="b_t_p_l_i_luy_n_g_10_ng_n.html">
@@ -296,16 +296,16 @@
     </div>
   </main>
 
-  <script src="assets/v3/media/manifest-media.js?v=3.7.4"></script>
+  <script src="assets/v3/media/manifest-media.js?v=3.7.5"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" crossorigin="anonymous"></script>
-  <script src="assets/core.js?v=3.7.4"></script>
-  <script src="assets/mastery.js?v=3.7.4"></script>
+  <script src="assets/core.js?v=3.7.5"></script>
+  <script src="assets/mastery.js?v=3.7.5"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
   <script>
     (function () {
       'use strict';
       const TIN_TOTAL = 6; // 3 đề có tự luận + 3 đề 20 câu trắc nghiệm (tin-hoc-data.js)
-      const CN_TOTAL = 2;
+      const CN_TOTAL = 6;
       const pct = (a, b) => (b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0);
       const setStat = (key, text, percent) => {
         const s = document.querySelector(`[data-stat="${key}"]`);

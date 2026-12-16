@@ -10,6 +10,7 @@ File này gộp HISTORY.md và V3_UPGRADE_LOG.md cũ (từ V3.7.3). Bản mới 
 - V3.7.2 (16/12/2026): cửa sổ Nhiệm vụ hôm nay có nút Làm luôn cạnh từng nhiệm vụ (IOE, Gõ 10 ngón, Toán / Tiếng Việt); đang ở đúng trang thì nút chỉ đóng cửa sổ.
 - V3.7.3 (16/12/2026): 16 dạng bài IOE có Rồng Từ Vựng (đúng từ 80% thì hạ gục); Tin học có Boss Robot Lỗi Máy (từ 8 điểm) và nhãn 💻 TIN HỌC; thêm môn Công nghệ (cong-nghe.html + cong-nghe-data.js: 2 đề ôn HK1 Kết nối tri thức, 7 trắc nghiệm máy chấm + 3 tự luận bố mẹ chấm Đạt/Chưa đạt, Kiến thức cần nhớ, Boss Quái Chập Điện; lưu ở phong_hk1_exams_v1.cn); logo lớp 3A2 làm nền mờ các trang (trừ Gõ 10 ngón); gộp HISTORY.md và V3_UPGRADE_LOG.md thành CHANGELOG.md. Kiểm thử thêm tests/verify_cn_v373.py.
 - V3.7.4 (16/12/2026): trang Công nghệ dùng đúng khung của Toán/Tiếng Việt (thanh trên có nhãn môn, đồng hồ 35 phút, tiến độ "x / 2 đề", menu 👪 Bố mẹ đủ mục; cột trái là bản đồ: Kiến thức cần nhớ + 2 đề có sao; nội dung đề bên phải, nút Đề trước/Đề tiếp theo). Logic ở assets/cn.js, dữ liệu cũ giữ nguyên.
+- V3.7.5 (16/12/2026): Công nghệ thêm Đề 3–6 luyện thêm (cùng dạng 7 trắc nghiệm + 3 tự luận, theo 5 bài HK1 Kết nối tri thức).
 
 ---
 

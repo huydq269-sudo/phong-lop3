@@ -26,7 +26,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=ROOT)
         p.goto(url + "cong-nghe.html")
         expect(p.locator(".hub-nav-pill.hub-nav-cn.active")).to_have_count(1)
         expect(p.locator(".brand-badge-cn")).to_have_count(1)
-        expect(p.locator("#exam-nav .stage-item")).to_have_count(3)
+        expect(p.locator("#exam-nav .stage-item")).to_have_count(7)
         expect(p.locator("#cn-boss")).to_have_count(1)
         expect(p.locator("#cn-boss.defeated")).to_have_count(0)
         expect(p.locator("textarea.notebook-pad")).to_have_count(3)
@@ -54,7 +54,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=ROOT)
         marks.nth(1).get_by_text("✓ Đạt 1 điểm").click()
         marks.nth(2).get_by_text("✗ Chưa đạt").click()
         expect(summary).to_contain_text("9 / 10")
-        expect(p.locator("#overall-progress")).to_have_text("1 / 2 đề")
+        expect(p.locator("#overall-progress")).to_have_text("1 / 6 đề")
         assert p.evaluate("Mastery.loadSrs().history.filter(s=>s.subject==='cn').length") == 1
         p.reload()
         expect(summary).to_contain_text("9 / 10")
@@ -71,7 +71,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=ROOT)
         expect(p.locator(".exam-header-card h2")).to_contain_text("KIẾN THỨC CẦN NHỚ")
 
         p.goto(url + "index.html")
-        expect(p.locator("[data-stat=cn]")).to_have_text("2 / 2 đề")
+        expect(p.locator("[data-stat=cn]")).to_have_text("2 / 6 đề")
         assert p.evaluate("localStorage.getItem('mo_guard')") == "untouched"
 
         for width, height in ((390, 844), (1366, 768)):
