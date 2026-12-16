@@ -56,6 +56,12 @@ const SHELL_ASSETS = [
   './assets/v4/monsters/robot-defeat.png',
   './assets/v4/monsters/robot-healthy.png',
   './assets/v4/monsters/robot-hit.png',
+  './assets/vendor/gsap.min.js?v=4.0.0',
+  './assets/vendor/confetti.min.js?v=4.0.0',
+  './assets/vendor/diff.min.js?v=4.0.0',
+  './assets/vendor/zzfx.min.js?v=4.0.0',
+  './assets/vendor/lz-string.min.js?v=4.0.0',
+  './assets/vendor/qrcode.min.js?v=4.0.0',
   './manifest.json'
 ];
 
