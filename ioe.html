@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#3B82F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" href="assets/v3/img/icon-192.png" />
+  <link rel="icon" href="assets/v3/img/icon-192.png" />
+  <title>Luyện Thi IOE Tiếng Anh Lớp 3 - Cấp Quận/Huyện &amp; Thành Phố (320 Câu)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/core.css?v=3.7.1" />
+  <link rel="stylesheet" href="styles.css?v=3.7.1" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="menu-toggle" class="icon-btn mobile-only" type="button" aria-label="Mở danh mục dạng bài">☰</button>
+        <div class="brand">
+          <span class="brand-badge">🌐 IOE</span>
+          <div>
+            <h1>Tiếng Anh IOE lớp 3</h1>
+            <p class="subtitle">16 dạng · 320 câu</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="student-inputs">
+          <input id="student-name" type="text" placeholder="Họ và tên bé..." aria-label="Họ và tên học sinh" />
+          <input id="student-class" type="text" placeholder="Lớp" class="input-class" aria-label="Lớp" />
+        </div>
+        <div class="stats-pill" title="Tiến độ làm bài">
+          <span id="overall-progress-text">0 / 320 câu</span>
+          <span class="divider">|</span>
+          <span id="overall-score-text">Đúng: 0</span>
+        </div>
+        <div class="timer-pill" title="Đồng hồ làm bài">
+          <span id="timer-display">00:00</span>
+          <button id="timer-toggle-btn" class="mini-btn" type="button" aria-label="Bắt đầu hoặc tạm dừng đồng hồ" title="Bắt đầu / Tạm dừng đồng hồ">▶</button>
+          <button id="timer-reset-btn" class="mini-btn" type="button" aria-label="Đặt lại đồng hồ" title="Đặt lại đồng hồ">↺</button>
+        </div>
+        <button id="summary-btn" class="primary-btn" type="button">📊 Tổng kết</button>
+        <div class="utils-menu">
+          <button id="utils-toggle-btn" class="secondary-btn btn-parent-menu" type="button" aria-expanded="false" aria-haspopup="true" title="Dành cho bố mẹ: đáp án, báo cáo, sao lưu">👪 Bố mẹ ▾</button>
+          <div id="utils-dropdown" class="utils-dropdown" hidden role="menu">
+            <button id="parent-mode-btn" type="button" role="menuitem" title="Mở khóa Chế độ Bố Mẹ để xem đáp án và cách giảng cho con">🔒 Mở đáp án &amp; cách giảng</button>
+            <button id="report-menu-btn" type="button" role="menuitem">📊 Báo cáo cho Bố Mẹ</button>
+            <button id="srs-menu-btn" type="button" role="menuitem">📒 Sổ lỗi sai (Ôn tập)</button>
+            <button id="print-btn" type="button" role="menuitem">🖨️ In phần này / Lưu PDF</button>
+            <button id="export-json-btn" type="button" role="menuitem">💾 Xuất sao lưu (.json)</button>
+            <button id="import-json-btn" type="button" role="menuitem">📂 Nhập khôi phục (.json)</button>
+            <hr class="menu-sep" />
+            <button id="reset-all-btn" class="menu-danger" type="button" role="menuitem">🗑️ Xóa toàn bộ bài làm IOE</button>
+          </div>
+        </div>
+        <input id="import-json-input" type="file" accept=".json,application/json" hidden />
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <!-- Sidebar Navigation -->
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+          <h2>16 Dạng Bài Tập</h2>
+          <div class="overall-bar-wrap">
+            <div id="overall-bar" class="overall-bar" style="width: 0%"></div>
+          </div>
+        </div>
+        <nav id="section-nav" class="section-nav"></nav>
+      </aside>
+
+      <!-- Content Area -->
+      <main class="content-area">
+        <div id="print-paper-header"></div>
+        <div id="section-header" class="section-header"></div>
+        <div id="questions-container" class="questions-container"></div>
+        <div id="section-footer" class="section-footer"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Image Zoom Modal -->
+  <div id="image-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Phóng to hình minh họa">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content image-modal-content">
+      <button id="close-image-modal" class="modal-close" type="button" aria-label="Đóng">&times;</button>
+      <img id="modal-img" src="" alt="Phóng to hình ảnh" />
+    </div>
+  </div>
+
+  <!-- Summary Modal -->
+  <div id="summary-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="summary-modal-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content summary-modal-content">
+      <div class="modal-header">
+        <h2 id="summary-modal-title">📊 Bảng Tổng Kết Kết Quả</h2>
+        <button id="close-summary-modal" class="modal-close" type="button" aria-label="Đóng">&times;</button>
+      </div>
+      <div id="summary-body" class="summary-body"></div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-backdrop" id="confirm-backdrop"></div>
+    <div class="modal-content confirm-box">
+      <h3 id="confirm-title">Xác nhận xóa bài làm</h3>
+      <p id="confirm-msg"></p>
+      <div class="confirm-actions">
+        <button id="confirm-cancel-btn" class="secondary-btn" type="button">Hủy</button>
+        <button id="confirm-ok-btn" class="primary-btn" type="button">Đồng ý xóa</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-banner" class="toast-banner" hidden role="status"></div>
+
+  <script src="assets/v3/media/manifest-media.js?v=3.7.1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" crossorigin="anonymous"></script>
+  <script src="assets/core.js?v=3.7.1"></script>
+  <script src="assets/mastery.js?v=3.7.1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
+  <script src="config.js?v=3.7.1"></script>
+  <script src="data.js?v=3.7.1"></script>
+  <script src="ioe-parent-guide.js?v=3.7.1"></script>
+  <script src="app.js?v=3.7.1"></script>
+</body>
+</html>

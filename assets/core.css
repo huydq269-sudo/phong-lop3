@@ -2132,3 +2132,71 @@
   .mastery-modal-body { padding: 11px 13px 14px; }
   .hub-srs-btn { font-size: 0.72rem; padding: 3px 8px; }
 }
+
+/* ==================== V3.7: Thanh chọn môn, menu Bố mẹ, trang chủ ==================== */
+.hub-nav-emoji { font-size: 1rem; line-height: 1; }
+.hub-nav-pill.icon-only { padding: 4px 9px; }
+.hub-nav-pill.hub-nav-toan.active { background: linear-gradient(180deg, #BFE9FF 0%, #7CCBF5 100%); border-color: #1F7BB8; }
+.hub-nav-pill.hub-nav-tv.active { background: linear-gradient(180deg, #D9FBE3 0%, #8EE2A8 100%); border-color: #2E9A55; }
+.hub-nav-pill.hub-nav-tin.active { background: linear-gradient(180deg, #EDE4FF 0%, #C6B1FF 100%); border-color: #6D4BD1; }
+
+@media (max-width: 760px) {
+  .hub-v2-ribbon .hub-nav-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hub-v2-ribbon .hub-nav-group::-webkit-scrollbar { display: none; }
+}
+
+/* Chip họ tên */
+.student-chip {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #B6D7F0;
+  background: #FFFFFF;
+  color: #1A3550;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.student-chip:hover { background: #EAF4FE; }
+.student-inputs.is-compact input { display: none !important; }
+.student-inputs.is-compact .student-chip { display: inline-flex; }
+
+/* Menu Bố mẹ */
+.btn-parent-menu.unlocked {
+  background: #DCFCE7 !important;
+  border-color: #16A34A !important;
+  color: #14532D !important;
+}
+.utils-dropdown .menu-sep {
+  border: 0;
+  border-top: 1px solid #E2E8F0;
+  margin: 4px 0;
+}
+.utils-dropdown .menu-danger { color: #B91C1C !important; }
+.utils-dropdown .menu-danger:hover { background: #FEF2F2 !important; }
+.utils-dropdown #parent-mode-btn.unlocked { color: #15803D; }
+
+/* Nhóm trong cột trái IOE */
+.nav-group-label {
+  margin: 10px 4px 4px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748B;
+}
+.nav-group-label:first-child { margin-top: 0; }
+
+.brand-badge-toan { background: #1F7BB8 !important; }
+.brand-badge-tv { background: #2E9A55 !important; }
+
+.hub-backup-menu[hidden] { display: none !important; }

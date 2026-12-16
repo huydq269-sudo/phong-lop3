@@ -710,7 +710,7 @@
         const h = document.createElement('h3');
         h.textContent = `🎉 Hoàn thành lượt ôn ${queue.length} câu!`;
         const p = document.createElement('p');
-        p.textContent = `Phong trả lời đúng ${stateUI.reviewCorrect}/${queue.length} câu. Lịch ôn cách quãng 1 → 3 → 7 ngày đã tự động cập nhật!`;
+        p.textContent = `Bạn trả lời đúng ${stateUI.reviewCorrect}/${queue.length} câu. Lịch ôn cách quãng 1 → 3 → 7 ngày đã tự động cập nhật!`;
         const backBtn = document.createElement('button');
         backBtn.type = 'button';
         backBtn.className = 'mastery-btn primary';
@@ -980,7 +980,7 @@
         const empty = document.createElement('div');
         empty.className = 'mastery-empty';
         empty.textContent = stateUI.tab === 'due'
-          ? '🎉 Hôm nay không có câu nào đến hạn ôn! Phong có thể bấm "Ôn ngay tất cả câu sai" nếu muốn luyện trước cùng bố mẹ.'
+          ? '🎉 Hôm nay không có câu nào đến hạn ôn! Bạn có thể bấm "Ôn ngay tất cả câu sai" nếu muốn luyện trước cùng bố mẹ.'
           : stateUI.tab === 'mastered'
             ? 'Chưa có câu nào lên mốc Đã thuộc (ôn đúng đủ 3 mốc 1 → 3 → 7 ngày).'
             : '🌟 Tuyệt vời! Sổ lỗi sai đang trống.';

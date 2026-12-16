@@ -1425,19 +1425,24 @@
   /* ==================== SHARED NAVIGATION BAR ==================== */
   function buildNavMarkup(activePage, compact) {
     const pages = [
-      { id: 'ioe', href: 'index.html', icon: 'assets/v3/img/nav-ioe.webp', label: 'IOE' },
-      { id: 'hk1', href: 'luyen-de-hk1.html', icon: 'assets/v3/img/nav-hk1.webp', label: 'Toán & TV' },
+      { id: 'home', href: 'index.html', emoji: '🏠', label: 'Trang chủ', iconOnly: true },
+      { id: 'ioe', href: 'ioe.html', icon: 'assets/v3/img/nav-ioe.webp', label: 'IOE' },
+      { id: 'toan', href: 'toan.html', emoji: '📐', label: 'Toán' },
+      { id: 'tv', href: 'tieng-viet.html', emoji: '📘', label: 'Tiếng Việt' },
+      { id: 'tin', href: 'tin-hoc-hk1.html', emoji: '💻', label: 'Tin học' },
       { id: 'typing', href: 'b_t_p_l_i_luy_n_g_10_ng_n.html', icon: 'assets/v3/img/nav-typing.webp', label: 'Gõ 10 ngón' }
     ];
 
     const nav = document.createElement('nav');
     nav.className = 'hub-nav-group';
-    nav.setAttribute('aria-label', 'Chuyển nhanh giữa 3 môn');
+    nav.setAttribute('aria-label', 'Chọn môn học');
     pages.forEach(p => {
       const a = document.createElement('a');
       a.href = p.href;
-      a.className = 'hub-nav-pill' + (p.id === activePage ? ' active' : '');
-      a.innerHTML = `<img class="hub-ico" src="${p.icon}" alt=""><span>${p.label}</span>`;
+      a.className = 'hub-nav-pill hub-nav-' + p.id + (p.id === activePage ? ' active' : '') + (p.iconOnly ? ' icon-only' : '');
+      const ico = p.icon ? `<img class="hub-ico" src="${p.icon}" alt="">` : `<span class="hub-nav-emoji" aria-hidden="true">${p.emoji}</span>`;
+      a.innerHTML = p.iconOnly ? ico : `${ico}<span>${p.label}</span>`;
+      if (p.iconOnly) { a.title = p.label; a.setAttribute('aria-label', p.label); }
       if (p.id === activePage) a.setAttribute('aria-current', 'page');
       nav.appendChild(a);
     });
@@ -1526,6 +1531,8 @@
 
     menu.append(expBtn, impBtn);
     wrap.append(bBtn, menu, impInput);
+    // Trang nào đã có mục Sao lưu trong menu Bố mẹ thì không lặp lại nút Sao lưu ở thanh trên
+    const pageHasBackup = Boolean(document.getElementById('export-json-btn'));
 
     if (!compact) {
       const srsBtn = document.createElement('button');
@@ -1539,10 +1546,11 @@
           window.Mastery.openMistakeBookModal({ filter: 'due' });
         }
       });
-      right.append(srsBtn, profBtn, coins, shopBtn, wrap);
+      right.append(srsBtn, profBtn, coins, shopBtn);
     } else {
-      right.append(profBtn, coins, shopBtn, wrap);
+      right.append(profBtn, coins, shopBtn);
     }
+    if (!pageHasBackup) right.append(wrap);
 
     return { nav, right };
   }
@@ -1566,7 +1574,42 @@
       window.Mastery.updateBadges();
     }
     mountWelcomeDock(activePage);
+    compactStudentInputs();
     registerPWA();
+  }
+
+  /* Họ tên + Lớp: nhập một lần, sau đó thu gọn thành chip "👦 Phong · 3A" */
+  function compactStudentInputs() {
+    const wrap = document.querySelector('.student-inputs');
+    if (!wrap || wrap.dataset.compactReady) return;
+    wrap.dataset.compactReady = '1';
+    const nameEl = wrap.querySelector('#student-name');
+    const classEl = wrap.querySelector('#student-class');
+    if (!nameEl) return;
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'student-chip';
+    chip.title = 'Bấm để sửa họ tên và lớp';
+    wrap.appendChild(chip);
+    const refresh = () => {
+      const name = (nameEl.value || '').trim();
+      const cls = classEl ? (classEl.value || '').trim() : '';
+      chip.textContent = `👦 ${name}${cls ? ' · ' + cls : ''}`;
+      return name;
+    };
+    const collapse = () => { if (refresh()) wrap.classList.add('is-compact'); };
+    chip.addEventListener('click', () => {
+      wrap.classList.remove('is-compact');
+      nameEl.focus();
+    });
+    wrap.addEventListener('focusout', e => {
+      if (e.relatedTarget && wrap.contains(e.relatedTarget)) return;
+      collapse();
+    });
+    [nameEl, classEl].forEach(el => el && el.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); el.blur(); collapse(); }
+    }));
+    setTimeout(collapse, 0);
   }
 
   /* ==================== PHONG WELCOME DOCK & MODAL ==================== */
@@ -1706,7 +1749,7 @@
   }
 
   function mountWelcomeDock(activePage) {
-    if (activePage !== 'ioe' && activePage !== 'hk1') return;
+    if (!['home', 'ioe', 'hk1', 'toan', 'tv'].includes(activePage)) return;
     if (hubState.welcomeSeen) return;
     if (document.getElementById('hub-welcome-dock')) return;
 

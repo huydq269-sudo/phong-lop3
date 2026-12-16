@@ -9,7 +9,8 @@ import json
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"
+import os, sys
+CHROME = os.environ.get("CHROME_PATH") or ("C:/Program Files/Google/Chrome/Application/chrome.exe" if sys.platform == "win32" else "/usr/bin/google-chrome")
 DRAFT = "ioe_grade3_mock_draft_v33"
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -184,7 +185,7 @@ def verify_draft_handoff(context, page, url):
 def main():
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=ROOT)) as server:
         Thread(target=server.serve_forever, daemon=True).start()
-        url = f"http://127.0.0.1:{server.server_port}/index.html"
+        url = f"http://127.0.0.1:{server.server_port}/ioe.html"
         with sync_playwright() as p:
             browser = p.chromium.launch(executable_path=CHROME, headless=True)
             context = browser.new_context(viewport={"width": 1366, "height": 768}, service_workers="block")
@@ -215,12 +216,12 @@ def main():
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             for width, height in ((390, 844), (1366, 768)):
                 page.set_viewport_size({"width": width, "height": height})
-                for name in ("index.html", "luyen-de-hk1.html", "b_t_p_l_i_luy_n_g_10_ng_n.html"):
-                    page.goto(url.replace("index.html", name), wait_until="load")
+                for name in ("index.html", "ioe.html", "toan.html", "tieng-viet.html", "tin-hoc-hk1.html", "b_t_p_l_i_luy_n_g_10_ng_n.html"):
+                    page.goto(url.replace("ioe.html", name), wait_until="load")
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (name, width)
             assert not console_errors, console_errors
             assert not request_errors, request_errors
-            print("Chrome", browser.version, "| Partial marking, draft reload and close, locked result, five-question review, draft handoff, 3 local pages")
+            print("Chrome", browser.version, "| Partial marking, draft reload and close, locked result, five-question review, draft handoff, 6 local pages")
             print("Console errors:", len(console_errors), "HTTP >= 400:", len(request_errors))
             browser.close()
         server.shutdown()

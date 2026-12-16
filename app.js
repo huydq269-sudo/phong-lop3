@@ -41,7 +41,19 @@ function updateIoeParentBtn() {
   if (!btn) return;
   const on = isParentModeOn();
   btn.classList.toggle("unlocked", on);
-  btn.textContent = on ? "🔓 Bố mẹ: Bật" : "🔒 Bố mẹ";
+  btn.textContent = on ? "🔓 Tắt chế độ Bố mẹ" : "🔒 Mở đáp án & cách giảng";
+  const menuBtn = document.getElementById("utils-toggle-btn");
+  if (menuBtn && menuBtn.classList.contains("btn-parent-menu")) {
+    menuBtn.classList.toggle("unlocked", on);
+    menuBtn.textContent = on ? "🔓 Bố mẹ: Bật ▾" : "👪 Bố mẹ ▾";
+  }
+}
+
+function makeNavGroupLabel(text) {
+  const label = document.createElement("div");
+  label.className = "nav-group-label";
+  label.textContent = text;
+  return label;
 }
 
 function findGroupForQuestion(section, q) {
@@ -396,6 +408,8 @@ function renderSidebar() {
   const nav = document.getElementById("section-nav");
   nav.innerHTML = "";
 
+  nav.appendChild(makeNavGroupLabel("Ôn tập"));
+
   // 1. Pinned: 🔥 Săn lại câu sai
   const huntBtn = document.createElement("button");
   huntBtn.type = "button";
@@ -418,7 +432,7 @@ function renderSidebar() {
   reviewBtn.type = "button";
   reviewBtn.id = "nav-quick-review";
   reviewBtn.className = `nav-item ${activeViewMode === "quick-review" ? "active" : ""}`;
-  reviewBtn.innerHTML = '<span class="nav-title">Ôn 5 phút</span><span class="nav-badge">Tối đa 5 câu</span>';
+  reviewBtn.innerHTML = '<span class="nav-title">⚡ Ôn 5 phút</span><span class="nav-badge">Tối đa 5 câu</span>';
   reviewBtn.addEventListener("click", openQuickReview);
   nav.appendChild(reviewBtn);
 
@@ -439,6 +453,8 @@ function renderSidebar() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
   nav.appendChild(mockBtn);
+
+  nav.appendChild(makeNavGroupLabel(`${IOE_SECTIONS.length} dạng bài`));
 
   IOE_SECTIONS.forEach((sec) => {
     const qs = getAllQuestions(sec);

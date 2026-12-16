@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiếng Việt HK1 Lớp 3 – 30 Đề Luyện Thi</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#3B82F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" href="assets/v3/img/icon-192.png" />
+  <link rel="icon" href="assets/v3/img/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/core.css?v=3.7.1" />
+  <link rel="stylesheet" href="assets/hk1.css?v=3.7.1" />
+</head>
+<body data-subject="tv">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="btn mobile-only" type="button" aria-label="Mở danh sách đề">☰ Đề</button>
+      <div class="brand">
+        <span class="brand-badge brand-badge-tv">📘 TIẾNG VIỆT</span>
+        <div>
+          <h1>Tiếng Việt lớp 3</h1>
+          <p>Cuối học kì 1 · 30 đề</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="topbar-right">
+      <div class="student-inputs">
+        <input id="student-name" type="text" placeholder="Họ và tên bé..." aria-label="Họ và tên bé" />
+        <input id="student-class" type="text" placeholder="Lớp" class="input-class" aria-label="Lớp" />
+      </div>
+      <div class="pill-info" title="Số đề đã có bài làm">
+        <span id="overall-progress">0 / 30 đề</span>
+      </div>
+      <div class="pill-info" title="Đồng hồ làm bài theo từng đề (40 phút đếm ngược hoặc đếm lên)">
+        <span id="timer-display">40:00</span>
+        <button id="timer-mode" class="mini-btn" type="button" title="Chuyển Đếm ngược 40p / Đếm lên">↓40p</button>
+        <button id="timer-toggle" class="mini-btn" type="button" title="Bắt đầu / Tạm dừng">▶</button>
+        <button id="timer-reset" class="mini-btn" type="button" title="Đặt lại đồng hồ">↺</button>
+      </div>
+      <div class="utils-menu">
+        <button id="utils-toggle-btn" class="btn btn-parent-menu" type="button" aria-expanded="false" aria-haspopup="true" title="Dành cho bố mẹ: đáp án, báo cáo, sao lưu">👪 Bố mẹ ▾</button>
+        <div id="utils-dropdown" class="utils-dropdown" hidden role="menu">
+          <button id="parent-mode-btn" type="button" role="menuitem" title="Mở khóa xem đáp án và hướng dẫn bố mẹ giảng cho con">🔒 Mở đáp án &amp; cách giảng</button>
+          <button id="report-menu-btn" type="button" role="menuitem">📊 Báo cáo cho Bố Mẹ</button>
+          <button id="srs-menu-btn" type="button" role="menuitem">📒 Sổ lỗi sai (Ôn tập)</button>
+          <button id="print-btn" type="button" role="menuitem">🖨️ In đề / Lưu PDF</button>
+          <button id="export-json-btn" type="button" role="menuitem">💾 Xuất sao lưu (.json)</button>
+          <button id="import-json-btn" type="button" role="menuitem">📂 Nhập khôi phục (.json)</button>
+          <hr class="menu-sep" />
+          <button id="reset-subject-btn" class="menu-danger" type="button" role="menuitem">🗑️ Xóa bài làm môn Tiếng Việt</button>
+        </div>
+      </div>
+      <input id="import-json-input" type="file" accept=".json,application/json" hidden />
+    </div>
+  </header>
+
+  <div class="main-layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-head">
+        <h2 id="sidebar-title">30 Đề Tiếng Việt</h2>
+        <div class="overall-bar-wrap">
+          <div id="subject-bar" class="overall-bar" style="width: 0%"></div>
+        </div>
+      </div>
+      <nav id="exam-nav" class="exam-nav"></nav>
+    </aside>
+
+    <main class="content-area" id="content-area"></main>
+  </div>
+
+  <!-- Image Zoom Modal -->
+  <div id="image-modal" class="modal" hidden role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-content">
+      <button id="close-image-modal" class="modal-close" type="button" aria-label="Đóng">&times;</button>
+      <img id="modal-img" src="" alt="Phóng to hình minh họa" />
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-backdrop" id="confirm-backdrop"></div>
+    <div class="confirm-box" style="position:relative; z-index:1;">
+      <h3 id="confirm-title">Xác nhận</h3>
+      <p id="confirm-msg"></p>
+      <div class="confirm-actions">
+        <button id="confirm-cancel-btn" class="btn" type="button">Hủy</button>
+        <button id="confirm-ok-btn" class="btn btn-primary" type="button">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parent Gate Modal -->
+  <div id="parent-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="parent-modal-title">
+    <div class="modal-backdrop" id="parent-backdrop"></div>
+    <div class="confirm-box" style="position:relative; z-index:1;">
+      <h3 id="parent-modal-title">🔒 Mở khóa Chế độ Phụ huynh</h3>
+      <p id="parent-question-text">Để tránh bé xem trước đáp án, bố mẹ hãy trả lời phép tính nhanh sau:</p>
+      <input id="parent-answer-input" type="text" inputmode="numeric" placeholder="Nhập kết quả..." style="padding:8px 12px; border:2px solid var(--line-strong); border-radius:10px; font-weight:800; font-size:1.05rem;" />
+      <p id="parent-error-msg" style="color:#DC2626; font-weight:700;" hidden></p>
+      <div class="confirm-actions">
+        <button id="parent-cancel-btn" class="btn" type="button">Đóng</button>
+        <button id="parent-unlock-btn" class="btn btn-submit" type="button">Mở khóa</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-banner" class="toast-banner" hidden role="status"></div>
+
+  <button id="math-scratch-fab" class="btn btn-primary scratch-fab" type="button" hidden>📝 Mở nháp</button>
+  <div id="math-scratch-drawer" class="scratch-drawer" hidden role="dialog" aria-label="Bảng nháp môn Toán">
+    <div class="scratch-head">
+      <span class="scratch-title">📝 Bảng nháp Toán (Vẽ tay / Chuột)</span>
+      <div class="scratch-controls">
+        <button id="scratch-ink-black" class="btn ink-btn active" type="button" data-color="#0F172A">⚫ Đen</button>
+        <button id="scratch-ink-red" class="btn ink-btn" type="button" data-color="#DC2626">🔴 Đỏ</button>
+        <button id="scratch-clear-btn" class="btn" type="button">🧹 Xóa sạch</button>
+        <button id="scratch-close-btn" class="btn" type="button">✖ Đóng</button>
+      </div>
+    </div>
+    <canvas id="math-scratch-canvas" class="scratch-canvas"></canvas>
+  </div>
+
+
+  <script src="assets/v3/media/manifest-media.js?v=3.7.1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" crossorigin="anonymous"></script>
+  <script src="assets/core.js?v=3.7.1"></script>
+  <script src="assets/mastery.js?v=3.7.1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/diff@7.0.0/dist/diff.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
+  <script src="read-aloud-data.js?v=3.7.1"></script>
+  <script src="exams-data.js?v=3.7.1"></script>
+  <script src="assets/hk1.js?v=3.7.1"></script>
+</body>
+</html>

@@ -3,135 +3,358 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Góc Học Tập Lớp 3 – Hôm nay học gì?</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#3B82F6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="apple-touch-icon" href="assets/v3/img/icon-192.png" />
   <link rel="icon" href="assets/v3/img/icon-192.png" />
-  <title>Luyện Thi IOE Tiếng Anh Lớp 3 - Cấp Quận/Huyện &amp; Thành Phố (320 Câu)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/core.css?v=3.6.3" />
-  <link rel="stylesheet" href="styles.css?v=3.6.3" />
+  <link rel="stylesheet" href="assets/core.css?v=3.7.1" />
+  <style>
+    :root {
+      --ink: #16324F;
+      --muted: #4E6A85;
+      --card: #FFFFFF;
+      --line: #CFE3F3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(1200px 500px at 10% -10%, #DDF0FF 0%, transparent 60%),
+                  radial-gradient(900px 500px at 110% 0%, #FFF3C7 0%, transparent 55%),
+                  #F3F9FF;
+      color: var(--ink);
+      font-family: "Be Vietnam Pro", "Nunito", system-ui, sans-serif;
+    }
+    .home {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 22px 18px 48px;
+    }
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 22px;
+      padding: 18px 22px;
+      box-shadow: 0 6px 0 #D6E8F7;
+    }
+    .hero img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .hero h1 {
+      margin: 0;
+      font-family: "Baloo 2", "Nunito", sans-serif;
+      font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+      line-height: 1.15;
+    }
+    .hero p { margin: 4px 0 0; color: var(--muted); font-weight: 600; }
+    .hero-actions {
+      margin-left: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1.5px solid #E2A914;
+      border-bottom-width: 4px;
+      background: linear-gradient(180deg, #FFE47A 0%, #FFCA3A 100%);
+      color: #4A3000;
+      font: 800 1rem "Baloo 2", "Nunito", sans-serif;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-btn.secondary {
+      background: #FFFFFF;
+      border-color: #F5B5B5;
+      color: #9F1D1D;
+    }
+    .pill-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+    .pill-btn[hidden] { display: none; }
+
+    h2.section-title {
+      margin: 28px 4px 12px;
+      font-family: "Baloo 2", "Nunito", sans-serif;
+      font-size: 1.35rem;
+    }
+    .subjects {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
+    }
+    /* 3 môn chính hàng trên, 2 môn kỹ năng hàng dưới */
+    .subjects > .subject-card { grid-column: span 2; }
+    .subjects > .subject-card:nth-child(n+4) { grid-column: span 3; }
+    .subject-card {
+      --c: #3B82F6;
+      --c-soft: #E6F0FF;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 18px;
+      border-radius: 20px;
+      background: var(--card);
+      border: 2px solid var(--c-soft);
+      box-shadow: 0 6px 0 var(--c-soft);
+      color: inherit;
+      text-decoration: none;
+      transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+    }
+    .subject-card:hover, .subject-card:focus-visible {
+      transform: translateY(-3px);
+      border-color: var(--c);
+      box-shadow: 0 9px 0 var(--c-soft);
+      outline: none;
+    }
+    .subject-card:active { transform: translateY(2px); box-shadow: 0 3px 0 var(--c-soft); }
+    .subject-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      background: var(--c-soft);
+    }
+    .subject-icon img { width: 40px; height: 40px; object-fit: contain; }
+    .subject-card h3 {
+      margin: 0;
+      font-family: "Baloo 2", "Nunito", sans-serif;
+      font-size: 1.35rem;
+      line-height: 1.1;
+    }
+    .subject-card .desc { margin: 0; color: var(--muted); font-size: 0.92rem; font-weight: 500; min-height: 2.6em; }
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: #EEF2F7;
+      overflow: hidden;
+    }
+    .bar > span {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: var(--c);
+      transition: width 400ms ease;
+    }
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .stat strong { color: var(--ink); }
+    .go {
+      margin-top: auto;
+      align-self: flex-start;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--c);
+      color: #FFFFFF;
+      font: 800 0.95rem "Baloo 2", "Nunito", sans-serif;
+    }
+    .s-ioe { --c: #E58A00; --c-soft: #FFEFC7; }
+    .s-toan { --c: #1F7BB8; --c-soft: #D6EEFC; }
+    .s-tv { --c: #2E9A55; --c-soft: #D9F5E2; }
+    .s-tin { --c: #6D4BD1; --c-soft: #E9E1FF; }
+    .s-typing { --c: #D9466F; --c-soft: #FFE1EA; }
+
+    .parent-row {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .link-btn {
+      background: none;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font: inherit;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .link-btn:hover { background: #FFFFFF; }
+
+    @media (max-width: 640px) {
+      .hero { flex-wrap: wrap; padding: 16px; gap: 12px; }
+      .hero img { width: 60px; height: 60px; }
+      .hero > div:not(.hero-actions) { flex: 1; min-width: 0; }
+      .hero h1 { font-size: 1.35rem; }
+      .hero-actions { margin-left: 0; width: 100%; flex-direction: row; flex-wrap: wrap; }
+      .hero-actions .pill-btn { flex: 1; }
+      .subjects { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .subjects > .subject-card, .subjects > .subject-card:nth-child(n+4) { grid-column: auto; }
+      .subject-card { padding: 14px; }
+      .subject-card .desc { display: none; }
+    }
+    @media (max-width: 380px) {
+      .subjects { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 641px) and (max-width: 860px) {
+      .subjects { grid-template-columns: 1fr 1fr; }
+      .subjects > .subject-card, .subjects > .subject-card:nth-child(n+4) { grid-column: auto; }
+    }
+  </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Top Header -->
-    <header class="topbar">
-      <div class="topbar-left">
-        <button id="menu-toggle" class="icon-btn mobile-only" type="button" aria-label="Mở danh mục dạng bài">☰</button>
-        <div class="brand">
-          <span class="brand-badge">IOE LỚP 3</span>
-          <div>
-            <h1>Luyện Thi IOE</h1>
-            <p class="subtitle">16 dạng · 320 câu</p>
-          </div>
-        </div>
+  <main class="home">
+    <section class="hero" aria-labelledby="hello">
+      <img id="hero-avatar" src="assets/v3/img/avatar-rookie.webp" alt="" />
+      <div>
+        <h1 id="hello">Chào bạn! Hôm nay học gì nào?</h1>
+        <p id="hello-sub">Chọn một môn bên dưới để bắt đầu nhé.</p>
       </div>
-
-      <div class="topbar-right">
-        <div class="student-inputs">
-          <input id="student-name" type="text" placeholder="Họ và tên bé..." aria-label="Họ và tên học sinh" />
-          <input id="student-class" type="text" placeholder="Lớp" class="input-class" aria-label="Lớp" />
-        </div>
-        <div class="stats-pill" title="Tiến độ làm bài">
-          <span id="overall-progress-text">0 / 320 câu</span>
-          <span class="divider">|</span>
-          <span id="overall-score-text">Đúng: 0</span>
-        </div>
-        <div class="timer-pill" title="Đồng hồ làm bài">
-          <span id="timer-display">00:00</span>
-          <button id="timer-toggle-btn" class="mini-btn" type="button" aria-label="Bắt đầu hoặc tạm dừng đồng hồ" title="Bắt đầu / Tạm dừng đồng hồ">▶</button>
-          <button id="timer-reset-btn" class="mini-btn" type="button" aria-label="Đặt lại đồng hồ" title="Đặt lại đồng hồ">↺</button>
-        </div>
-        <button id="summary-btn" class="primary-btn" type="button">📊 Tổng kết</button>
-        <button id="parent-mode-btn" class="secondary-btn btn-parent" type="button" title="Mở khóa Chế độ Bố Mẹ để xem đáp án và cách giảng cho con">🔒 Bố mẹ</button>
-        <div class="utils-menu">
-          <button id="utils-toggle-btn" class="secondary-btn" type="button" aria-expanded="false" aria-haspopup="true">⚙ Tiện ích ▾</button>
-          <div id="utils-dropdown" class="utils-dropdown" hidden role="menu">
-            <button id="report-menu-btn" type="button" role="menuitem">📊 Báo cáo cho Bố Mẹ</button>
-            <button id="srs-menu-btn" type="button" role="menuitem">📒 Sổ lỗi sai (Ôn tập)</button>
-            <button id="print-btn" type="button" role="menuitem">🖨️ In phần này / Lưu PDF</button>
-            <button id="export-json-btn" type="button" role="menuitem">💾 Xuất sao lưu (.json)</button>
-            <button id="import-json-btn" type="button" role="menuitem">📂 Nhập khôi phục (.json)</button>
-            <a href="luyen-de-hk1.html" role="menuitem">📘 Đề Toán &amp; TV HK1</a>
-            <a href="b_t_p_l_i_luy_n_g_10_ng_n.html" role="menuitem">⌨️ Tập gõ 10 ngón</a>
-          </div>
-        </div>
-        <input id="import-json-input" type="file" accept=".json,application/json" hidden />
+      <div class="hero-actions">
+        <button id="missions-btn" class="pill-btn" type="button">🎯 Nhiệm vụ hôm nay</button>
+        <button id="review-btn" class="pill-btn secondary" type="button" hidden>📒 Ôn lại <span id="due-count">0</span> câu sai</button>
       </div>
-    </header>
+    </section>
 
-    <div class="main-layout">
-      <!-- Sidebar Navigation -->
-      <aside id="sidebar" class="sidebar">
-        <div class="sidebar-header">
-          <h2>16 Dạng Bài Tập</h2>
-          <div class="overall-bar-wrap">
-            <div id="overall-bar" class="overall-bar" style="width: 0%"></div>
-          </div>
-        </div>
-        <nav id="section-nav" class="section-nav"></nav>
-        <div class="sidebar-footer">
-          <button id="reset-all-btn" class="danger-outline-btn" type="button">🗑️ Xóa toàn bộ bài làm</button>
-        </div>
-      </aside>
+    <h2 class="section-title">Các môn học</h2>
+    <nav class="subjects" aria-label="Các môn học">
+      <a class="subject-card s-ioe" href="ioe.html">
+        <div class="subject-icon"><img src="assets/v3/img/nav-ioe.webp" alt="" /></div>
+        <h3>Tiếng Anh IOE</h3>
+        <p class="desc">16 dạng bài, thi thử 30 phút đấu Boss Rồng.</p>
+        <div class="bar"><span data-bar="ioe"></span></div>
+        <div class="stat"><span>Đã làm</span><strong data-stat="ioe">0 / 320 câu</strong></div>
+        <span class="go">Vào học →</span>
+      </a>
+      <a class="subject-card s-toan" href="toan.html">
+        <div class="subject-icon">📐</div>
+        <h3>Toán</h3>
+        <p class="desc">30 đề cuối học kì 1, có bảng nháp và gợi ý.</p>
+        <div class="bar"><span data-bar="toan"></span></div>
+        <div class="stat"><span>Đã nộp</span><strong data-stat="toan">0 / 30 đề</strong></div>
+        <span class="go">Vào học →</span>
+      </a>
+      <a class="subject-card s-tv" href="tieng-viet.html">
+        <div class="subject-icon">📘</div>
+        <h3>Tiếng Việt</h3>
+        <p class="desc">30 đề đọc hiểu, chính tả, đọc thành tiếng.</p>
+        <div class="bar"><span data-bar="tv"></span></div>
+        <div class="stat"><span>Đã nộp</span><strong data-stat="tv">0 / 30 đề</strong></div>
+        <span class="go">Vào học →</span>
+      </a>
+      <a class="subject-card s-tin" href="tin-hoc-hk1.html">
+        <div class="subject-icon">💻</div>
+        <h3>Tin học</h3>
+        <p class="desc">6 đề học kì 1: máy tính, chuột, bàn phím, Internet.</p>
+        <div class="bar"><span data-bar="tin"></span></div>
+        <div class="stat"><span>Đã nộp</span><strong data-stat="tin">0 / 6 đề</strong></div>
+        <span class="go">Vào học →</span>
+      </a>
+      <a class="subject-card s-typing" href="b_t_p_l_i_luy_n_g_10_ng_n.html">
+        <div class="subject-icon"><img src="assets/v3/img/nav-typing.webp" alt="" /></div>
+        <h3>Gõ 10 ngón</h3>
+        <p class="desc">Lái xe đua bằng bàn phím, gõ chữ có dấu.</p>
+        <div class="bar"><span data-bar="typing"></span></div>
+        <div class="stat"><span>Đã xong</span><strong data-stat="typing">0 bài</strong></div>
+        <span class="go">Vào học →</span>
+      </a>
+    </nav>
 
-      <!-- Content Area -->
-      <main class="content-area">
-        <div id="print-paper-header"></div>
-        <div id="section-header" class="section-header"></div>
-        <div id="questions-container" class="questions-container"></div>
-        <div id="section-footer" class="section-footer"></div>
-      </main>
+    <div class="parent-row">
+      <span>Dành cho bố mẹ:</span>
+      <button id="report-btn" class="link-btn" type="button">📊 Báo cáo học tập</button>
+      <button id="export-json-btn" class="link-btn" type="button">💾 Sao lưu</button>
+      <button id="import-btn" class="link-btn" type="button">📂 Khôi phục</button>
+      <input id="import-input" type="file" accept=".json,application/json" hidden />
     </div>
-  </div>
+  </main>
 
-  <!-- Image Zoom Modal -->
-  <div id="image-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Phóng to hình minh họa">
-    <div class="modal-backdrop"></div>
-    <div class="modal-content image-modal-content">
-      <button id="close-image-modal" class="modal-close" type="button" aria-label="Đóng">&times;</button>
-      <img id="modal-img" src="" alt="Phóng to hình ảnh" />
-    </div>
-  </div>
-
-  <!-- Summary Modal -->
-  <div id="summary-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="summary-modal-title">
-    <div class="modal-backdrop"></div>
-    <div class="modal-content summary-modal-content">
-      <div class="modal-header">
-        <h2 id="summary-modal-title">📊 Bảng Tổng Kết Kết Quả</h2>
-        <button id="close-summary-modal" class="modal-close" type="button" aria-label="Đóng">&times;</button>
-      </div>
-      <div id="summary-body" class="summary-body"></div>
-    </div>
-  </div>
-
-  <!-- Confirm Modal -->
-  <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-    <div class="modal-backdrop" id="confirm-backdrop"></div>
-    <div class="modal-content confirm-box">
-      <h3 id="confirm-title">Xác nhận xóa bài làm</h3>
-      <p id="confirm-msg"></p>
-      <div class="confirm-actions">
-        <button id="confirm-cancel-btn" class="secondary-btn" type="button">Hủy</button>
-        <button id="confirm-ok-btn" class="primary-btn" type="button">Đồng ý xóa</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast-banner" class="toast-banner" hidden role="status"></div>
-
-  <script src="assets/v3/media/manifest-media.js?v=3.6.3"></script>
+  <script src="assets/v3/media/manifest-media.js?v=3.7.1"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" crossorigin="anonymous"></script>
-  <script src="assets/core.js?v=3.6.3"></script>
-  <script src="assets/mastery.js?v=3.6.3"></script>
+  <script src="assets/core.js?v=3.7.1"></script>
+  <script src="assets/mastery.js?v=3.7.1"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
-  <script src="config.js?v=3.6.3"></script>
-  <script src="data.js?v=3.6.3"></script>
-  <script src="ioe-parent-guide.js?v=3.6.3"></script>
-  <script src="app.js?v=3.6.3"></script>
+  <script>
+    (function () {
+      'use strict';
+      const TIN_TOTAL = 6; // 3 đề có tự luận + 3 đề 20 câu trắc nghiệm (tin-hoc-data.js)
+      const pct = (a, b) => (b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0);
+      const setStat = (key, text, percent) => {
+        const s = document.querySelector(`[data-stat="${key}"]`);
+        const b = document.querySelector(`[data-bar="${key}"]`);
+        if (s) s.textContent = text;
+        if (b) b.style.width = `${percent}%`;
+      };
+
+      function tinSubmitted() {
+        try {
+          const raw = JSON.parse(localStorage.getItem('phong_hk1_exams_v1') || '{}');
+          const tin = raw && raw.tin ? raw.tin : {};
+          return Array.from({ length: TIN_TOTAL }, (_, i) => i).filter(i => tin[i] && tin[i].submitted).length;
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      function render() {
+        const s = window.Mastery && window.Mastery.getStatsSummary ? window.Mastery.getStatsSummary() : null;
+        if (s) {
+          setStat('ioe', `${s.en.answered} / ${s.en.total} câu`, pct(s.en.answered, s.en.total));
+          setStat('toan', `${s.hk1.toanDone} / ${s.hk1.totalToan} đề${s.hk1.toanAvg !== null ? ` · TB ${s.hk1.toanAvg}` : ''}`, pct(s.hk1.toanDone, s.hk1.totalToan));
+          setStat('tv', `${s.hk1.tvDone} / ${s.hk1.totalTv} đề${s.hk1.tvAvg !== null ? ` · TB ${s.hk1.tvAvg}` : ''}`, pct(s.hk1.tvDone, s.hk1.totalTv));
+          setStat('typing', `${s.typing.done} / ${s.typing.total} bài`, pct(s.typing.done, s.typing.total));
+          const due = s.srs.dueCount;
+          const reviewBtn = document.getElementById('review-btn');
+          document.getElementById('due-count').textContent = String(due);
+          reviewBtn.hidden = due <= 0;
+          if (due > 0) document.getElementById('hello-sub').textContent = `Có ${due} câu sai cần ôn lại hôm nay. Ôn xong rồi học bài mới nhé!`;
+        }
+        const tin = tinSubmitted();
+        setStat('tin', `${tin} / ${TIN_TOTAL} đề`, pct(tin, TIN_TOTAL));
+      }
+
+      if (window.HubV2) {
+        window.HubV2.mountNavBar('home', { mode: 'ribbon', target: document.body });
+        const av = window.HubV2.getEquippedAvatar && window.HubV2.getEquippedAvatar();
+        if (av && av.img) document.getElementById('hero-avatar').src = av.img;
+        document.getElementById('missions-btn').addEventListener('click', () => window.HubV2.openMissionsModal());
+      }
+      document.getElementById('review-btn').addEventListener('click', () => {
+        window.Mastery && window.Mastery.openMistakeBookModal({ filter: 'due' });
+      });
+      document.getElementById('report-btn').addEventListener('click', () => {
+        if (!window.HubV2 || !window.Mastery) return;
+        window.HubV2.askParentMathGate('Báo cáo Bố Mẹ', 'Mở báo cáo kết quả học tập.', () => window.Mastery.openParentReportModal());
+      });
+      document.getElementById('export-json-btn').addEventListener('click', () => window.Mastery && window.Mastery.exportUnifiedBackup());
+      document.getElementById('import-btn').addEventListener('click', () => document.getElementById('import-input').click());
+      document.getElementById('import-input').addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (f && window.Mastery) window.Mastery.importUnifiedBackup(f, () => location.reload());
+        e.target.value = '';
+      });
+      render();
+      window.addEventListener('pageshow', render);
+    })();
+  </script>
 </body>
 </html>
