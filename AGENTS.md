@@ -3,9 +3,9 @@
 - `index.html` là trang chủ "Hôm nay học gì?" (6 thẻ môn, tiến độ, nhiệm vụ ngày). Thanh chọn môn dùng chung ở `assets/core.js` (`buildNavMarkup`).
 - Trang IOE là `ioe.html`, logic nằm ở app.js và ngân hàng câu ở data.js.
 - Toán là `toan.html`, Tiếng Việt là `tieng-viet.html`: cùng dùng `assets/hk1.js` + `assets/hk1.css`, khóa môn bằng `<body data-subject="toan|tv">`, chung khóa lưu `phong_hk1_exams_v1`. `luyen-de-hk1.html` chỉ còn là trang chuyển hướng cho link cũ.
-- Công nghệ là cong-nghe.html (dữ liệu cong-nghe-data.js, lưu ở phong_hk1_exams_v1.cn, tự luận do bố mẹ bấm Đạt/Chưa đạt; kiểm bằng tests/verify_cn_v373.py).
+- Công nghệ là cong-nghe.html (dùng khung của toan.html + assets/hk1.css, logic ở assets/cn.js, dữ liệu cong-nghe-data.js, lưu ở phong_hk1_exams_v1.cn, tự luận do bố mẹ bấm Đạt/Chưa đạt; kiểm bằng tests/verify_cn_v373.py).
 - Tin học là `tin-hoc-hk1.html`; Bé tập lái (`b_t_p_l_i_luy_n_g_10_ng_n.html`) có nhật ký riêng.
-- Đổi phiên bản: thay chuỗi `3.7.3` ở `sw.js` (`CACHE_NAME`) và mọi `?v=` trong các trang HTML cùng lúc.
+- Đổi phiên bản: thay chuỗi `3.7.4` ở `sw.js` (`CACHE_NAME`) và mọi `?v=` trong các trang HTML cùng lúc.
 - Đọc CHANGELOG.md (nhật ký duy nhất; ghi thêm một dòng vào mục Tóm tắt sau mỗi lần nâng bản) và đối chiếu các tệp đang dùng trước khi sửa. Dùng python -X utf8 tests/verify_ioe_v33.py để kiểm cả luồng IOE và hiển thị bảy trang trong Chrome qua máy chủ cục bộ. Kiểm service worker trên HTTP cục bộ.
 - Giữ khóa lưu tiến độ của các bản cũ. Chỉ thay thế nháp thi thử sau xác nhận hoặc dọn nháp của đúng lần nộp. Dùng hồ sơ trình duyệt thử riêng.
 - Cô lập dữ liệu dùng chung trên GitHub Pages: Phong chỉ đọc/ghi 6 khóa `['hub_v2_state', 'ioe_grade3_practice_v1', 'ioe_grade3_mock_draft_v33', 'phong_hk1_exams_v1', 'be-tap-lai-v1', 'phong_lop3_srs_v1']` (`app: 'phong-lop3'`), tuyệt đối không chạm các khóa `mo_*` của Bé Mỡ; giữ `Mỡ/` trong `.gitignore`.
@@ -13,7 +13,7 @@
 ## Trạng thái
 
 - Bổ sung `assets/mastery.js` quản lý Sổ lỗi sai SRS 1–3–7 ngày (`phong_lop3_srs_v1`, kế thừa `wrongKeys` và ưu tiên câu đến hạn trong **Ôn 5 phút**), Báo cáo Bố Mẹ 1 màn hình, và Xuất/Nhập JSON cô lập (`phong-lop3-backup-YYYY-MM-DD.json`).
-- Cache và query các trang dùng `v3.7.3` (`sw.js` `CACHE_NAME = 'phong-lop3-v3.7.3'`).
+- Cache và query các trang dùng `v3.7.4` (`sw.js` `CACHE_NAME = 'phong-lop3-v3.7.4'`).
 - Thi thử lưu câu, lựa chọn, thứ tự đáp án và thời gian; có 25 câu thuộc đủ 16 dạng; mục Ôn 5 phút chọn tối đa 5 câu từ Săn lại câu sai (ưu tiên câu đến hạn SRS).
 - Bé tập lái của Phong đã có Bài 16 Đi học vui sao. Chrome đã gõ hết khổ đầu ở chế độ có dấu và khôi phục trạng thái hoàn thành sau khi tải lại.
 - V3.6 bổ sung Tin học HK1 và luyện tối đa 5 câu dạng sai nhiều nhất. Kiểm thử với tests/verify_tin_v36.py và tests/verify_ioe_v33.py. Giữ Mỡ tách riêng.

@@ -1,4 +1,4 @@
-"""Kiểm trang Công nghệ V3.7.3: chấm, Boss, sổ lỗi sai, trang chủ, hiển thị."""
+"""Kiểm trang Công nghệ V3.7.4: khung giống Toán, chấm, Boss, sổ lỗi sai, trang chủ, hiển thị."""
 from verify_ioe_v33 import CHROME, ROOT, QuietHandler, ThreadingHTTPServer, Thread, partial
 from playwright.sync_api import sync_playwright, expect
 
@@ -25,40 +25,53 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=ROOT)
         p.evaluate("localStorage.clear();localStorage.setItem('mo_guard','untouched')")
         p.goto(url + "cong-nghe.html")
         expect(p.locator(".hub-nav-pill.hub-nav-cn.active")).to_have_count(1)
+        expect(p.locator(".brand-badge-cn")).to_have_count(1)
+        expect(p.locator("#exam-nav .stage-item")).to_have_count(3)
         expect(p.locator("#cn-boss")).to_have_count(1)
         expect(p.locator("#cn-boss.defeated")).to_have_count(0)
-        expect(p.locator("textarea")).to_have_count(3)
+        expect(p.locator("textarea.notebook-pad")).to_have_count(3)
+        assert "logo-3a2" in p.evaluate("getComputedStyle(document.body,'::after').backgroundImage")
+
+        # Đồng hồ chạy và tạm dừng được
+        p.locator("#timer-toggle").click()
+        expect(p.locator("#timer-display")).to_have_text("34:58", timeout=5000)
+        p.locator("#timer-toggle").click()
 
         # Đề 1: đúng cả 7 câu, tự luận Đạt / Đạt / Chưa đạt
-        for i, n in enumerate(p.evaluate("mcq().map(q=>q.answer)")):
-            p.locator(f"input[name=q{i}][value='{n}']").check()
-        p.locator("#submit").click()
-        expect(p.locator("#result")).to_contain_text("7/7")
+        cards = p.locator(".section-card").first.locator(".q-card")
+        for k, a in enumerate(p.evaluate("CNPage.mcq(0).map(q=>q.answer)")):
+            cards.nth(k).locator(".opt-btn").nth(a).click()
+        p.locator(".exam-header-actions .btn-submit").click()
+        summary = p.locator("#grade-summary")
+        expect(summary).to_contain_text("7 / 7")
         expect(p.locator("#cn-boss.defeated")).to_have_count(0)
-        marks = p.locator(".mark")
-        marks.nth(0).get_by_role("button", name="✓ Đạt 1 điểm").click()
+        marks = p.locator(".cn-mark")
+        expect(marks).to_have_count(3)
+        marks.nth(0).get_by_text("✓ Đạt 1 điểm").click()
         expect(p.locator("#cn-boss.defeated")).to_have_count(1)
         expect(p.locator("#hub-v3-cutscene-backdrop")).to_have_count(1)
         p.evaluate(CLOSE_CUTSCENE)
-        marks.nth(1).get_by_role("button", name="✓ Đạt 1 điểm").click()
-        marks.nth(2).get_by_role("button", name="✗ Chưa đạt").click()
-        expect(p.locator("#result")).to_contain_text("9/10")
+        marks.nth(1).get_by_text("✓ Đạt 1 điểm").click()
+        marks.nth(2).get_by_text("✗ Chưa đạt").click()
+        expect(summary).to_contain_text("9 / 10")
+        expect(p.locator("#overall-progress")).to_have_text("1 / 2 đề")
         assert p.evaluate("Mastery.loadSrs().history.filter(s=>s.subject==='cn').length") == 1
         p.reload()
-        expect(p.locator("#result")).to_contain_text("9/10")
+        expect(summary).to_contain_text("9 / 10")
 
         # Đề 2: một câu sai, sáu câu trống
-        p.locator("#pick").select_option("1")
-        p.locator("input[name=q0][value='1']").check()
-        p.once("dialog", lambda d: d.accept())
-        p.locator("#submit").click()
-        expect(p.locator("#result")).to_contain_text("0/7")
-        expect(p.locator("#cn-boss.defeated")).to_have_count(0)
+        p.locator("#exam-nav .stage-item[data-num='2']").click()
+        expect(summary).to_have_count(0)
+        cards.nth(0).locator(".opt-btn").nth(1).click()
+        p.locator(".exam-header-actions .btn-submit").click()
+        p.locator("#confirm-ok-btn").click()
+        expect(summary).to_contain_text("0 / 7")
         assert p.evaluate("Mastery.loadSrs().items['cn:1:0'].subject") == "cn"
+        p.locator("#exam-nav .stage-item").first.click()
+        expect(p.locator(".exam-header-card h2")).to_contain_text("KIẾN THỨC CẦN NHỚ")
 
         p.goto(url + "index.html")
         expect(p.locator("[data-stat=cn]")).to_have_text("2 / 2 đề")
-        expect(p.locator(".subject-card")).to_have_count(6)
         assert p.evaluate("localStorage.getItem('mo_guard')") == "untouched"
 
         for width, height in ((390, 844), (1366, 768)):
@@ -67,6 +80,6 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=ROOT)
                 p.goto(url + name)
                 assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"), (name, width)
         assert not errors, errors
-        print("Công nghệ: 2 đề, 9/10, Boss, SRS, trang chủ, mo_guard, desktop và mobile OK")
+        print("Công nghệ: khung giống Toán, đồng hồ, 9/10, 0/7, Boss, SRS, trang chủ, mo_guard, desktop và mobile OK")
         b.close()
     server.shutdown()

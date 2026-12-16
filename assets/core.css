@@ -2198,6 +2198,9 @@
 
 .brand-badge-toan { background: #1F7BB8 !important; }
 .brand-badge-tv { background: #2E9A55 !important; }
+.brand-badge-cn { background: #C2570C !important; }
+.cn-mark { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-weight: 700; }
+.cn-mark .btn-danger { background: #DC2626; border-color: #DC2626; color: #fff; }
 
 .hub-backup-menu[hidden] { display: none !important; }
 
