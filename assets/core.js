@@ -1452,6 +1452,7 @@
       { id: 'toan', href: 'toan.html', emoji: '📐', label: 'Toán' },
       { id: 'tv', href: 'tieng-viet.html', emoji: '📘', label: 'Tiếng Việt' },
       { id: 'tin', href: 'tin-hoc-hk1.html', emoji: '💻', label: 'Tin học' },
+      { id: 'cn', href: 'cong-nghe.html', emoji: '🔧', label: 'Công nghệ' },
       { id: 'typing', href: 'b_t_p_l_i_luy_n_g_10_ng_n.html', icon: 'assets/v3/img/nav-typing.webp', label: 'Gõ 10 ngón' }
     ];
 
@@ -1582,6 +1583,8 @@
     const mode = opts.mode || 'ribbon';
     const target = opts.target || document.body;
     const { nav, right } = buildNavMarkup(activePage, mode === 'inline');
+    // v3.7.3: logo lớp 3A2 làm nền mờ phía sau mỗi trang môn học (không áp cho Gõ 10 ngón)
+    if (activePage !== 'typing') document.body.classList.add('hub-class-watermark');
 
     if (mode === 'inline') {
       target.classList.add('hub-v2-inline');

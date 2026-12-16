@@ -1,10 +1,24 @@
-# Nhật Ký Nâng Cấp V3 — Game Hóa Đánh Boss + Cửa Hàng + PWA + Seedance 2.5 (`v3-gamification`)
+# Nhật ký thay đổi — Bộ luyện lớp 3
+
+File này gộp HISTORY.md và V3_UPGRADE_LOG.md cũ (từ V3.7.3). Bản mới ghi ở mục "Tóm tắt", chi tiết các pha V3 ở dưới.
+
+## Tóm tắt các phiên bản
+
+- V3.5 đã kiểm thử cục bộ (`node --check`, `tests/verify_ioe_v33.py`, Playwright Desktop/Mobile, test cô lập chéo `mo_*`, Service Worker offline `phong-lop3-v3.5`).
+- V3.7.0 (16/12/2026): trang chủ `index.html` chọn môn; IOE chuyển sang `ioe.html`; tách `toan.html` và `tieng-viet.html` (dùng chung `assets/hk1.js`, `assets/hk1.css`), `luyen-de-hk1.html` thành trang chuyển hướng; thanh chọn 5 môn trên mọi trang (thêm Tin học); gộp Tiện ích + Bố mẹ + Xóa bài vào một menu 👪 Bố mẹ; họ tên thu gọn thành chip. Đã chạy `tests/verify_ioe_v33.py` (6 trang, desktop + mobile) và `tests/verify_tin_v36.py`.
+- V3.7.1 (16/12/2026): Tin học thêm Đề 4 (20 câu theo đề ôn PDF, câu 2 sửa đáp án A thành "Mang vở vẽ và hộp màu" cho khớp thông báo) và Đề 5, Đề 6 luyện thêm 20 câu; trang chủ chào chung "Chào bạn!" và dùng avatar đang chọn; sửa menu Sao lưu ở thanh trên bị hiện sẵn trên trang Tin học/Gõ 10 ngón.
+- V3.7.2 (16/12/2026): cửa sổ Nhiệm vụ hôm nay có nút Làm luôn cạnh từng nhiệm vụ (IOE, Gõ 10 ngón, Toán / Tiếng Việt); đang ở đúng trang thì nút chỉ đóng cửa sổ.
+- V3.7.3 (16/12/2026): 16 dạng bài IOE có Rồng Từ Vựng (đúng từ 80% thì hạ gục); Tin học có Boss Robot Lỗi Máy (từ 8 điểm) và nhãn 💻 TIN HỌC; thêm môn Công nghệ (cong-nghe.html + cong-nghe-data.js: 2 đề ôn HK1 Kết nối tri thức, 7 trắc nghiệm máy chấm + 3 tự luận bố mẹ chấm Đạt/Chưa đạt, Kiến thức cần nhớ, Boss Quái Chập Điện; lưu ở phong_hk1_exams_v1.cn); logo lớp 3A2 làm nền mờ các trang (trừ Gõ 10 ngón); gộp HISTORY.md và V3_UPGRADE_LOG.md thành CHANGELOG.md. Kiểm thử thêm tests/verify_cn_v373.py.
+
+---
+
+## Chi tiết V3 (Pha 1 đến V3.6.3) — Nhật Ký Nâng Cấp V3
 
 > Nhánh làm việc: `v3-gamification` (đã merge vào `main` và push lên GitHub, commit `2aa09bc`)
 
 ---
 
-## PHA 1 — Bộ Ảnh Nhân Vật, Boss 3D Pixar & Icon PWA (`assets/v3/img/`)
+### PHA 1 — Bộ Ảnh Nhân Vật, Boss 3D Pixar & Icon PWA (`assets/v3/img/`)
 
 - **Trạng thái:** `DONE`
 - **Tài nguyên đã tạo & nén (Pillow `LANCZOS` + WebP/PNG):**
@@ -24,7 +38,7 @@
 
 ---
 
-## PHA 2 — Tạo 6 Video Hoạt Hình Seedance 2.5 Trên CapCut Web (`assets/v3/media/`)
+### PHA 2 — Tạo 6 Video Hoạt Hình Seedance 2.5 Trên CapCut Web (`assets/v3/media/`)
 
 - **Trạng thái:** `DONE` (6/6 `.mp4` tạo thành công trên CapCut Web Seedance 2.5, nén siêu nhẹ FFmpeg)
 - **Chi tiết 6 video đã tạo, nén & bật `true` trong [`assets/v3/media/manifest-media.js`](assets/v3/media/manifest-media.js):**
@@ -43,7 +57,7 @@
 
 ---
 
-## PHA 3 — Trục Game Hóa & Cửa Hàng Đổi Xu (`assets/core.js`, `assets/core.css`, `b_t_p_l_i_luy_n_g_10_ng_n.html`)
+### PHA 3 — Trục Game Hóa & Cửa Hàng Đổi Xu (`assets/core.js`, `assets/core.css`, `b_t_p_l_i_luy_n_g_10_ng_n.html`)
 
 - **Trạng thái:** `DONE`
 - **Các file đã nâng cấp:**
@@ -56,7 +70,7 @@
 
 ---
 
-## PHA 4 & PHA 5 — Đấu Trường Boss + Nâng Cấp "Dễ Học Hơn" (`index.html`, `app.js`, `styles.css`, `luyen-de-hk1.html`)
+### PHA 4 & PHA 5 — Đấu Trường Boss + Nâng Cấp "Dễ Học Hơn" (`index.html`, `app.js`, `styles.css`, `luyen-de-hk1.html`)
 
 - **Trạng thái:** `DONE`
 - **Tính năng đã tích hợp:**
@@ -72,7 +86,7 @@
 
 ---
 
-## PHA 6 — Đóng Gói PWA & Nghiệm Thu Playwright Toàn Diện
+### PHA 6 — Đóng Gói PWA & Nghiệm Thu Playwright Toàn Diện
 
 - **Trạng thái:** `DONE`
 - **File PWA mới tạo:**
@@ -94,7 +108,7 @@
 
 ---
 
-## V3.1 — Đại Tu Thẩm Mỹ Game Giáo Dục 3D AAA (Pixar / Brawl Stars / Duolingo Style)
+### V3.1 — Đại Tu Thẩm Mỹ Game Giáo Dục 3D AAA (Pixar / Brawl Stars / Duolingo Style)
 
 - **Trạng thái:** `DONE` (đã duyệt ảnh và đẩy lên nhánh `main` GitHub)
 - **Kiến trúc & Thư viện bổ sung:**
@@ -121,7 +135,7 @@
 
 ---
 
-## V3.2 — Nâng Cấp Mục "I. Đọc thành tiếng (3 điểm)" Tiếng Việt Lớp 3 HK1
+### V3.2 — Nâng Cấp Mục "I. Đọc thành tiếng (3 điểm)" Tiếng Việt Lớp 3 HK1
 
 - **Trạng thái:** `DONE` (chờ duyệt ảnh trước khi commit & push lên GitHub)
 - **Tệp dữ liệu mới [`read-aloud-data.js`](read-aloud-data.js):**
@@ -140,7 +154,7 @@
 
 ---
 
-## V3.3 — Lưu nháp, chấm câu đã làm và Ôn 5 phút (14/12/2026)
+### V3.3 — Lưu nháp, chấm câu đã làm và Ôn 5 phút (14/12/2026)
 
 - **Trạng thái:** `DONE` (đã kiểm thử [`tests/verify_ioe_v33.py`](tests/verify_ioe_v33.py) và đẩy lên nhánh `main` GitHub)
 - **Tệp thay đổi / bổ sung:** [`app.js`](app.js), [`styles.css`](styles.css), [`index.html`](index.html), [`luyen-de-hk1.html`](luyen-de-hk1.html), [`b_t_p_l_i_luy_n_g_10_ng_n.html`](b_t_p_l_i_luy_n_g_10_ng_n.html), [`sw.js`](sw.js), [`tests/verify_ioe_v33.py`](tests/verify_ioe_v33.py), [`AGENTS.md`](AGENTS.md)
@@ -151,7 +165,7 @@
 - Cache và query của ba trang dùng `v3.3`. Chrome và Playwright qua localhost kiểm 50 đề, chấm 1/20, nộp 1/25, reload, đóng/mở và chuyển nháp giữa tab, ôn năm câu, kiểm hiển thị PC và mobile. Lượt kiểm cục bộ ghi nhận 0 lỗi Console và 0 mã HTTP từ 400. Lượt kiểm riêng service worker xác nhận cả ba trang mở ngoại tuyến với cache v3.3. Tài nguyên bên ngoài được thay bằng phản hồi thử để quá trình kiểm không gọi dịch vụ ngoài.
 
 
-## Nâng cấp V3.4 — Chế độ Bố Mẹ dùng chung & Góc Giải Thích Giảng Cho Con (14/12/2026)
+### Nâng cấp V3.4 — Chế độ Bố Mẹ dùng chung & Góc Giải Thích Giảng Cho Con (14/12/2026)
 - **Trạng thái:** `DONE` (đã kiểm thử Playwright + `tests/verify_ioe_v33.py` và đẩy lên nhánh `main`).
 - **Tệp tạo mới / cập nhật:**
   - `ioe-parent-guide.js` (mới): kho 320 hướng dẫn tiếng Việt cho toàn bộ câu hỏi IOE (`1-1` đến `16-20`) gồm 3 phần: Đáp án đúng, Giải thích chi tiết, Cách bố mẹ giảng cho con.
@@ -165,7 +179,7 @@
 
 ---
 
-## V3.5 — Sổ Lỗi Sai (SRS 1–3–7 ngày), Báo Cáo Bố Mẹ & Backup Cô Lập (15/12/2026)
+### V3.5 — Sổ Lỗi Sai (SRS 1–3–7 ngày), Báo Cáo Bố Mẹ & Backup Cô Lập (15/12/2026)
 
 - **Trạng thái:** `DONE` (đã kiểm thử `verify_ioe_v33.py`, Playwright Desktop/Mobile, test cô lập chéo `mo_*` và Service Worker offline `phong-lop3-v3.5`).
 - **Tệp tạo mới / cập nhật:**
@@ -179,17 +193,17 @@
   - `python -X utf8 tests/verify_ioe_v33.py`: PASS (`50 mock exams`, `Console errors: 0`, `HTTP >= 400: 0`).
   - Playwright (`1366x768` & `390x844`): không tràn ngang, Typing `scrollHeight = 768` + `#hands-overlay` nguyên vẹn, kế thừa `wrongKeys` thành công, ôn đúng đẩy SRS lên `+3.00 ngày`, test cô lập chéo giữ nguyên `mo_guard` & `mo_hub_v3_state`, và Service Worker `phong-lop3-v3.5` reload offline thành công với `0` lỗi Console / HTTP.
 
-## 15/12/2026 — Bài gõ Tiếng Việt của Phong
+### 15/12/2026 — Bài gõ Tiếng Việt của Phong
 
 - Thêm Bài 16, khổ đầu Đi học vui sao (Phạm Anh Xuân, Tiếng Việt 3, tập một, Kết nối tri thức). Nối cuối danh sách để giữ số bài và tiến độ cũ. Rà soát nhật ký riêng của Mỡ để đề xuất bước học tiếp.
 
-## V3.6 — Tin học HK1 và luyện dạng sai
+### V3.6 — Tin học HK1 và luyện dạng sai
 
 - Thêm ba đề Tin học tự soạn (35 phút, 8 câu trắc nghiệm và 6 ý tự luận). Lưu riêng môn Tin trong phong_hk1_exams_v1, kết nối SRS và báo cáo. Cache Phong v3.6 chỉ dọn cache cùng tiền tố.
 - Báo cáo Bố Mẹ có nút luyện tối đa 5 câu thuộc dạng sai nhiều nhất còn cần ôn.
 - Chrome kiểm tra ba đề, điểm 9/10 và 10/10, câu vào SRS, báo cáo, luyện 5 câu, mo_guard, khung 1366×768 và offline Tin học. Bộ IOE kiểm 50 đề và ba trang desktop/mobile, 0 Console/HTTP lỗi. Mỡ kiểm riêng ở thư mục bị bỏ qua bởi Git.
 
-## V3.6.1 — Chấm đáp án Tin học linh hoạt & Đóng gói 1 file gửi Zalo (15/12/2026)
+### V3.6.1 — Chấm đáp án Tin học linh hoạt & Đóng gói 1 file gửi Zalo (15/12/2026)
 
 - **Chấm tự luận ngắn linh hoạt ([`tin-hoc-data.js`](tin-hoc-data.js), [`tin-hoc-hk1.html`](tin-hoc-hk1.html), [`assets/mastery.js`](assets/mastery.js)):**
   - Mở rộng biến thể đúng cho 12 câu gõ tự luận Tin học (ví dụ `chuột máy tính`, `con chuột`, `không ạ`, `dạ con không gửi đâu ạ`, `lau khô tay ạ`, `thư mục con`, `phím J`, `em báo cho bố mẹ ạ`...), thêm bóc từ lễ phép/đệm (`dạ`, `con`, `em`, `ạ`, `nhé`...) và khớp cụm từ có rào chắn chặn các câu trả lời trái nghĩa (`gần hơn`, `tới gần`, `không lau khô`, `3 nhóm`, `có gửi`). Đồng bộ logic này vào phần ôn Sổ lỗi sai của `assets/mastery.js`.
@@ -197,7 +211,7 @@
 - **Đóng gói bản gửi Zalo độc lập (`IOE-Lop3-Gui-Zalo.html`):**
   - Xuất 1 tệp HTML duy nhất dung lượng ~`2.08 MB` từ `index.html` nhúng toàn bộ CSS, JS và `39` ảnh Base64, chạy trực tiếp qua `file://` với `0` lỗi Console; đã thêm `*-Gui-Zalo.html` và `__pycache__/` vào [`.gitignore`](.gitignore) để không làm phình repo Git.
 
-## V3.6.2 — Nhân Vật Phong Chibi 3D & 2 Clip Chào Mở Đầu Có Giọng Bé Trai (15/12/2026)
+### V3.6.2 — Nhân Vật Phong Chibi 3D & 2 Clip Chào Mở Đầu Có Giọng Bé Trai (15/12/2026)
 
 - **Dọn máy & Tài nguyên đa phương tiện mới:**
   - Xóa tệp cục bộ `IOE-Lop3-Gui-Zalo.html` khỏi `D:\Phong` (dùng link GitHub Pages tự cập nhật).
@@ -213,7 +227,7 @@
   - Nâng query `?v=3.6.2` trên 4 trang HTML và `CACHE_NAME = 'phong-lop3-v3.6.2'` trong [`sw.js`](sw.js).
   - `node --check`, [`tests/verify_ioe_v33.py`](tests/verify_ioe_v33.py), [`tests/verify_tin_v36.py`](tests/verify_tin_v36.py) và Playwright kiểm tra dock/modal 2 clip (`1366x768` & `390x844`, Typing `scrollHeight = 768`): **PASS**, `0` lỗi Console / HTTP.
 
-## V3.6.3 — Phong Chibi Phản Ứng Theo Điểm Số (`< 7đ` Gáy Nhẹ · `>= 7đ` Khen Rực Rỡ, 15/12/2026)
+### V3.6.3 — Phong Chibi Phản Ứng Theo Điểm Số (`< 7đ` Gáy Nhẹ · `>= 7đ` Khen Rực Rỡ, 15/12/2026)
 
 - **Tài nguyên mới (2 ảnh Chibi 16:9 + 2 clip Google Flow Veo 3.1 có giọng bé trai, nén FFmpeg):**
   - Dưới 7đ (`tease`): [`assets/v3/img/phong-tease-chibi.webp`](assets/v3/img/phong-tease-chibi.webp) (`16.1 KB`) + [`assets/v3/media/phong-tease.mp4`](assets/v3/media/phong-tease.mp4) (`242.4 KB`) — *"Ớ ờ, được có thế thôi á? Làm lại đi xem có thắng được tớ không nào!"*

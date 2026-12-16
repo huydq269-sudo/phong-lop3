@@ -250,6 +250,7 @@ function requestPracticeGrade(sections, afterGrade = renderAll) {
   const remaining = questions.filter(({ section, q }) => !isQuestionAnswered(section, q)).length;
   const grade = () => {
     gradeAndSyncSections(sections);
+    if (sections.length === 1) ioeBossJustGraded = sections[0].id;
     afterGrade();
   };
   if (remaining) {
@@ -484,6 +485,42 @@ function renderSidebar() {
   });
 }
 
+// v3.7.3: Rồng Từ Vựng trong từng dạng bài luyện tập (giống Boss Toán/Tiếng Việt)
+let ioeBossJustGraded = null;
+let ioeBossCache = null;
+function renderSectionBoss(section, header) {
+  if (!window.HubV2 || typeof window.HubV2.createBossArena !== "function") return;
+  let boss = ioeBossCache && ioeBossCache.sectionId === section.id ? ioeBossCache.boss : null;
+  if (!boss) {
+    boss = window.HubV2.createBossArena({
+      bossKey: "boss-dragon", bossName: "🐉 Rồng Từ Vựng",
+      bossSub: "Bấm “Chấm điểm phần này”, đúng từ 80% số câu để hạ gục Rồng!",
+      fallbackImg: "assets/v3/img/boss-dragon.webp"
+    });
+    boss.el.id = "section-boss";
+    document.getElementById("section-boss")?.remove();
+    ioeBossCache = { sectionId: section.id, boss };
+  }
+  if (header.nextElementSibling !== boss.el) header.after(boss.el);
+  const justGraded = ioeBossJustGraded === section.id;
+  ioeBossJustGraded = null;
+  if (!state.checked[section.id]) { boss.setProgress({ hpPercent: 100 }); return; }
+  const qs = getAllQuestions(section);
+  const total = qs.length || 1;
+  const correct = qs.filter(q => isPracticeGraded(section, q) && isQuestionCorrect(section, q)).length;
+  const pct = Math.round(correct * 100 / total);
+  const won = correct * 100 >= 80 * total;
+  if (won && justGraded) {
+    boss.triggerDefeat({
+      title: "Đã hạ gục Rồng Từ Vựng!",
+      subtitle: `${section.shortTitle}: đúng ${correct}/${qs.length} câu (${pct}%)!`,
+      badgeText: "CHIẾN THẮNG BOSS IOE"
+    });
+  } else {
+    boss.setProgress({ hpPercent: won ? 0 : Math.max(10, 100 - pct), damageText: justGraded && correct ? `-${pct} HP!` : "" });
+  }
+}
+
 function renderSectionHeader(section) {
   const header = document.getElementById("section-header");
   const qs = getAllQuestions(section);
@@ -500,6 +537,7 @@ function renderSectionHeader(section) {
     </div>
   `;
 
+  renderSectionBoss(section, header);
   document.getElementById("check-section-btn").addEventListener("click", () => requestPracticeGrade([section]));
 
   document.getElementById("reset-section-btn").addEventListener("click", () => {
@@ -1202,6 +1240,7 @@ function handleImportFile(file) {
 
 function renderAll() {
   if (activeViewMode !== "mock-exam") pauseMockClock();
+  if (activeViewMode !== "section") document.getElementById("section-boss")?.remove();
   updateIoeParentBtn();
   renderSidebar();
   if (activeViewMode === "quick-review") {

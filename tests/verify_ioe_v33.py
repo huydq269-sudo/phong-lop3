@@ -216,12 +216,12 @@ def main():
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             for width, height in ((390, 844), (1366, 768)):
                 page.set_viewport_size({"width": width, "height": height})
-                for name in ("index.html", "ioe.html", "toan.html", "tieng-viet.html", "tin-hoc-hk1.html", "b_t_p_l_i_luy_n_g_10_ng_n.html"):
+                for name in ("index.html", "ioe.html", "toan.html", "tieng-viet.html", "tin-hoc-hk1.html", "cong-nghe.html", "b_t_p_l_i_luy_n_g_10_ng_n.html"):
                     page.goto(url.replace("ioe.html", name), wait_until="load")
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (name, width)
             assert not console_errors, console_errors
             assert not request_errors, request_errors
-            print("Chrome", browser.version, "| Partial marking, draft reload and close, locked result, five-question review, draft handoff, 6 local pages")
+            print("Chrome", browser.version, "| Partial marking, draft reload and close, locked result, five-question review, draft handoff, 7 local pages")
             print("Console errors:", len(console_errors), "HTTP >= 400:", len(request_errors))
             browser.close()
         server.shutdown()

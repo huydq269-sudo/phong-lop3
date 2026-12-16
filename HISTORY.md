@@ -1,5 +1,0 @@
-
-- V3.5 đã kiểm thử cục bộ (`node --check`, `tests/verify_ioe_v33.py`, Playwright Desktop/Mobile, test cô lập chéo `mo_*`, Service Worker offline `phong-lop3-v3.5`).
-- V3.7.0 (16/12/2026): trang chủ `index.html` chọn môn; IOE chuyển sang `ioe.html`; tách `toan.html` và `tieng-viet.html` (dùng chung `assets/hk1.js`, `assets/hk1.css`), `luyen-de-hk1.html` thành trang chuyển hướng; thanh chọn 5 môn trên mọi trang (thêm Tin học); gộp Tiện ích + Bố mẹ + Xóa bài vào một menu 👪 Bố mẹ; họ tên thu gọn thành chip. Đã chạy `tests/verify_ioe_v33.py` (6 trang, desktop + mobile) và `tests/verify_tin_v36.py`.
-- V3.7.1 (16/12/2026): Tin học thêm Đề 4 (20 câu theo đề ôn PDF, câu 2 sửa đáp án A thành "Mang vở vẽ và hộp màu" cho khớp thông báo) và Đề 5, Đề 6 luyện thêm 20 câu; trang chủ chào chung "Chào bạn!" và dùng avatar đang chọn; sửa menu Sao lưu ở thanh trên bị hiện sẵn trên trang Tin học/Gõ 10 ngón.
-- V3.7.2 (16/12/2026): cửa sổ Nhiệm vụ hôm nay có nút Làm luôn cạnh từng nhiệm vụ (IOE, Gõ 10 ngón, Toán / Tiếng Việt); đang ở đúng trang thì nút chỉ đóng cửa sổ.

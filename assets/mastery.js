@@ -687,6 +687,7 @@
       if (subj === 'toan') return '🧮 Toán';
       if (subj === 'tv') return '📖 Tiếng Việt';
       if (subj === 'tin') return 'Tin học';
+      if (subj === 'cn') return '🔧 Công nghệ';
       return '⌨️ Tập gõ';
     }
 

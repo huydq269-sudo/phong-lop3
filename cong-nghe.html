@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Công nghệ lớp 3 · HK1</title>
+<link rel="icon" href="assets/v3/img/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3B82F6">
+<link rel="stylesheet" href="assets/core.css?v=3.7.3">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff7ec;color:#3a2a14;font:17px/1.5 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:16px}
+header,section,details{background:#fff;border:1px solid #f1d3a8;border-radius:14px;padding:14px;margin:10px 0}
+h1,h2,p{margin:0 0 8px}h2{font-size:1.15rem}
+button,select,textarea{font:inherit;color:inherit;border:1px solid #c9a46e;border-radius:8px;background:#fff;padding:7px 10px;max-width:100%}button{cursor:pointer}
+button.primary{background:#C2570C;border-color:#C2570C;color:#fff;font-weight:700;padding:10px 18px}
+textarea{width:100%;min-height:76px;resize:vertical}
+.cn-brand{display:flex;align-items:center;gap:10px;margin-bottom:8px}.cn-brand h1{margin:0;font-size:1.25rem;line-height:1.15}.cn-sub{margin:0;font-size:.8rem;font-weight:600;color:#8a6a3c}
+.cn-badge{background:linear-gradient(135deg,#C2570C,#F59E0B);color:#fff;font-weight:800;font-size:.85rem;padding:5px 11px;border-radius:10px;white-space:nowrap}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:6px;margin-top:6px}
+.choices label{display:block;background:#fff4e2;border-radius:8px;padding:6px 10px;cursor:pointer}
+.choices label.pick-right{background:#dcfce7;outline:2px solid #16a34a}.choices label.pick-wrong{background:#fee2e2;outline:2px solid #dc2626}
+.correct{color:#176344;font-weight:600}.wrong{color:#993421;font-weight:600}
+.model{background:#fff6da;padding:8px 10px;border-radius:8px;margin:8px 0 0}
+.mark{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.mark button.on-yes{background:#16a34a;color:#fff;border-color:#16a34a}.mark button.on-no{background:#dc2626;color:#fff;border-color:#dc2626}
+#result{font-weight:800;font-size:1.1rem}#result:empty{display:none}
+details summary{cursor:pointer;font-weight:700}details ul{margin:8px 0 0;padding-left:20px}details li{margin:6px 0}
+#cn-boss{margin:10px 0}
+@media print{#cn-boss,.tools,#submit{display:none!important}}
+</style>
+<body><main>
+<header><div class="cn-brand"><span class="cn-badge">🔧 CÔNG NGHỆ</span><div><h1>Công nghệ lớp 3</h1><p class="cn-sub">Cuối học kì 1 · Kết nối tri thức · Bài 1–5</p></div></div>
+<p>Mỗi đề 35 phút: 7 câu trắc nghiệm (7 điểm) và 3 câu tự luận (3 điểm). Trắc nghiệm máy tự chấm, tự luận bố mẹ chấm theo đáp án mẫu.</p>
+<div class="tools"><label>Chọn đề <select id="pick"></select></label>
+<button id="report" type="button">📊 Báo cáo Bố Mẹ</button></div></header>
+<details id="tips"><summary>📚 Kiến thức cần nhớ (đọc 15 phút trước khi làm)</summary><ul id="tips-list"></ul></details>
+<div id="result" role="status"></div><form id="paper"></form><button class="primary" id="submit" type="button">Nộp bài</button>
+</main><script src="assets/v3/media/manifest-media.js?v=3.7.3"></script><script src="assets/core.js?v=3.7.3"></script><script src="assets/mastery.js?v=3.7.3"></script><script src="cong-nghe-data.js?v=3.7.3"></script>
+<script>
+"use strict";
+const KEY="phong_hk1_exams_v1", pick=document.querySelector("#pick"), paper=document.querySelector("#paper"), result=document.querySelector("#result");
+function read(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return {}}}
+let archive=read().cn||{};
+let idx=Number(archive.selected)||0; if(idx<0||idx>=CN.length) idx=0;
+CN.forEach((ex,k)=>pick.append(new Option(ex.title,String(k)))); pick.value=String(idx);
+CN_TIPS.forEach(([t,b])=>{const li=document.createElement("li");const s=document.createElement("strong");s.textContent=t+": ";li.append(s,b);document.querySelector("#tips-list").append(li)});
+function entry(){return archive[idx] ||= {answers:{},essay:{}}}
+function save(){const latest=read();latest.cn={...latest.cn,[idx]:entry(),selected:idx};localStorage.setItem(KEY,JSON.stringify(latest))}
+function node(tag,text){const el=document.createElement(tag);if(text)el.textContent=text;return el}
+function mcq(){return CN[idx].mcq.map(([prompt,a,b,c,d,letter,why])=>({prompt,opts:[a,b,c,d],answer:"ABCD".indexOf(letter),why}))}
+function mcqScore(e){return mcq().filter((q,i)=>e.answers[i]===q.answer).length}
+function essayScore(e){return Object.values(e.essay||{}).filter(v=>v===true).length}
+function essayDone(e){return CN[idx].essay.every((_,k)=>typeof (e.essay||{})[k]==="boolean")}
+function total(e){return mcqScore(e)+essayScore(e)}
+// Boss Công nghệ: đạt từ 8 điểm thì hạ gục
+let bossCache=null, justHit=false;
+function drawBoss(e){
+ if(!window.HubV2||typeof HubV2.createBossArena!=="function")return;
+ let boss=bossCache&&bossCache.idx===idx?bossCache.boss:null;
+ if(!boss){
+  document.querySelector("#cn-boss")?.remove();
+  boss=HubV2.createBossArena({bossKey:"boss-slime",bossName:"⚡ Quái Chập Điện (Boss Công nghệ)",bossSub:"Đạt từ 8 điểm để hạ gục Boss! Tự luận do bố mẹ chấm là đòn cuối.",fallbackImg:"assets/v3/img/boss-slime.webp"});
+  boss.el.id="cn-boss";result.before(boss.el);bossCache={idx,boss};
+ }
+ const just=justHit;justHit=false;
+ if(!e.submitted){boss.setProgress({hpPercent:100});return}
+ const sc=total(e), pct=sc*10;
+ if(sc>=8&&just&&!e.bossDown){e.bossDown=true;save();boss.triggerDefeat({title:"Đã hạ gục Boss Công nghệ!",subtitle:"Bạn đạt "+sc+"/10 điểm!",badgeText:"CHIẾN THẮNG BOSS CÔNG NGHỆ"})}
+ else boss.setProgress({hpPercent:sc>=8?0:Math.max(10,100-pct),damageText:just&&pct?"-"+pct+" HP!":""});
+}
+function draw(){
+ const e=entry(), qs=mcq(), parent=HubV2.isParentMode();
+ paper.replaceChildren();
+ paper.append(node("h2","I. Trắc nghiệm (7 điểm) · khoanh vào đáp án đúng"));
+ qs.forEach((q,i)=>{
+  const card=node("section");card.append(node("strong",(i+1)+". "+q.prompt));
+  const box=node("div");box.className="choices";
+  q.opts.forEach((opt,j)=>{
+   const label=node("label"),input=node("input");input.type="radio";input.name="q"+i;input.value=String(j);
+   input.checked=e.answers[i]===j;input.disabled=!!e.submitted;
+   label.append(input," "+"ABCD"[j]+". "+opt);
+   if(e.submitted&&j===q.answer)label.classList.add("pick-right");
+   else if(e.submitted&&e.answers[i]===j)label.classList.add("pick-wrong");
+   box.append(label);
+  });
+  card.append(box);
+  if(e.submitted){const ok=e.answers[i]===q.answer;const p=node("p",(ok?"✓ Đúng. ":"✗ Chưa đúng. Đáp án: "+"ABCD"[q.answer]+". ")+q.why);p.className=ok?"correct":"wrong";card.append(p)}
+  else if(parent){const g=node("div","Đáp án: "+"ABCD"[q.answer]+". "+q.why);g.className="model";card.append(g)}
+  paper.append(card);
+ });
+ paper.append(node("h2","II. Tự luận (3 điểm) · viết câu trả lời của em"));
+ CN[idx].essay.forEach(([prompt,model,tip],k)=>{
+  const i=7+k, card=node("section");card.append(node("strong",(i+1)+". "+prompt));
+  const ta=node("textarea");ta.name="q"+i;ta.value=e.answers[i]||"";ta.disabled=!!e.submitted;ta.setAttribute("aria-label","Câu "+(i+1));ta.placeholder="Viết câu trả lời ở đây...";
+  card.append(ta);
+  if(e.submitted||parent){const m=node("div");m.className="model";m.append(node("p","Đáp án mẫu: "+model),node("p","Bố mẹ chấm: "+tip));card.append(m)}
+  if(e.submitted){
+   const v=(e.essay||{})[k], mark=node("div");mark.className="mark";mark.append(node("span","Bố mẹ chấm câu này:"));
+   const yes=node("button","✓ Đạt 1 điểm"),no=node("button","✗ Chưa đạt");yes.type=no.type="button";
+   if(v===true)yes.classList.add("on-yes");if(v===false)no.classList.add("on-no");
+   yes.onclick=()=>markEssay(k,true);no.onclick=()=>markEssay(k,false);
+   mark.append(yes,no);card.append(mark);
+  }
+  paper.append(card);
+ });
+ if(e.submitted){
+  const m=mcqScore(e);
+  result.textContent=essayDone(e)?"Kết quả: "+total(e)+"/10 điểm (trắc nghiệm "+m+"/7, tự luận "+essayScore(e)+"/3)":"Trắc nghiệm: "+m+"/7 điểm. Bố mẹ chấm 3 câu tự luận bên dưới để ra điểm cuối.";
+ }else result.textContent="";
+ document.querySelector("#submit").textContent=e.submitted?"Làm lại đề":"Nộp bài";
+ drawBoss(e);
+}
+function finalize(e){
+ if(e.recorded||!essayDone(e))return;
+ e.recorded=true;save();
+ const sc=total(e);
+ Mastery.recordSession({subject:"cn",title:"Công nghệ HK1 · "+CN[idx].title,score10:sc,total:10,correct:sc,pct:sc*10});
+ if(window.HubV2&&typeof HubV2.showScoreReaction==="function")HubV2.showScoreReaction(sc);
+}
+function markEssay(k,ok){
+ const e=entry();(e.essay ||= {})[k]=ok;save();
+ justHit=true;finalize(e);draw();
+}
+function submit(){
+ const e=entry();if(e.submitted)return;
+ e.submitted=true;e.essay={};save();
+ mcq().forEach((q,i)=>{
+  const id="cn:"+idx+":"+i;
+  if(e.answers[i]===q.answer)Mastery.recordReviewResult(id,true);
+  else Mastery.recordWrong({id,subject:"cn",sourceLabel:"Công nghệ · "+CN[idx].title,skillTag:"Công nghệ HK1",prompt:q.prompt,userAnswer:e.answers[i]!=null?q.opts[e.answers[i]]:"",correctAnswer:q.opts[q.answer],explanation:q.why,options:q.opts});
+ });
+ justHit=true;draw();result.scrollIntoView({block:"center"});
+}
+paper.addEventListener("change",ev=>{const m=/^q(\d+)$/.exec(ev.target.name||"");if(m&&ev.target.type==="radio"){entry().answers[m[1]]=Number(ev.target.value);save()}});
+paper.addEventListener("input",ev=>{const m=/^q(\d+)$/.exec(ev.target.name||"");if(m&&ev.target.tagName==="TEXTAREA"){entry().answers[m[1]]=ev.target.value;save()}});
+paper.addEventListener("submit",ev=>ev.preventDefault());
+pick.addEventListener("change",()=>{idx=Number(pick.value);save();draw()});
+document.querySelector("#submit").onclick=()=>{
+ const e=entry();
+ if(e.submitted){HubV2.askParentMathGate("Làm lại đề?","Bài làm đề này sẽ được xóa để làm lại.",()=>{archive[idx]={answers:{},essay:{}};save();draw()});return}
+ const empty=mcq().filter((_,i)=>e.answers[i]==null).length;
+ if(empty&&!confirm("Còn "+empty+" câu trắc nghiệm chưa chọn. Câu trống tính 0 điểm. Nộp bài?"))return;
+ submit();
+};
+document.querySelector("#report").onclick=()=>HubV2.askParentMathGate("Báo cáo Bố Mẹ","Mở báo cáo kết quả.",()=>Mastery.openParentReportModal());
+HubV2.mountNavBar('cn',{mode:'ribbon',target:document.body});draw();
+</script></body></html>

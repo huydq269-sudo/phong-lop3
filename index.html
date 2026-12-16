@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/core.css?v=3.7.2" />
+  <link rel="stylesheet" href="assets/core.css?v=3.7.3" />
   <style>
     :root {
       --ink: #16324F;
@@ -98,9 +98,8 @@
       grid-template-columns: repeat(6, 1fr);
       gap: 16px;
     }
-    /* 3 môn chính hàng trên, 2 môn kỹ năng hàng dưới */
+    /* 6 môn, mỗi hàng 3 thẻ */
     .subjects > .subject-card { grid-column: span 2; }
-    .subjects > .subject-card:nth-child(n+4) { grid-column: span 3; }
     .subject-card {
       --c: #3B82F6;
       --c-soft: #E6F0FF;
@@ -176,6 +175,7 @@
     .s-toan { --c: #1F7BB8; --c-soft: #D6EEFC; }
     .s-tv { --c: #2E9A55; --c-soft: #D9F5E2; }
     .s-tin { --c: #6D4BD1; --c-soft: #E9E1FF; }
+    .s-cn { --c: #C2570C; --c-soft: #FFEBD2; }
     .s-typing { --c: #D9466F; --c-soft: #FFE1EA; }
 
     .parent-row {
@@ -269,6 +269,14 @@
         <div class="stat"><span>Đã nộp</span><strong data-stat="tin">0 / 6 đề</strong></div>
         <span class="go">Vào học →</span>
       </a>
+      <a class="subject-card s-cn" href="cong-nghe.html">
+        <div class="subject-icon">🔧</div>
+        <h3>Công nghệ</h3>
+        <p class="desc">2 đề học kì 1: đèn học, quạt điện, ra-đi-ô, ti vi.</p>
+        <div class="bar"><span data-bar="cn"></span></div>
+        <div class="stat"><span>Đã nộp</span><strong data-stat="cn">0 / 2 đề</strong></div>
+        <span class="go">Vào học →</span>
+      </a>
       <a class="subject-card s-typing" href="b_t_p_l_i_luy_n_g_10_ng_n.html">
         <div class="subject-icon"><img src="assets/v3/img/nav-typing.webp" alt="" /></div>
         <h3>Gõ 10 ngón</h3>
@@ -288,15 +296,16 @@
     </div>
   </main>
 
-  <script src="assets/v3/media/manifest-media.js?v=3.7.2"></script>
+  <script src="assets/v3/media/manifest-media.js?v=3.7.3"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" crossorigin="anonymous"></script>
-  <script src="assets/core.js?v=3.7.2"></script>
-  <script src="assets/mastery.js?v=3.7.2"></script>
+  <script src="assets/core.js?v=3.7.3"></script>
+  <script src="assets/mastery.js?v=3.7.3"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
   <script>
     (function () {
       'use strict';
       const TIN_TOTAL = 6; // 3 đề có tự luận + 3 đề 20 câu trắc nghiệm (tin-hoc-data.js)
+      const CN_TOTAL = 2;
       const pct = (a, b) => (b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0);
       const setStat = (key, text, percent) => {
         const s = document.querySelector(`[data-stat="${key}"]`);
@@ -310,6 +319,16 @@
           const raw = JSON.parse(localStorage.getItem('phong_hk1_exams_v1') || '{}');
           const tin = raw && raw.tin ? raw.tin : {};
           return Array.from({ length: TIN_TOTAL }, (_, i) => i).filter(i => tin[i] && tin[i].submitted).length;
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      function cnSubmitted() {
+        try {
+          const raw = JSON.parse(localStorage.getItem('phong_hk1_exams_v1') || '{}');
+          const cn = raw && raw.cn ? raw.cn : {};
+          return Array.from({ length: CN_TOTAL }, (_, i) => i).filter(i => cn[i] && cn[i].submitted).length;
         } catch (e) {
           return 0;
         }
@@ -330,6 +349,8 @@
         }
         const tin = tinSubmitted();
         setStat('tin', `${tin} / ${TIN_TOTAL} đề`, pct(tin, TIN_TOTAL));
+        const cn = cnSubmitted();
+        setStat('cn', `${cn} / ${CN_TOTAL} đề`, pct(cn, CN_TOTAL));
       }
 
       if (window.HubV2) {

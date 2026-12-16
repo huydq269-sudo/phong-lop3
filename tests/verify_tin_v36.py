@@ -30,6 +30,9 @@ with ThreadingHTTPServer(("127.0.0.1",0),partial(QuietHandler,directory=ROOT)) a
     else: field.fill("sai thử" if d==0 and i==8 else answer)
    p.locator("#submit").click()
    expect(p.locator("#result")).to_contain_text("9/10" if d==0 else "10/10")
+   expect(p.locator("#tin-boss.defeated")).to_have_count(1)
+   expect(p.locator("#hub-v3-cutscene-backdrop")).to_have_count(1)
+   p.evaluate("document.getElementById('hub-v3-cutscene-backdrop')?.remove()")
   assert p.evaluate("Mastery.loadSrs().history.filter(s=>s.subject==='tin').length")==3
   assert p.evaluate("Mastery.loadSrs().items['tin:0:8'].subject")=="tin"
   p.evaluate("HubV2.setParentMode(true);draw()")
@@ -41,7 +44,7 @@ with ThreadingHTTPServer(("127.0.0.1",0),partial(QuietHandler,directory=ROOT)) a
   assert p.evaluate("localStorage.getItem('mo_guard')")=="untouched"
   p.set_viewport_size({"width":390,"height":844})
   assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
-  p.wait_for_function("caches.has('phong-lop3-v3.7.2')")
+  p.wait_for_function("caches.has('phong-lop3-v3.7.3')")
   c.set_offline(True)
   p.reload(wait_until="domcontentloaded")
   expect(p.locator("#result")).to_contain_text("10/10")

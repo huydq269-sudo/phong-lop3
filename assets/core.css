@@ -2211,3 +2211,8 @@
   .hub-v3-mission-row { flex-wrap: wrap; }
   .hub-mission-right { width: 100%; flex-direction: row; justify-content: space-between; align-items: center; }
 }
+
+/* v3.7.3: logo lớp 3A2 mờ phía sau nội dung (không chặn bấm, ẩn khi in) */
+body.hub-class-watermark::after { content: ""; position: fixed; left: 50%; top: 55%; width: min(70vw, 70vh, 520px); aspect-ratio: 1; transform: translate(-50%, -50%); background: url('v3/img/logo-3a2.webp') center / contain no-repeat; opacity: 0.07; pointer-events: none; z-index: 60; }
+@media print { body.hub-class-watermark::after { display: none; } }
+.hub-nav-pill.hub-nav-cn.active { background: linear-gradient(180deg, #FFEBD2 0%, #FDBA74 100%); border-color: #C2570C; }
