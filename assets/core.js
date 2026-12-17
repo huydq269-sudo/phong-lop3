@@ -84,7 +84,10 @@
       lastRankIndex: 0,
       parentMode: false,
       welcomeSeen: false,
-      sfxEnabled: true
+      sfxEnabled: true,
+      chatEnabled: true,
+      chatQuickOnly: false,
+      lastDuel: null
     };
   }
 
@@ -159,6 +162,9 @@
       if (!hubState.unlockedHints || typeof hubState.unlockedHints !== 'object') hubState.unlockedHints = {};
       if (typeof saved.lastRankIndex !== 'number') hubState.lastRankIndex = getRankIndexFor(hubState.lifetimeCoins);
       hubState.sfxEnabled = saved.sfxEnabled !== false;
+      hubState.chatEnabled = saved.chatEnabled !== false;
+      hubState.chatQuickOnly = saved.chatQuickOnly === true;
+      if (!saved.lastDuel || typeof saved.lastDuel !== 'object') hubState.lastDuel = null;
     }
     ensureDailyCurrent();
 
@@ -1575,6 +1581,64 @@
     reader.readAsText(file);
   }
 
+  /* ==================== CHAT UNREAD & LAST DUEL HELPERS ==================== */
+  function setChatUnread(count) {
+    const n = Math.max(0, Math.round(Number(count) || 0));
+    const text = n > 9 ? '9+' : String(n);
+    document.querySelectorAll('.hub-chat-dot').forEach(dot => {
+      dot.hidden = n <= 0;
+      dot.textContent = n > 0 ? text : '';
+    });
+    return n;
+  }
+
+  function setLastDuel(info) {
+    if (!info || typeof info !== 'object' || !info.code) return null;
+    hubState.lastDuel = {
+      code: String(info.code).slice(0, 900),
+      subj: String(info.subj || '').slice(0, 16),
+      examId: String(info.examId ?? '1').slice(0, 24),
+      examLabel: String(info.examLabel || '').slice(0, 50),
+      score: Number(info.score) || 0,
+      maxScore: Number(info.maxScore) || 10,
+      sec: Math.max(0, Math.round(Number(info.sec) || 0)),
+      savedAt: Date.now()
+    };
+    saveState();
+    return hubState.lastDuel;
+  }
+
+  async function pollChatUnreadOnce() {
+    try {
+      if (!navigator.onLine || hubState.chatEnabled === false) return 0;
+      const cfg = window.PHONG_CHAT_CONFIG;
+      if (!cfg || !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) return 0;
+      const authKey = cfg.AUTH_STORAGE_KEY || 'phong_lop3_chat_auth_v1';
+      const raw = localStorage.getItem(authKey);
+      if (!raw) return 0;
+      const parsed = JSON.parse(raw);
+      const token = parsed && (parsed.access_token || (parsed.currentSession && parsed.currentSession.access_token));
+      const exp = Number((parsed && (parsed.expires_at || (parsed.currentSession && parsed.currentSession.expires_at))) || 0);
+      if (!token || (exp && exp * 1000 <= Date.now())) return 0;
+      const url = String(cfg.SUPABASE_URL).replace(/\/+$/, '') + '/rest/v1/rpc/chat_unread_counts';
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          apikey: cfg.SUPABASE_ANON_KEY,
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json'
+        },
+        body: '{}'
+      });
+      if (!res.ok) return 0;
+      const rows = await res.json();
+      const total = Array.isArray(rows) ? rows.reduce((s, r) => s + (Number(r && r.unread) || 0), 0) : 0;
+      return setChatUnread(total);
+    } catch (_) {
+      return 0;
+    }
+  }
+
   /* ==================== SHARED NAVIGATION BAR ==================== */
   function buildNavMarkup(activePage, compact) {
     const pages = [
@@ -1584,7 +1648,8 @@
       { id: 'tv', href: 'tieng-viet.html', icon: 'assets/v4/icons/tieng-viet.png', label: 'Tiếng Việt' },
       { id: 'tin', href: 'tin-hoc-hk1.html', icon: 'assets/v4/icons/tin-hoc.png', label: 'Tin học' },
       { id: 'cn', href: 'cong-nghe.html', icon: 'assets/v4/icons/cong-nghe.png', label: 'Công nghệ' },
-      { id: 'typing', href: 'b_t_p_l_i_luy_n_g_10_ng_n.html', icon: 'assets/v4/icons/typing.png', label: 'Gõ 10 ngón' }
+      { id: 'typing', href: 'b_t_p_l_i_luy_n_g_10_ng_n.html', icon: 'assets/v4/icons/typing.png', label: 'Gõ 10 ngón' },
+      { id: 'chat', href: 'chat.html', emoji: '💬', label: 'Chat', iconOnly: Boolean(compact) }
     ];
 
     const nav = document.createElement('nav');
@@ -1596,6 +1661,12 @@
       a.className = 'hub-nav-pill hub-nav-' + p.id + (p.id === activePage ? ' active' : '') + (p.iconOnly ? ' icon-only' : '');
       const ico = p.icon ? `<img class="hub-ico" src="${p.icon}" alt="">` : `<span class="hub-nav-emoji" aria-hidden="true">${p.emoji}</span>`;
       a.innerHTML = p.iconOnly ? ico : `${ico}<span>${p.label}</span>`;
+      if (p.id === 'chat') {
+        const dot = document.createElement('span');
+        dot.className = 'hub-chat-dot';
+        dot.hidden = true;
+        a.appendChild(dot);
+      }
       if (p.iconOnly) { a.title = p.label; a.setAttribute('aria-label', p.label); }
       if (p.id === activePage) a.setAttribute('aria-current', 'page');
       nav.appendChild(a);
@@ -1756,6 +1827,7 @@
     mountWelcomeDock(activePage);
     compactStudentInputs();
     registerPWA();
+    if (activePage !== 'chat') pollChatUnreadOnce();
   }
 
   /* Họ tên + Lớp: nhập một lần, sau đó thu gọn thành chip "👦 Phong · 3A" */
@@ -1953,7 +2025,7 @@
 
     const thumb = document.createElement('div');
     thumb.className = 'hub-welcome-dock-thumb';
-    if (mediaAvailable('phong-welcome')) {
+    if (navigator.onLine && mediaAvailable('phong-welcome')) {
       const vid = document.createElement('video');
       vid.src = 'assets/v3/media/phong-welcome.mp4';
       vid.poster = 'assets/v3/img/phong-welcome-chibi.webp';
@@ -2165,6 +2237,9 @@
     showToast,
     isSfxEnabled,
     setSfxEnabled,
-    toggleSfx
+    toggleSfx,
+    setChatUnread,
+    setLastDuel,
+    pollChatUnreadOnce
   };
 })();

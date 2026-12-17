@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat với bạn · Phong Lớp 3</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#3B82F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" href="assets/v3/img/icon-192.png" />
+  <link rel="icon" href="assets/v3/img/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/core.css?v=4.2.0" />
+  <link rel="stylesheet" href="assets/chat.css?v=4.2.0" />
+</head>
+<body>
+  <main class="chat-page">
+    <div id="chat-banner" class="chat-banner" hidden role="status"></div>
+
+    <!-- Thông báo ngoại tuyến / chưa cài Supabase -->
+    <section id="chat-notice" class="chat-center-card" hidden aria-live="polite">
+      <div id="chat-notice-icon" class="chat-center-icon">🔌</div>
+      <h1 id="chat-notice-title">Đang chuẩn bị phòng chat...</h1>
+      <p id="chat-notice-text"></p>
+      <div id="chat-notice-actions" class="chat-center-actions"></div>
+    </section>
+
+    <!-- Đăng nhập cho bé lớp 3 -->
+    <section id="chat-login" class="chat-center-card" hidden aria-labelledby="chat-login-heading">
+      <img class="chat-login-avatar" src="assets/v3/img/phong-welcome-chibi.webp" alt="Phong Chibi" />
+      <h1 id="chat-login-heading">💬 Chat với bạn</h1>
+      <p>Nhập tên nick và mật khẩu do bố mẹ đưa nhé.</p>
+      <form id="chat-login-form" class="chat-login-form" novalidate>
+        <label class="chat-field">
+          <span>Tên nick của con</span>
+          <input id="chat-nick" type="text" autocomplete="username" maxlength="24" placeholder="VD: phong" />
+        </label>
+        <label class="chat-field">
+          <span>Mật khẩu (ít nhất 6 ký tự)</span>
+          <input id="chat-pin" type="password" minlength="6" maxlength="64" autocomplete="current-password" placeholder="Nhập mật khẩu..." />
+        </label>
+        <p id="chat-login-err" class="chat-form-err" hidden></p>
+        <p id="chat-demo-hint" class="chat-demo-hint" hidden>Chế độ kiểm thử cục bộ: nick <strong>phong</strong> / <strong>123456</strong> hoặc <strong>ban1</strong> / <strong>654321</strong>.</p>
+        <button id="chat-login-btn" class="chat-btn" type="submit">➡️ Vào chat</button>
+      </form>
+    </section>
+
+    <!-- Màn hình tạm khóa giờ ôn thi -->
+    <section id="chat-locked" class="chat-center-card" hidden aria-live="polite">
+      <div class="chat-center-icon">🔒</div>
+      <h2>Đang giờ ôn thi — Bố mẹ tạm khóa chat</h2>
+      <p>Con làm xong bài rồi nhờ bố mẹ bấm mở khóa nhé!</p>
+      <div class="chat-center-actions">
+        <button id="chat-unlock-btn" class="chat-btn gold" type="button">👪 Bố mẹ mở khóa</button>
+        <a class="chat-btn ghost" href="index.html">🏠 Về trang học</a>
+      </div>
+    </section>
+
+    <!-- Giao diện Chat 2 cột kiểu Zalo mini -->
+    <section id="chat-app" class="chat-shell" hidden aria-label="Khung nhắn tin 1-1">
+      <aside class="chat-sidebar" aria-label="Danh sách bạn bè">
+        <div class="chat-me-bar">
+          <img id="chat-me-avatar" class="chat-avatar" src="assets/v3/img/avatar-rookie.webp" alt="Ảnh đại diện" />
+          <div class="chat-me-info">
+            <div id="chat-me-name" class="chat-me-name">Phong</div>
+            <div id="chat-me-nick" class="chat-me-nick">@phong</div>
+          </div>
+          <span id="chat-net" class="chat-net">⏳</span>
+        </div>
+        <div class="chat-side-tools">
+          <span style="font-size:0.8rem;font-weight:800;color:#4E6A85;">Bạn bè 3A2</span>
+          <div class="chat-side-btns">
+            <button id="chat-parent-btn" class="chat-btn ghost sm" type="button">👪 Bố mẹ</button>
+            <button id="chat-logout-btn" class="chat-btn ghost sm" type="button">🔁 Đổi nick</button>
+          </div>
+        </div>
+        <div id="chat-friend-list" class="chat-friend-list"></div>
+      </aside>
+
+      <div class="chat-main">
+        <div class="chat-conv-head">
+          <button id="chat-back-btn" class="chat-btn ghost sm chat-back-btn" type="button">← Quay lại</button>
+          <div id="chat-conv-head-info" class="chat-conv-head-info"></div>
+        </div>
+
+        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+        <div id="chat-composer" class="chat-composer" hidden>
+          <div id="chat-composer-notice" class="chat-composer-notice" hidden role="status"></div>
+          <div id="chat-quick-only-note" class="chat-quick-only-note" hidden>🔒 Bố mẹ đang bật chế độ chỉ gửi Câu nhanh &amp; Sticker.</div>
+
+          <div id="chat-sticker-panel" class="chat-panel chat-sticker-grid" hidden aria-label="Bảng chọn sticker Chibi 3D"></div>
+          <div id="chat-quick-panel" class="chat-panel chat-quick-grid" hidden aria-label="Bảng câu nói nhanh"></div>
+          <div id="chat-duel-panel" class="chat-panel chat-duel-panel" hidden aria-label="Gửi kèo Đấu Bóng Ma">
+            <div id="chat-duel-latest"></div>
+            <div class="chat-duel-paste-row">
+              <input id="chat-duel-paste" type="text" placeholder="Hoặc dán link thách đấu (#duel=...) vào đây" />
+              <button id="chat-duel-send-paste" class="chat-btn sm" type="button">Gửi link kèo</button>
+            </div>
+          </div>
+
+          <div class="chat-toolbar">
+            <button id="chat-sticker-btn" class="chat-tool-btn" type="button">😊 Sticker Chibi 3D</button>
+            <button id="chat-quick-btn" class="chat-tool-btn" type="button">⚡ Câu nhanh</button>
+            <button id="chat-duel-btn" class="chat-tool-btn" type="button">⚔️ Gửi kèo Đấu Bóng Ma</button>
+          </div>
+
+          <form id="chat-composer-form" class="chat-composer-form">
+            <input id="chat-input" class="chat-input" type="text" maxlength="200" autocomplete="off" placeholder="Nhắn cho bạn... (tối đa 200 chữ)" />
+            <span id="chat-count" class="chat-count">0/200</span>
+            <button id="chat-send" class="chat-btn sm" type="submit">Gửi ➤</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/v3/media/manifest-media.js?v=4.2.0"></script>
+  <script src="assets/vendor/zzfx.min.js?v=4.2.0"></script>
+  <script src="assets/vendor/confetti.min.js?v=4.2.0"></script>
+  <script src="assets/vendor/lz-string.min.js?v=4.2.0"></script>
+  <script src="assets/vendor/qrcode.min.js?v=4.2.0"></script>
+  <script src="assets/vendor/supabase.min.js?v=4.2.0"></script>
+  <script src="assets/chat-config.js?v=4.2.0"></script>
+  <script src="assets/core.js?v=4.2.0"></script>
+  <script src="assets/sfx.js?v=4.2.0"></script>
+  <script src="assets/mastery.js?v=4.2.0"></script>
+  <script src="assets/duel-card.js?v=4.2.0"></script>
+  <script src="assets/chat.js?v=4.2.0"></script>
+</body>
+</html>

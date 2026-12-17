@@ -1,0 +1,787 @@
+/* Chat 1-1 kiểu Zalo mini · V4.2.0 */
+[hidden] {
+  display: none !important;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: radial-gradient(1100px 460px at 8% -8%, #D8EEFF 0%, transparent 60%),
+              radial-gradient(850px 440px at 108% 2%, #FFF3C7 0%, transparent 55%),
+              #F2F8FF;
+  color: #16324F;
+  font-family: "Be Vietnam Pro", "Nunito", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+.chat-page {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 12px 14px 16px;
+}
+
+.chat-banner {
+  margin-bottom: 10px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  border: 1.5px solid #93C5FD;
+  background: #EFF6FF;
+  color: #1E3A8A;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.chat-banner.warn {
+  border-color: #F59E0B;
+  background: #FFFBEB;
+  color: #92400E;
+}
+
+.chat-center-card {
+  max-width: min(94vw, 440px);
+  margin: 34px auto;
+  padding: 24px 22px;
+  border-radius: 24px;
+  background: #FFFFFF;
+  border: 2px solid #CFE3F3;
+  box-shadow: 0 10px 0 #D9EAF8, 0 18px 36px rgba(22, 50, 79, 0.1);
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+
+.chat-center-icon {
+  font-size: 2.8rem;
+  line-height: 1;
+}
+
+.chat-center-card h1,
+.chat-center-card h2 {
+  margin: 0;
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  font-size: 1.55rem;
+  line-height: 1.15;
+  color: #16324F;
+}
+
+.chat-center-card p {
+  margin: 0;
+  color: #4E6A85;
+  font-weight: 600;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.chat-center-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.chat-login-avatar {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto;
+  border-radius: 999px;
+  border: 3px solid #60A5FA;
+  background: #E0F2FE;
+  object-fit: cover;
+}
+
+.chat-login-form {
+  display: grid;
+  gap: 10px;
+  text-align: left;
+  margin-top: 4px;
+}
+
+.chat-field {
+  display: grid;
+  gap: 5px;
+}
+
+.chat-field span {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #1E3A5F;
+}
+
+.chat-field input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid #B7D5ED;
+  background: #F8FBFF;
+  font: 800 1rem "Nunito", system-ui, sans-serif;
+  color: #16324F;
+}
+
+.chat-field input:focus {
+  outline: none;
+  border-color: #2563EB;
+  background: #FFFFFF;
+}
+
+.chat-form-err {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #FEF2F2;
+  border: 1.5px solid #FCA5A5;
+  color: #B91C1C;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.chat-demo-hint {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #EFF6FF;
+  border: 1.5px dashed #93C5FD;
+  color: #1E40AF;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* Nút chuẩn V4 nổi khối */
+.chat-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 14px;
+  border: 1.5px solid #1D4ED8;
+  border-bottom-width: 3.5px;
+  background: linear-gradient(180deg, #60A5FA 0%, #2563EB 100%);
+  color: #FFFFFF;
+  font: 800 0.94rem "Baloo 2", "Nunito", sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.chat-btn:hover { filter: brightness(1.04); }
+.chat-btn:active { transform: translateY(1.5px); border-bottom-width: 2px; }
+.chat-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.chat-btn.ghost {
+  background: #FFFFFF;
+  border-color: #B7D5ED;
+  color: #16324F;
+}
+.chat-btn.gold {
+  background: linear-gradient(180deg, #FFE47A 0%, #F59E0B 100%);
+  border-color: #B45309;
+  color: #422006;
+}
+.chat-btn.sm {
+  padding: 6px 10px;
+  border-radius: 11px;
+  font-size: 0.82rem;
+  border-bottom-width: 2.5px;
+}
+
+/* Khung 2 cột kiểu Zalo */
+.chat-shell {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  height: calc(100dvh - 82px);
+  min-height: 520px;
+  background: #FFFFFF;
+  border: 2px solid #C6E0F5;
+  border-radius: 22px;
+  box-shadow: 0 10px 0 #D6E9F8, 0 18px 40px rgba(22, 50, 79, 0.08);
+  overflow: hidden;
+}
+
+.chat-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 2px solid #DCECF8;
+  background: #F8FBFF;
+}
+
+.chat-me-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 10px;
+  border-bottom: 1.5px solid #DCECF8;
+  background: linear-gradient(180deg, #EAF4FF 0%, #F8FBFF 100%);
+}
+
+.chat-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 2px solid #93C5FD;
+  background: #E0F2FE;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.chat-avatar.sm { width: 38px; height: 38px; }
+.chat-avatar.xs { width: 30px; height: 30px; }
+
+.chat-me-info {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 1px;
+}
+
+.chat-me-name {
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #16324F;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-me-nick {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #55708A;
+}
+
+.chat-side-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1.5px solid #E5F0FA;
+  flex-wrap: wrap;
+}
+
+.chat-net {
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: #475569;
+  white-space: nowrap;
+}
+.chat-net.on { background: #DCFCE7; color: #166534; }
+.chat-net.wait { background: #FEF3C7; color: #92400E; }
+.chat-net.off { background: #FEE2E2; color: #991B1B; }
+
+.chat-side-btns {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.chat-friend-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chat-friend {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 15px;
+  border: 1.5px solid transparent;
+  background: #FFFFFF;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.chat-friend:hover {
+  background: #EDF6FF;
+  border-color: #B6D7F0;
+}
+.chat-friend.active {
+  background: linear-gradient(135deg, #DBEAFE 0%, #EFF6FF 100%);
+  border-color: #3B82F6;
+}
+
+.chat-friend-info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.chat-friend-name {
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  color: #16324F;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-friend-preview {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #55708A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-friend-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.chat-friend-time {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #64748B;
+}
+
+.chat-unread-dot {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #EF4444;
+  color: #FFFFFF;
+  font-size: 0.74rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Cột hội thoại bên phải */
+.chat-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #F4F9FF;
+}
+
+.chat-conv-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #FFFFFF;
+  border-bottom: 1.5px solid #DCECF8;
+}
+
+.chat-back-btn {
+  display: none;
+}
+
+.chat-conv-head-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.chat-conv-titles {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.chat-conv-title {
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #16324F;
+}
+
+.chat-conv-sub {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #64748B;
+}
+
+.chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chat-empty {
+  margin: auto;
+  padding: 16px;
+  text-align: center;
+  color: #5E7994;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.chat-placeholder {
+  margin: auto;
+  text-align: center;
+  display: grid;
+  gap: 10px;
+  place-items: center;
+  color: #5E7994;
+  font-weight: 700;
+}
+.chat-placeholder img {
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+}
+
+.chat-day {
+  align-self: center;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #DCECF8;
+  color: #36526E;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.chat-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 82%;
+}
+.chat-row.mine {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+.chat-row.theirs {
+  align-self: flex-start;
+}
+
+.chat-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.chat-row.mine .chat-col {
+  align-items: flex-end;
+}
+
+.chat-sender {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #55708A;
+  padding-left: 4px;
+}
+
+.chat-bubble {
+  padding: 9px 13px;
+  border-radius: 18px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  font-weight: 600;
+  word-break: break-word;
+}
+.chat-row.theirs .chat-bubble {
+  background: #FFFFFF;
+  border: 1.5px solid #CFE3F3;
+  color: #16324F;
+  border-bottom-left-radius: 5px;
+}
+.chat-row.mine .chat-bubble {
+  background: linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 100%);
+  border: 1.5px solid #60A5FA;
+  color: #0F294A;
+  border-bottom-right-radius: 5px;
+}
+.chat-bubble.type-sticker {
+  background: transparent !important;
+  border-color: transparent !important;
+  padding: 2px;
+}
+
+.chat-sticker {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  display: block;
+}
+
+.chat-duel {
+  display: grid;
+  gap: 5px;
+  min-width: min(230px, 64vw);
+  padding: 2px;
+}
+.chat-duel-title {
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #9A3412;
+}
+.chat-duel-line {
+  font-size: 0.85rem;
+  color: #1E3A5F;
+}
+.chat-duel-line.strong {
+  font-weight: 800;
+}
+.chat-duel-go {
+  margin-top: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #B45309;
+  border-bottom-width: 3px;
+  background: linear-gradient(180deg, #FFE47A 0%, #F59E0B 100%);
+  color: #422006;
+  font: 800 0.84rem "Baloo 2", "Nunito", sans-serif;
+  text-decoration: none;
+}
+
+.chat-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #64748B;
+}
+.chat-status-failed { color: #DC2626; }
+.chat-del-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0 3px;
+  font-size: 0.82rem;
+  line-height: 1;
+}
+
+/* Thanh soạn tin */
+.chat-composer {
+  background: #FFFFFF;
+  border-top: 1.5px solid #DCECF8;
+  padding: 8px 12px 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.chat-composer-notice {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #FFFBEB;
+  border: 1.5px solid #FCD34D;
+  color: #92400E;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.chat-quick-only-note {
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: #EFF6FF;
+  color: #1E40AF;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.chat-panel {
+  padding: 8px;
+  border-radius: 14px;
+  background: #F8FBFF;
+  border: 1.5px solid #CFE3F3;
+}
+
+.chat-sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+  max-height: 185px;
+  overflow-y: auto;
+}
+
+.chat-sticker-pick {
+  border: 1.5px solid #DCECF8;
+  border-radius: 12px;
+  background: #FFFFFF;
+  padding: 4px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.chat-sticker-pick:hover {
+  border-color: #3B82F6;
+  background: #EFF6FF;
+}
+.chat-sticker-pick img {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+}
+
+.chat-quick-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chat-quick-pick {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1.5px solid #93C5FD;
+  background: #FFFFFF;
+  color: #1E3A8A;
+  font: 700 0.84rem "Nunito", system-ui, sans-serif;
+  cursor: pointer;
+}
+.chat-quick-pick:hover { background: #EFF6FF; }
+
+.chat-duel-panel {
+  display: grid;
+  gap: 8px;
+}
+.chat-duel-paste-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chat-duel-paste-row input {
+  flex: 1;
+  min-width: 180px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #B7D5ED;
+  font: 600 0.84rem "Nunito", system-ui, sans-serif;
+}
+
+.chat-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.chat-tool-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #B7D5ED;
+  background: #F4F9FF;
+  color: #16324F;
+  font: 700 0.82rem "Nunito", system-ui, sans-serif;
+  cursor: pointer;
+}
+.chat-tool-btn:hover { background: #E3F1FC; }
+
+.chat-composer-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 14px;
+  border: 2px solid #B7D5ED;
+  background: #F8FBFF;
+  font: 600 0.94rem "Be Vietnam Pro", "Nunito", system-ui, sans-serif;
+  color: #16324F;
+}
+.chat-input:focus {
+  outline: none;
+  border-color: #2563EB;
+  background: #FFFFFF;
+}
+.chat-input:disabled {
+  background: #F1F5F9;
+  color: #64748B;
+}
+
+.chat-count {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #64748B;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Modal Bố mẹ quản lý */
+.chat-parent-card {
+  max-width: min(94vw, 440px);
+  display: grid;
+  gap: 10px;
+}
+.chat-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #CFE3F3;
+  background: #F8FBFF;
+  font-weight: 700;
+  color: #16324F;
+  cursor: pointer;
+}
+.chat-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: #2563EB;
+}
+.chat-parent-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #4E6A85;
+  line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+  .chat-page {
+    padding: 8px 8px 10px;
+  }
+  .chat-shell {
+    grid-template-columns: 1fr;
+    height: calc(100dvh - 76px);
+    min-height: 440px;
+    border-radius: 18px;
+  }
+  .chat-sidebar {
+    border-right: none;
+  }
+  .chat-main {
+    display: none;
+  }
+  body.chat-conv-open .chat-sidebar {
+    display: none;
+  }
+  body.chat-conv-open .chat-main {
+    display: flex;
+  }
+  .chat-back-btn {
+    display: inline-flex;
+  }
+  .chat-row {
+    max-width: 90%;
+  }
+  .chat-count {
+    display: none;
+  }
+}

@@ -392,15 +392,29 @@
     actions.append(copyBtn, closeActionBtn);
 
     function refreshUrlAndQr() {
-      const fullUrl = buildDuelUrl({
+      const nick = sanitizeNick(nickInput.value);
+      const payload = {
         subj: opts.subj,
         examId: opts.examId,
-        nick: sanitizeNick(nickInput.value),
+        nick,
         avatar: getEquippedAvatarId(),
         score: opts.score,
         maxScore: opts.maxScore,
         sec: opts.sec
-      });
+      };
+      const code = encodeDuel(payload);
+      if (code && window.HubV2 && typeof window.HubV2.setLastDuel === 'function') {
+        window.HubV2.setLastDuel({
+          code,
+          subj: opts.subj,
+          examId: opts.examId,
+          examLabel: opts.examLabel || ('Đề ' + opts.examId),
+          score: opts.score,
+          maxScore: opts.maxScore,
+          sec: opts.sec
+        });
+      }
+      const fullUrl = buildDuelUrl(payload);
       urlInput.value = fullUrl;
       renderQrToCanvas(qrCanvas, fullUrl, 'M');
     }
@@ -696,7 +710,33 @@
     refreshPreview();
   }
 
+  function rememberLastDuel(opts) {
+    try {
+      const code = encodeDuel({
+        subj: opts && opts.subj,
+        examId: opts && opts.examId,
+        nick: opts && opts.nick ? opts.nick : getDefaultShortNick(),
+        avatar: opts && opts.avatar ? opts.avatar : getEquippedAvatarId(),
+        score: opts && opts.score,
+        maxScore: opts && opts.maxScore,
+        sec: opts && opts.sec
+      });
+      if (code && window.HubV2 && typeof window.HubV2.setLastDuel === 'function') {
+        window.HubV2.setLastDuel({
+          code,
+          subj: opts.subj,
+          examId: opts.examId,
+          examLabel: opts.examLabel || ('Đề ' + opts.examId),
+          score: opts.score,
+          maxScore: opts.maxScore,
+          sec: opts.sec
+        });
+      }
+    } catch (_) {}
+  }
+
   function createPostSubmitActions(opts) {
+    rememberLastDuel(opts);
     const wrap = el('div', { className: 'duel-post-actions' });
     const chalBtn = el('button', {
       type: 'button',
@@ -732,6 +772,7 @@
     openChallengeModal,
     generateTrophyCardDataUrl,
     openTrophyCardModal,
+    rememberLastDuel,
     createPostSubmitActions
   };
 })();

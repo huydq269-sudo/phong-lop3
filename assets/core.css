@@ -2593,3 +2593,35 @@ body.hub-class-watermark::after { content: ""; position: fixed; left: 50%; top: 
 @media print {
   .duel-banner, .duel-post-actions, .duel-modal-backdrop { display: none !important; }
 }
+
+.hub-nav-pill.hub-nav-chat {
+  position: relative;
+}
+.hub-nav-pill.hub-nav-chat.active {
+  background: linear-gradient(180deg, #DCFCE7 0%, #86EFAC 100%);
+  border-color: #16A34A;
+}
+.hub-chat-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #EF4444;
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.hub-chat-dot[hidden] { display: none !important; }
+.hub-nav-pill.icon-only .hub-chat-dot {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  font-size: 0.65rem;
+}

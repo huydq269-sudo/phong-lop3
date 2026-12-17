@@ -1,4 +1,4 @@
-const CACHE_NAME = 'phong-lop3-v4.1.0';
+const CACHE_NAME = 'phong-lop3-v4.2.0';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -8,26 +8,32 @@ const SHELL_ASSETS = [
   './luyen-de-hk1.html',
   './tin-hoc-hk1.html',
   './cong-nghe.html',
+  './chat.html',
   './b_t_p_l_i_luy_n_g_10_ng_n.html',
-  './tin-hoc-data.js?v=4.1.0',
-  './cong-nghe-data.js?v=4.1.0',
-  './assets/cn.js?v=4.1.0',
-  './styles.css?v=4.1.0',
-  './assets/core.css?v=4.1.0',
-  './assets/hk1.css?v=4.1.0',
-  './assets/core.js?v=4.1.0',
-  './assets/sfx.js?v=4.1.0',
-  './assets/mastery.js?v=4.1.0',
-  './assets/duel-card.js?v=4.1.0',
-  './assets/hk1.js?v=4.1.0',
-  './assets/v3/media/manifest-media.js?v=4.1.0',
-  './config.js?v=4.1.0',
-  './data.js?v=4.1.0',
-  './ioe-parent-guide.js?v=4.1.0',
-  './app.js?v=4.1.0',
-  './read-aloud-data.js?v=4.1.0',
-  './exams-data.js?v=4.1.0',
+  './tin-hoc-data.js?v=4.2.0',
+  './cong-nghe-data.js?v=4.2.0',
+  './assets/cn.js?v=4.2.0',
+  './styles.css?v=4.2.0',
+  './assets/core.css?v=4.2.0',
+  './assets/chat.css?v=4.2.0',
+  './assets/hk1.css?v=4.2.0',
+  './assets/chat-config.js?v=4.2.0',
+  './assets/core.js?v=4.2.0',
+  './assets/sfx.js?v=4.2.0',
+  './assets/mastery.js?v=4.2.0',
+  './assets/duel-card.js?v=4.2.0',
+  './assets/chat.js?v=4.2.0',
+  './assets/hk1.js?v=4.2.0',
+  './assets/v3/media/manifest-media.js?v=4.2.0',
+  './config.js?v=4.2.0',
+  './data.js?v=4.2.0',
+  './ioe-parent-guide.js?v=4.2.0',
+  './app.js?v=4.2.0',
+  './read-aloud-data.js?v=4.2.0',
+  './exams-data.js?v=4.2.0',
   './assets/v3/img/logo-3a2.webp',
+  './assets/v3/img/phong-welcome-chibi.webp',
+  './assets/v3/img/avatar-rookie.webp',
   './assets/v4/badges/rank-1.png',
   './assets/v4/badges/rank-2.png',
   './assets/v4/badges/rank-3.png',
@@ -58,12 +64,13 @@ const SHELL_ASSETS = [
   './assets/v4/monsters/robot-defeat.png',
   './assets/v4/monsters/robot-healthy.png',
   './assets/v4/monsters/robot-hit.png',
-  './assets/vendor/gsap.min.js?v=4.1.0',
-  './assets/vendor/confetti.min.js?v=4.1.0',
-  './assets/vendor/diff.min.js?v=4.1.0',
-  './assets/vendor/zzfx.min.js?v=4.1.0',
-  './assets/vendor/lz-string.min.js?v=4.1.0',
-  './assets/vendor/qrcode.min.js?v=4.1.0',
+  './assets/vendor/gsap.min.js?v=4.2.0',
+  './assets/vendor/confetti.min.js?v=4.2.0',
+  './assets/vendor/diff.min.js?v=4.2.0',
+  './assets/vendor/zzfx.min.js?v=4.2.0',
+  './assets/vendor/lz-string.min.js?v=4.2.0',
+  './assets/vendor/qrcode.min.js?v=4.2.0',
+  './assets/vendor/supabase.min.js?v=4.2.0',
   './manifest.json'
 ];
 
@@ -92,6 +99,7 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+  if (url.hostname.endsWith('.supabase.co')) return;
   if (url.origin !== self.location.origin) return;
 
   if (isMediaAsset(url.pathname)) {

@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/core.css?v=4.1.0" />
+  <link rel="stylesheet" href="assets/core.css?v=4.2.0" />
   <style>
     :root {
       --ink: #16324F;
@@ -84,6 +84,12 @@
       background: #FFFFFF;
       border-color: #F5B5B5;
       color: #9F1D1D;
+    }
+    .pill-btn.chat-pill {
+      background: linear-gradient(180deg, #DCFCE7 0%, #86EFAC 100%);
+      border-color: #16A34A;
+      color: #14532D;
+      text-decoration: none;
     }
     .pill-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
     .pill-btn[hidden] { display: none; }
@@ -231,6 +237,7 @@
       </div>
       <div class="hero-actions">
         <button id="missions-btn" class="pill-btn" type="button">🎯 Nhiệm vụ hôm nay</button>
+        <a id="chat-home-btn" class="pill-btn chat-pill" href="chat.html">💬 Chat với bạn <span class="hub-chat-dot" hidden></span></a>
         <button id="review-btn" class="pill-btn secondary" type="button" hidden>📒 Ôn lại <span id="due-count">0</span> câu sai</button>
       </div>
     </section>
@@ -297,15 +304,16 @@
     </div>
   </main>
 
-  <script src="assets/v3/media/manifest-media.js?v=4.1.0"></script>
-  <script src="assets/vendor/gsap.min.js?v=4.1.0"></script>
-  <script src="assets/vendor/zzfx.min.js?v=4.1.0"></script>
-  <script src="assets/vendor/confetti.min.js?v=4.1.0"></script>
-  <script src="assets/vendor/lz-string.min.js?v=4.1.0"></script>
-  <script src="assets/vendor/qrcode.min.js?v=4.1.0"></script>
-  <script src="assets/core.js?v=4.1.0"></script>
-  <script src="assets/sfx.js?v=4.1.0"></script>
-  <script src="assets/mastery.js?v=4.1.0"></script>
+  <script src="assets/v3/media/manifest-media.js?v=4.2.0"></script>
+  <script src="assets/vendor/gsap.min.js?v=4.2.0"></script>
+  <script src="assets/vendor/zzfx.min.js?v=4.2.0"></script>
+  <script src="assets/vendor/confetti.min.js?v=4.2.0"></script>
+  <script src="assets/vendor/lz-string.min.js?v=4.2.0"></script>
+  <script src="assets/vendor/qrcode.min.js?v=4.2.0"></script>
+  <script src="assets/chat-config.js?v=4.2.0"></script>
+  <script src="assets/core.js?v=4.2.0"></script>
+  <script src="assets/sfx.js?v=4.2.0"></script>
+  <script src="assets/mastery.js?v=4.2.0"></script>
   <script>
     (function () {
       'use strict';
