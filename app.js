@@ -2498,11 +2498,30 @@ function submitMockExam() {
     pct: percent
   });
   window.HubV2?.addCoins(15, "Hoàn thành đề thi thử IOE 30 phút", "ioe-mock-done:" + mockSession.id);
-  if (correct * 100 >= 80 * total) {
+  const mockWon = correct * 100 >= 80 * total;
+  if (mockWon) {
     window.HubV2?.addCoins(25, "Thi thử IOE ≥ 80%", "ioe-mock-high:" + mockSession.id, { silentRankUp: true });
   }
+  const ioeScore10 = Number((percent / 10).toFixed(1));
+  window.Leaderboard?.recordExamActivity?.({
+    examId: "ioe:mock:" + (mockSession.id || "1"),
+    baseCoins: 15 + (mockWon ? 25 : 0),
+    score10: ioeScore10
+  });
+  if (activeIoeDuel && window.DuelCard && typeof window.DuelCard.notifyDuelSubmitted === "function") {
+    window.DuelCard.notifyDuelSubmitted(activeIoeDuel, {
+      score: correct,
+      maxScore: total,
+      sec: Math.max(1, Math.round(MOCK_TIME - mockSession.remainingSec)),
+      examLabel: "IOE Thi thử 30 phút"
+    });
+  }
   if (window.HubV2 && typeof window.HubV2.showScoreReaction === "function") {
-    window.HubV2.showScoreReaction(Number((percent / 10).toFixed(1)));
+    window.HubV2.showScoreReaction(ioeScore10, {
+      subj: "ioe",
+      examKey: "ioe:mock:" + (mockSession.id || "1"),
+      examLabel: "IOE Thi thử"
+    });
   }
 
   if (typeof window.sendReport === "function") {

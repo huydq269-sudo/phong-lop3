@@ -251,11 +251,11 @@ def verify_offline_sw(browser, base_url):
     p = ctx.new_page()
     p.goto(base_url + "index.html", wait_until="load")
     p.wait_for_function("navigator.serviceWorker.controller")
-    p.wait_for_function("caches.has('phong-lop3-v4.2.0')")
+    p.wait_for_function("caches.has('phong-lop3-v4.3.0')")
     # Wait until SHELL_ASSETS finished caching
     p.wait_for_function("""async () => {
-        const c = await caches.open('phong-lop3-v4.2.0');
-        return Boolean(await c.match('./assets/duel-card.js?v=4.2.0') && await c.match('./toan.html'));
+        const c = await caches.open('phong-lop3-v4.3.0');
+        return Boolean(await c.match('./assets/duel-card.js?v=4.3.0') && await c.match('./toan.html'));
     }""")
 
     # Visit pages while online so dynamic assets/icons on each are also cached

@@ -4,7 +4,8 @@
   'use strict';
   let demo = false;
   try {
-    demo = new URLSearchParams(window.location.search).get('chat_mock') === '1';
+    demo = new URLSearchParams(window.location.search).get('chat_mock') === '1' ||
+      /(?:^|[#&])chat_mock=1(?:&|$)/.test(window.location.hash || '');
   } catch (_) {
     demo = false;
   }
@@ -52,4 +53,23 @@
       'mẹ mày', 'bố mày', 'khốn nạn', 'mất dạy', 'chết tiệt', 'câm mồm', 'im mồm'
     ])
   });
+
+  let sharedClient = null;
+  window.getPhongSupabaseClient = function getPhongSupabaseClient() {
+    if (sharedClient) return sharedClient;
+    const cfg = window.PHONG_CHAT_CONFIG;
+    if (!cfg || !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) return null;
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') return null;
+    sharedClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
+      auth: {
+        storageKey: cfg.AUTH_STORAGE_KEY || 'phong_lop3_chat_auth_v1',
+        storage: window.localStorage,
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false
+      },
+      realtime: { params: { eventsPerSecond: 5 } }
+    });
+    return sharedClient;
+  };
 })();

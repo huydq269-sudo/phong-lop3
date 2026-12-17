@@ -1888,8 +1888,30 @@
           showToast(`✅ Đã nộp bài và nhận +${baseRes.added} 🪙!`);
         }
         window.HubV2.recordMissionProgress('hk1', 1);
+        const examLabelFull = `${subj === 'toan' ? 'Toán' : 'Tiếng Việt'} ${exam.title}`;
+        if (window.Leaderboard && typeof window.Leaderboard.recordExamActivity === 'function') {
+          const s10 = gradeInfo ? Number(gradeInfo.score10.toFixed(1)) : 0;
+          const baseCoins = 10 + (s10 >= 8.0 ? 20 : 0);
+          window.Leaderboard.recordExamActivity({
+            examId: `${subj}:${exam.num}`,
+            baseCoins,
+            score10: s10
+          });
+        }
+        if (activeDuel && activeDuel.subj === subj && Number(activeDuel.examId) === exam.num && gradeInfo && window.DuelCard && typeof window.DuelCard.notifyDuelSubmitted === 'function') {
+          window.DuelCard.notifyDuelSubmitted(activeDuel, {
+            score: Number(gradeInfo.score10.toFixed(1)),
+            maxScore: 10,
+            sec: getHk1ElapsedSec(subj, exam.num),
+            examLabel: examLabelFull
+          });
+        }
         if (gradeInfo) {
-          window.HubV2.showScoreReaction(gradeInfo.score10);
+          window.HubV2.showScoreReaction(gradeInfo.score10, {
+            subj,
+            examKey: key,
+            examLabel: examLabelFull
+          });
         }
       }
       renderAll();

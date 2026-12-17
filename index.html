@@ -12,7 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/core.css?v=4.2.0" />
+  <link rel="stylesheet" href="assets/core.css?v=4.3.0" />
+  <link rel="stylesheet" href="assets/leaderboard.css?v=4.3.0" />
   <style>
     :root {
       --ink: #16324F;
@@ -242,6 +243,8 @@
       </div>
     </section>
 
+    <section id="home-race-card" class="home-race-card" hidden aria-label="Đường đua Tuần này"></section>
+
     <h2 class="section-title">Các môn học</h2>
     <nav class="subjects" aria-label="Các môn học">
       <a class="subject-card s-ioe" href="ioe.html">
@@ -297,6 +300,7 @@
     <div class="parent-row">
       <span>Dành cho bố mẹ:</span>
       <button id="report-btn" class="link-btn" type="button">📊 Báo cáo học tập</button>
+      <button id="goal-btn" class="link-btn" type="button">🎯 Mục tiêu tuần</button>
       <button id="export-json-btn" class="link-btn" type="button">💾 Sao lưu</button>
       <button id="import-btn" class="link-btn" type="button">📂 Khôi phục</button>
       <button id="transfer-code-btn" class="link-btn" type="button">📱 Tạo mã chuyển máy</button>
@@ -304,16 +308,19 @@
     </div>
   </main>
 
-  <script src="assets/v3/media/manifest-media.js?v=4.2.0"></script>
-  <script src="assets/vendor/gsap.min.js?v=4.2.0"></script>
-  <script src="assets/vendor/zzfx.min.js?v=4.2.0"></script>
-  <script src="assets/vendor/confetti.min.js?v=4.2.0"></script>
-  <script src="assets/vendor/lz-string.min.js?v=4.2.0"></script>
-  <script src="assets/vendor/qrcode.min.js?v=4.2.0"></script>
-  <script src="assets/chat-config.js?v=4.2.0"></script>
-  <script src="assets/core.js?v=4.2.0"></script>
-  <script src="assets/sfx.js?v=4.2.0"></script>
-  <script src="assets/mastery.js?v=4.2.0"></script>
+  <script src="assets/v3/media/manifest-media.js?v=4.3.0"></script>
+  <script src="assets/vendor/gsap.min.js?v=4.3.0"></script>
+  <script src="assets/vendor/zzfx.min.js?v=4.3.0"></script>
+  <script src="assets/vendor/confetti.min.js?v=4.3.0"></script>
+  <script src="assets/vendor/lz-string.min.js?v=4.3.0"></script>
+  <script src="assets/vendor/qrcode.min.js?v=4.3.0"></script>
+  <script src="assets/vendor/supabase.min.js?v=4.3.0"></script>
+  <script src="assets/chat-config.js?v=4.3.0"></script>
+  <script src="assets/core.js?v=4.3.0"></script>
+  <script src="assets/race-rules.js?v=4.3.0"></script>
+  <script src="assets/leaderboard.js?v=4.3.0"></script>
+  <script src="assets/sfx.js?v=4.3.0"></script>
+  <script src="assets/mastery.js?v=4.3.0"></script>
   <script>
     (function () {
       'use strict';
@@ -364,6 +371,14 @@
         setStat('tin', `${tin} / ${TIN_TOTAL} đề`, pct(tin, TIN_TOTAL));
         const cn = cnSubmitted();
         setStat('cn', `${cn} / ${CN_TOTAL} đề`, pct(cn, CN_TOTAL));
+        const chatBtn = document.getElementById('chat-home-btn');
+        const raceEnabled = !window.HubV2 || window.HubV2.isChatEnabled();
+        if (chatBtn) {
+          chatBtn.hidden = !raceEnabled;
+          const q = window.PHONG_CHAT_CONFIG && window.PHONG_CHAT_CONFIG.DEMO_MODE ? '?chat_mock=1' : '';
+          chatBtn.href = 'chat.html' + q;
+        }
+        window.Leaderboard && window.Leaderboard.renderHomeRaceCard(document.getElementById('home-race-card'));
       }
 
       if (window.HubV2) {
@@ -379,6 +394,12 @@
         if (!window.HubV2 || !window.Mastery) return;
         window.HubV2.askParentMathGate('Báo cáo Bố Mẹ', 'Mở báo cáo kết quả học tập.', () => window.Mastery.openParentReportModal());
       });
+      document.getElementById('goal-btn').addEventListener('click', () => {
+        if (!window.HubV2 || !window.Leaderboard) return;
+        window.HubV2.askParentMathGate('Bố mẹ chỉnh mục tiêu tuần', 'Cài đặt số đề và quà khích lệ cho bé.', () => {
+          window.Leaderboard.openGoalSettingsModal(() => render());
+        });
+      });
       document.getElementById('export-json-btn').addEventListener('click', () => window.Mastery && window.Mastery.exportUnifiedBackup());
       document.getElementById('transfer-code-btn').addEventListener('click', () => window.Mastery && window.Mastery.openTransferModal());
       document.getElementById('import-btn').addEventListener('click', () => document.getElementById('import-input').click());
@@ -388,6 +409,11 @@
         e.target.value = '';
       });
       render();
+      if (window.Leaderboard) {
+        window.Leaderboard.syncAfterLogin && window.Leaderboard.syncAfterLogin('').then(() => render());
+        window.Leaderboard.subscribeLeaderboard && window.Leaderboard.subscribeLeaderboard(() => render());
+      }
+      window.addEventListener('hub-chat-settings', render);
       window.addEventListener('pageshow', render);
     })();
   </script>

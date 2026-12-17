@@ -180,16 +180,18 @@
 
   /* ==================== TRANSPORT: SUPABASE ==================== */
   function createSupabaseTransport() {
-    const client = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {
-      auth: {
-        storageKey: AUTH_KEY,
-        storage: window.localStorage,
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: false
-      },
-      realtime: { params: { eventsPerSecond: 5 } }
-    });
+    const client = typeof window.getPhongSupabaseClient === 'function'
+      ? window.getPhongSupabaseClient()
+      : window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {
+          auth: {
+            storageKey: AUTH_KEY,
+            storage: window.localStorage,
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: false
+          },
+          realtime: { params: { eventsPerSecond: 5 } }
+        });
     let channel = null;
 
     const mapMsg = r => ({
@@ -306,19 +308,46 @@
   function createMockTransport() {
     const USERS = [
       { id: 'u-phong', username: 'phong', password: '123456', display_name: 'Phong', avatar_id: 'avatar-rookie', role: 'kid' },
-      { id: 'u-ban1', username: 'ban1', password: '654321', display_name: 'Bạn 1', avatar_id: 'avatar-hero', role: 'kid' },
+      { id: 'u-ban1', username: 'ban1', password: '654321', display_name: 'Lâm Tùng', avatar_id: 'avatar-hero', role: 'kid' },
       { id: 'u-mephong', username: 'mephong', password: '111111', display_name: 'Mẹ Phong', avatar_id: 'avatar-astro', role: 'parent' }
     ];
     const ROOMS = [
       { id: 'room-phong-ban1', type: 'direct', title: '', members: ['u-phong', 'u-ban1'] }
     ];
+    const MOCK_CHAT_KEY = 'phong_mock_chat_db_v1';
     const seedAt = new Date(Date.now() - 3600 * 1000).toISOString();
-    const db = {
+    const defaultDb = () => ({
       messages: [
         { id: 'seed-1', roomId: 'room-phong-ban1', senderId: 'u-ban1', msgType: 'text', content: 'Chào Phong! Hôm nay ôn bài gì thế? 👋', meta: {}, createdAt: seedAt }
       ],
       lastRead: { 'room-phong-ban1': { 'u-phong': 0, 'u-ban1': Date.now() } }
-    };
+    });
+    function loadDb() {
+      try {
+        const raw = JSON.parse(sessionStorage.getItem(MOCK_CHAT_KEY) || 'null');
+        if (raw && Array.isArray(raw.messages)) {
+          return { messages: raw.messages, lastRead: raw.lastRead || { 'room-phong-ban1': { 'u-phong': 0, 'u-ban1': Date.now() } } };
+        }
+      } catch (_) {}
+      const d = defaultDb();
+      saveDb(d);
+      return d;
+    }
+    function saveDb(d) {
+      try { sessionStorage.setItem(MOCK_CHAT_KEY, JSON.stringify(d)); } catch (_) {}
+    }
+    function syncFromStorage() {
+      const stored = loadDb();
+      stored.messages.forEach(m => {
+        if (!db.messages.some(x => x.id === m.id)) db.messages.push(m);
+      });
+      if (stored.lastRead) {
+        Object.keys(stored.lastRead).forEach(rid => {
+          db.lastRead[rid] = Object.assign({}, db.lastRead[rid] || {}, stored.lastRead[rid] || {});
+        });
+      }
+    }
+    const db = loadDb();
     const listeners = new Set();
     const tabId = Math.random().toString(36).slice(2);
     let me = null;
@@ -345,11 +374,15 @@
       if (ev.type === 'insert' && ev.message && typeof ev.message === 'object') {
         if (db.messages.some(m => m.id === ev.message.id)) return;
         db.messages.push(ev.message);
+        saveDb(db);
         emit(ev);
       } else if (ev.type === 'delete') {
         const before = db.messages.length;
         db.messages = db.messages.filter(m => m.id !== String(ev.id));
-        if (db.messages.length !== before) emit(ev);
+        if (db.messages.length !== before) {
+          saveDb(db);
+          emit(ev);
+        }
       }
     }
 
@@ -400,6 +433,7 @@
       },
       async loadRooms(userId) {
         await tick();
+        syncFromStorage();
         return ROOMS.filter(r => r.members.includes(userId)).map(r => {
           const msgs = db.messages.filter(m => m.roomId === r.id);
           const lr = lastReadOf(r.id, userId);
@@ -415,6 +449,7 @@
       },
       async loadMessages(roomId, limit) {
         await tick();
+        syncFromStorage();
         if (!me || !isMember(roomId, me.id)) return [];
         return db.messages.filter(m => m.roomId === roomId).slice(-limit);
       },
@@ -431,6 +466,7 @@
           createdAt: new Date().toISOString()
         };
         db.messages.push(msg);
+        saveDb(db);
         const ev = { type: 'insert', message: msg };
         setTimeout(() => emit(ev), 0);
         publish(ev);
@@ -442,6 +478,7 @@
         if (!msg || !me) return false;
         if (msg.senderId !== me.id && me.role !== 'parent') return false;
         db.messages = db.messages.filter(m => m.id !== msg.id);
+        saveDb(db);
         const ev = { type: 'delete', id: msg.id };
         setTimeout(() => emit(ev), 0);
         publish(ev);
@@ -451,6 +488,17 @@
         if (!me) return;
         db.lastRead[roomId] = db.lastRead[roomId] || {};
         db.lastRead[roomId][me.id] = Date.now();
+        saveDb(db);
+      },
+      injectExternal(msg) {
+        if (!msg || !msg.id) return;
+        if (!db.messages.some(m => m.id === msg.id)) {
+          db.messages.push(msg);
+          saveDb(db);
+        }
+        const ev = { type: 'insert', message: msg };
+        emit(ev);
+        publish(ev);
       },
       subscribe(handlers) {
         listeners.add(handlers);
@@ -466,9 +514,11 @@
     me: null,
     rooms: [],
     activeRoomId: null,
+    activeTab: 'msg',
     messages: new Map(),
     lastSentAt: 0,
     unsub: null,
+    lbUnsub: null,
     parentUnlocked: false,
     started: false
   };
@@ -481,6 +531,44 @@
       const node = $(v);
       if (node) node.hidden = v !== id;
     });
+    const tabs = $('chat-main-tabs');
+    if (tabs) tabs.hidden = id !== 'chat-app' || !chatEnabled();
+    if (id !== 'chat-app') {
+      document.body.classList.remove('chat-race-open');
+    }
+  }
+
+  function renderRaceTab() {
+    const pane = $('lb-pane');
+    if (!pane) return;
+    if (!chatEnabled()) {
+      switchMainTab('msg');
+      return;
+    }
+    const rid = state.activeRoomId || (state.rooms[0] && state.rooms[0].id) || '';
+    if (window.Leaderboard && typeof window.Leaderboard.renderLeaderboardView === 'function') {
+      window.Leaderboard.renderLeaderboardView(pane, rid);
+    }
+  }
+
+  function switchMainTab(tab) {
+    const next = (tab === 'race' && chatEnabled()) ? 'race' : 'msg';
+    state.activeTab = next;
+    const tMsg = $('chat-tab-msg');
+    const tRace = $('chat-tab-race');
+    if (tMsg) {
+      tMsg.classList.toggle('active', next === 'msg');
+      tMsg.setAttribute('aria-selected', String(next === 'msg'));
+    }
+    if (tRace) {
+      tRace.classList.toggle('active', next === 'race');
+      tRace.setAttribute('aria-selected', String(next === 'race'));
+      tRace.hidden = !chatEnabled();
+    }
+    const pane = $('lb-pane');
+    if (pane) pane.hidden = next !== 'race';
+    document.body.classList.toggle('chat-race-open', next === 'race');
+    if (next === 'race') renderRaceTab();
   }
 
   function showNotice(icon, title, text, actions) {
@@ -638,8 +726,18 @@
     renderMe();
     applyModes();
     await refreshRooms();
+    if (state.rooms.length) saveHub({ lastChatRoomId: state.rooms[0].id });
     startRealtime();
-    if (window.matchMedia && !window.matchMedia('(max-width: 760px)').matches && state.rooms.length) {
+    if (window.Leaderboard) {
+      window.Leaderboard.syncAfterLogin?.(state.rooms[0] ? state.rooms[0].id : '');
+      if (state.lbUnsub) { try { state.lbUnsub(); } catch (_) {} }
+      state.lbUnsub = window.Leaderboard.subscribeLeaderboard?.(() => {
+        if (state.activeTab === 'race' && chatEnabled()) renderRaceTab();
+      }) || null;
+    }
+    if (window.location.hash === '#race' && chatEnabled()) {
+      switchMainTab('race');
+    } else if (window.matchMedia && !window.matchMedia('(max-width: 760px)').matches && state.rooms.length) {
       openRoom(state.rooms[0].id);
     } else {
       renderConversation();
@@ -673,6 +771,10 @@
       try { state.unsub(); } catch (_) {}
     }
     state.unsub = null;
+    if (typeof state.lbUnsub === 'function') {
+      try { state.lbUnsub(); } catch (_) {}
+    }
+    state.lbUnsub = null;
   }
 
   function handleStatus(status) {
@@ -719,6 +821,9 @@
     const prefix = state.me && msg.senderId === state.me.id ? 'Bạn: ' : '';
     if (msg.msgType === 'sticker') return prefix + '😊 Sticker';
     if (msg.msgType === 'duel') return prefix + '⚔️ Kèo Đấu Bóng Ma';
+    if (msg.msgType === 'duel_result') return '⚔️ ' + filterBad(msg.content);
+    if (msg.msgType === 'brag') return '📢 ' + filterBad(msg.content);
+    if (msg.msgType === 'award') return '🏆 ' + filterBad(msg.content);
     return prefix + filterBad(msg.content);
   }
 
@@ -795,6 +900,7 @@
     const room = state.rooms.find(r => r.id === roomId);
     if (!room) return;
     state.activeRoomId = roomId;
+    saveHub({ lastChatRoomId: roomId });
     document.body.classList.add('chat-conv-open');
     closePanels();
     renderRoomList();
@@ -915,6 +1021,8 @@
       else bubble.append(el('span', { text: '😊 Sticker' }));
     } else if (msg.msgType === 'duel') {
       bubble.append(buildDuelCard(msg));
+    } else if (msg.msgType === 'duel_result' || msg.msgType === 'brag' || msg.msgType === 'award') {
+      bubble.append(buildRichCard(msg));
     } else {
       bubble.append(el('span', { className: 'chat-text', text: filterBad(msg.content) }));
     }
@@ -933,6 +1041,23 @@
     return row;
   }
 
+  function buildRichCard(msg) {
+    const meta = (msg && msg.meta && typeof msg.meta === 'object') ? msg.meta : {};
+    const titles = {
+      duel_result: '⚔️ Kết quả Đấu Bóng Ma',
+      brag: String(meta.badge || '📢 Khoe thành tích'),
+      award: '🏆 Huy hiệu & Cúp tuần'
+    };
+    const card = el('div', { className: 'chat-card-rich ' + msg.msgType });
+    card.append(el('div', { className: 'chat-card-rich-title', text: titles[msg.msgType] || '✨ Tin vui' }));
+    const imgSrc = String(meta.img || '');
+    if (/^assets\/v[34]\//.test(imgSrc)) {
+      card.append(el('img', { src: imgSrc, alt: '' }));
+    }
+    card.append(el('div', { className: 'chat-text', text: filterBad(msg.content) }));
+    return card;
+  }
+
   function buildDuelCard(msg) {
     const code = String((msg.meta && msg.meta.code) || '');
     const d = DUEL_CODE_RX.test(code) && window.DuelCard ? window.DuelCard.decodeDuelString(code) : null;
@@ -945,7 +1070,13 @@
       el('div', { className: 'chat-duel-line', text: `${subj.label} · ${examLabel}` }),
       el('div', { className: 'chat-duel-line strong', text: `${d.nick} đạt ${d.score}/${d.maxScore} · ⏱️ ${fmtDuration(d.sec)}` })
     );
-    const go = el('a', { className: 'chat-duel-go', href: `${subj.page}#duel=${code}`, text: '⚔️ Nhận kèo' });
+    const hp = new URLSearchParams();
+    if (msg.roomId) hp.set('room', msg.roomId);
+    if (msg.senderId) hp.set('from', msg.senderId);
+    if (msg.id) hp.set('dk', msg.id);
+    if (CFG.DEMO_MODE) hp.set('chat_mock', '1');
+    const extra = hp.toString();
+    const go = el('a', { className: 'chat-duel-go', href: `${subj.page}#duel=${code}${extra ? '&' + extra : ''}`, text: '⚔️ Nhận kèo' });
     card.append(go);
     return card;
   }
@@ -1244,7 +1375,9 @@
 
     const tEnabled = mk('chat-toggle-enabled', 'Cho phép chat (tắt khi đến giờ ôn thi)', chatEnabled(), on => {
       saveHub({ chatEnabled: on });
+      window.dispatchEvent(new CustomEvent('hub-chat-settings'));
       if (!on) {
+        switchMainTab('msg');
         showLocked();
       } else if (state.me) {
         showView('chat-app');
@@ -1263,8 +1396,15 @@
       state.parentUnlocked = on;
       renderMessages();
     });
+    const goalBtn = el('button', { type: 'button', className: 'chat-btn ghost sm', text: '🎯 Mục tiêu tuần & Quà khích lệ' });
+    goalBtn.addEventListener('click', () => {
+      bd.remove();
+      window.Leaderboard?.openGoalSettingsModal(() => {
+        if (state.activeTab === 'race') renderRaceTab();
+      });
+    });
     const note = el('p', { className: 'chat-parent-note', text: 'Tài khoản bé chỉ xóa được tin của chính mình. Muốn xóa tin của bạn kia, đăng nhập tài khoản Bố mẹ hoặc xóa trong Supabase.' });
-    card.append(head, tEnabled, tQuick, tDel, note);
+    card.append(head, tEnabled, tQuick, tDel, goalBtn, note);
     bd.append(card);
     bd.addEventListener('click', e => { if (e.target === bd) bd.remove(); });
     document.body.append(bd);
@@ -1286,6 +1426,11 @@
     $('chat-quick-btn').addEventListener('click', () => togglePanel('chat-quick-panel'));
     $('chat-duel-btn').addEventListener('click', () => togglePanel('chat-duel-panel'));
     $('chat-duel-send-paste').addEventListener('click', () => sendDuelCode(extractDuelCode($('chat-duel-paste').value), ''));
+    $('chat-tab-msg')?.addEventListener('click', () => switchMainTab('msg'));
+    $('chat-tab-race')?.addEventListener('click', () => switchMainTab('race'));
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#race' && state.me && chatEnabled()) switchMainTab('race');
+    });
     buildStickerPanel();
     buildQuickPanel();
     updateCounter();
@@ -1334,7 +1479,17 @@
       activeRoomId: state.activeRoomId,
       rooms: state.rooms.map(r => ({ id: r.id, unread: r.unread, title: roomTitle(r) }))
     }),
-    debug: CFG.DEMO_MODE ? { resetCooldown: () => { state.lastSentAt = 0; } } : undefined
+    debug: CFG.DEMO_MODE ? {
+      resetCooldown: () => { state.lastSentAt = 0; },
+      switchTab: tab => switchMainTab(tab)
+    } : undefined,
+    injectMockMessage: CFG.DEMO_MODE ? (msg => {
+      if (state.transport && typeof state.transport.injectExternal === 'function') {
+        state.transport.injectExternal(msg);
+      } else {
+        handleInsert(msg);
+      }
+    }) : undefined
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

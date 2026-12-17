@@ -173,6 +173,16 @@
     const parsed = decodeDuelString(rawToken);
     if (!parsed) return null;
     if (expectedSubj && parsed.subj !== expectedSubj) return null;
+    try {
+      const sp = new URLSearchParams(window.location.search || '');
+      const hp = new URLSearchParams(hash.replace(/^#/, ''));
+      const roomId = sp.get('room') || hp.get('room') || '';
+      const fromId = sp.get('from') || hp.get('from') || '';
+      const dk = sp.get('dk') || hp.get('dk') || '';
+      if (roomId) parsed.roomId = String(roomId).slice(0, 80);
+      if (fromId) parsed.challengerId = String(fromId).slice(0, 80);
+      if (dk) parsed.duelKey = String(dk).slice(0, 140);
+    } catch (_) {}
     return parsed;
   }
 
@@ -753,7 +763,43 @@
     cardBtn.addEventListener('click', () => openTrophyCardModal(opts));
 
     wrap.append(chalBtn, cardBtn);
+    if (opts && (opts.bossDefeated || (opts.maxScore && Number(opts.score) / Number(opts.maxScore) >= 0.8)) &&
+        window.HubV2?.isChatEnabled?.() !== false &&
+        window.Leaderboard && typeof window.Leaderboard.createBragButton === 'function') {
+      const scoreNum = Number(opts.score) || 0;
+      const maxNum = Number(opts.maxScore) || 10;
+      const scoreStr = maxNum === 10 ? scoreNum.toFixed(1).replace('.', ',') + '/10' : `${scoreNum}/${maxNum}`;
+      const bragBtn = window.Leaderboard.createBragButton({
+        key: `exam-high:${opts.subj}:${opts.examId}:${scoreStr}`,
+        title: `Đạt ${scoreStr} · ${opts.examLabel || ('Đề ' + opts.examId)}!`,
+        subtitle: opts.bossDefeated ? 'Hạ gục Boss thành công!' : 'Phong độ cực đỉnh!',
+        badge: opts.bossDefeated ? '💥 HẠ BOSS' : '🌟 ĐIỂM CAO',
+        scoreText: scoreStr
+      });
+      if (bragBtn) wrap.append(bragBtn);
+    }
     return wrap;
+  }
+
+  const notifiedDuelKeys = new Set();
+
+  function notifyDuelSubmitted(ghost, opts) {
+    if (!ghost || !ghost.roomId || !ghost.challengerId) return;
+    if (!opts) return;
+    const duelKey = String(ghost.duelKey || `${ghost.subj}:${ghost.examId}:${ghost.nick}:${ghost.score}:${ghost.sec}`);
+    if (notifiedDuelKeys.has(duelKey)) return;
+    notifiedDuelKeys.add(duelKey);
+    const outcome = evaluateOutcome(ghost, opts.score, opts.maxScore, opts.sec);
+    if (window.Leaderboard && typeof window.Leaderboard.recordDuelOutcome === 'function') {
+      window.Leaderboard.recordDuelOutcome({
+        ghost,
+        myScore: opts.score,
+        myMaxScore: opts.maxScore,
+        mySec: opts.sec,
+        examLabel: opts.examLabel || ('Đề ' + (opts.examId || ghost.examId || 1)),
+        outcome
+      }).catch(() => {});
+    }
   }
 
   window.DuelCard = {
@@ -773,6 +819,7 @@
     generateTrophyCardDataUrl,
     openTrophyCardModal,
     rememberLastDuel,
-    createPostSubmitActions
+    createPostSubmitActions,
+    notifyDuelSubmitted
   };
 })();

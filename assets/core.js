@@ -87,7 +87,15 @@
       sfxEnabled: true,
       chatEnabled: true,
       chatQuickOnly: false,
-      lastDuel: null
+      lastDuel: null,
+      bossesDefeated: 0,
+      weeklyGoal: 5,
+      weeklyRewardNote: '',
+      weeklyStats: null,
+      trophies: [],
+      lastBragAt: 0,
+      braggedKeys: {},
+      lastChatRoomId: null
     };
   }
 
@@ -165,6 +173,14 @@
       hubState.chatEnabled = saved.chatEnabled !== false;
       hubState.chatQuickOnly = saved.chatQuickOnly === true;
       if (!saved.lastDuel || typeof saved.lastDuel !== 'object') hubState.lastDuel = null;
+      hubState.bossesDefeated = Math.max(0, Number(saved.bossesDefeated) || 0);
+      hubState.weeklyGoal = Math.max(1, Math.min(20, Number(saved.weeklyGoal) || 5));
+      hubState.weeklyRewardNote = typeof saved.weeklyRewardNote === 'string' ? saved.weeklyRewardNote.slice(0, 140) : '';
+      if (!saved.weeklyStats || typeof saved.weeklyStats !== 'object') hubState.weeklyStats = null;
+      if (!Array.isArray(saved.trophies)) hubState.trophies = [];
+      hubState.lastBragAt = Math.max(0, Number(saved.lastBragAt) || 0);
+      if (!saved.braggedKeys || typeof saved.braggedKeys !== 'object') hubState.braggedKeys = {};
+      hubState.lastChatRoomId = saved.lastChatRoomId ? String(saved.lastChatRoomId) : null;
     }
     ensureDailyCurrent();
 
@@ -328,7 +344,7 @@
     return Boolean(window.V3_MEDIA && window.V3_MEDIA[key] === true);
   }
 
-  function showCutscenePopup({ mediaKey, videoSrc, fallbackImg, fallbackCarId, title, subtitle, badgeText, skipFanfare }) {
+  function showCutscenePopup({ mediaKey, videoSrc, fallbackImg, fallbackCarId, title, subtitle, badgeText, skipFanfare, bragMeta }) {
     let backdrop = document.getElementById('hub-v3-cutscene-backdrop');
     if (backdrop) backdrop.remove();
 
@@ -385,6 +401,8 @@
       card.appendChild(p);
     }
 
+    const actRow = document.createElement('div');
+    actRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;';
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'hub-v3-btn gold';
@@ -399,7 +417,12 @@
       if (e.target === backdrop) closeFn();
     });
 
-    card.appendChild(closeBtn);
+    if (bragMeta && isChatEnabled() && window.Leaderboard && typeof window.Leaderboard.createBragButton === 'function') {
+      const bragBtn = window.Leaderboard.createBragButton(bragMeta);
+      if (bragBtn) actRow.appendChild(bragBtn);
+    }
+    actRow.appendChild(closeBtn);
+    card.appendChild(actRow);
     backdrop.appendChild(card);
     document.body.appendChild(backdrop);
     if (!skipFanfare) {
@@ -451,6 +474,7 @@
 
     saveState();
     updateCoinsUI();
+    window.Leaderboard?.scheduleSync?.();
     showToast(`+${pts} 🪙${reason ? ' · ' + reason : ''}`);
 
     if (rankedUp && !(opts && opts.silentRankUp)) {
@@ -523,11 +547,18 @@
         fallbackImg: 'assets/v3/img/avatar-hero.webp',
         title: 'Hoàn Thành 3/3 Nhiệm Vụ Hôm Nay!',
         subtitle: 'Mở khóa Rương Vàng (+25 🪙) và giữ vững ngọn lửa Streak!',
-        badgeText: '🏆 RƯƠNG VÀNG CHIẾN THẮNG'
+        badgeText: '🏆 RƯƠNG VÀNG CHIẾN THẮNG',
+        bragMeta: {
+          key: `chest:${d.date}`,
+          title: 'Hoàn thành 3/3 Nhiệm vụ hôm nay!',
+          subtitle: `Mở khóa Rương Vàng (+25 Xu) · Streak ${hubState.streak.count || 1} ngày!`,
+          badge: '🏆 RƯƠNG VÀNG 3/3'
+        }
       });
     }
     saveState();
     updateCoinsUI();
+    window.Leaderboard?.scheduleSync?.();
   }
 
   /* ==================== 5 DETAILED RIGHT-FACING CAR SVGs ==================== */
@@ -923,6 +954,7 @@
             btn.addEventListener('click', () => {
               hubState.equippedCar = car.id;
               saveState();
+              window.Leaderboard?.scheduleSync?.();
               window.dispatchEvent(new CustomEvent('hub:car-changed', { detail: { carId: car.id } }));
               showToast(`🏎️ Đã đổi sang ${car.name}!`);
               renderShop();
@@ -936,6 +968,7 @@
               hubState.ownedCars.push(car.id);
               hubState.equippedCar = car.id;
               saveState();
+              window.Leaderboard?.scheduleSync?.();
               window.dispatchEvent(new CustomEvent('hub:car-changed', { detail: { carId: car.id } }));
               renderShop();
               showCutscenePopup({
@@ -943,7 +976,14 @@
                 fallbackCarId: car.id,
                 title: `Mở Khóa ${car.name}!`,
                 subtitle: 'Siêu xe 3D mới đã vào gara và sẵn sàng lăn bánh ở Bé Tập Lái!',
-                badgeText: '🏎️ SIÊU XE MỚI'
+                badgeText: '🏎️ SIÊU XE MỚI',
+                bragMeta: {
+                  key: 'unlock-car:' + car.id,
+                  title: `Mở khóa ${car.name}!`,
+                  subtitle: `Vừa tậu siêu xe ${car.name} trong Cửa Hàng!`,
+                  badge: '🏎️ SIÊU XE MỚI',
+                  carId: car.id
+                }
               });
             });
           }
@@ -982,6 +1022,7 @@
               hubState.equippedAvatar = av.id;
               saveState();
               updateCoinsUI();
+              window.Leaderboard?.scheduleSync?.();
               showToast(`🦸 Đã trang bị Avatar ${av.name}!`);
               renderShop();
             });
@@ -995,13 +1036,21 @@
               hubState.equippedAvatar = av.id;
               saveState();
               updateCoinsUI();
+              window.Leaderboard?.scheduleSync?.();
               renderShop();
               showCutscenePopup({
                 mediaKey: 'victory-hero',
                 fallbackImg: av.img,
                 title: `Sở Hữu ${av.name}!`,
                 subtitle: 'Avatar mới đã được gắn lên góc trên màn hình của bé!',
-                badgeText: '🦸 CHIẾN BINH MỚI'
+                badgeText: '🦸 CHIẾN BINH MỚI',
+                bragMeta: {
+                  key: 'unlock-avatar:' + av.id,
+                  title: `Mở khóa Avatar ${av.name}!`,
+                  subtitle: `Vừa tậu chiến binh ${av.name} trong Cửa Hàng!`,
+                  badge: '🦸 AVATAR MỚI',
+                  avatarId: av.id
+                }
               });
             });
           }
@@ -1374,6 +1423,9 @@
 
     function triggerDefeat({ title, subtitle, badgeText }) {
       setProgress({ hpPercent: 0, damageText: '-100% K.O!', critical: true });
+      hubState.bossesDefeated = Math.max(0, Number(hubState.bossesDefeated) || 0) + 1;
+      saveState();
+      window.Leaderboard?.scheduleSync?.();
       if (window.Sfx && typeof window.Sfx.bossDefeat === 'function') {
         window.Sfx.bossDefeat();
       }
@@ -1385,7 +1437,13 @@
         title: title || `🎉 Đã Hạ Gục ${bossName}!`,
         subtitle: subtitle || 'Chiến thắng vang dội! Boss đã bị hạ gục hoàn toàn!',
         badgeText: badgeText || '💥 HẠ GỤC BOSS THÀNH CÔNG',
-        skipFanfare: true
+        skipFanfare: true,
+        bragMeta: {
+          key: `boss:${bossKey}:${new Date().toISOString().slice(0, 10)}:${hubState.bossesDefeated}`,
+          title: title || `Hạ gục ${bossName}!`,
+          subtitle: subtitle || 'Vừa hạ gục Boss cực ngầu!',
+          badge: badgeText || '💥 HẠ BOSS'
+        }
       });
     }
 
@@ -2064,7 +2122,7 @@
     document.body.appendChild(dock);
   }
 
-  function showScoreReaction(score10) {
+  function showScoreReaction(score10, meta) {
     const num = Math.max(0, Math.min(10, Number(score10) || 0));
     const isHigh = num >= 7.0;
     const mediaKey = isHigh ? 'phong-praise' : 'phong-tease';
@@ -2159,6 +2217,18 @@
     const ctrls = document.createElement('div');
     ctrls.className = 'hub-reaction-ctrls';
     ctrls.append(muteBtn, replayBtn);
+    if (isHigh && isChatEnabled() && window.Leaderboard && typeof window.Leaderboard.createBragButton === 'function') {
+      const m = meta || {};
+      const sFmt = num.toFixed(1).replace('.', ',');
+      const bragBtn = window.Leaderboard.createBragButton({
+        key: `score:${m.examKey || (m.subj || 'exam')}:${sFmt}:${new Date().toISOString().slice(0, 10)}`,
+        title: `Đạt ${sFmt}/10 điểm${m.examLabel ? ' · ' + m.examLabel : ''}!`,
+        subtitle: num >= 9 ? 'Điểm siêu cao luôn nè!' : 'Vượt mốc 8+ rồi nha!',
+        badge: '🌟 ĐIỂM CAO',
+        scoreText: `${sFmt}/10`
+      }, true);
+      if (bragBtn) ctrls.appendChild(bragBtn);
+    }
 
     body.append(scoreBadge, quote, ctrls);
     dock.append(closeBtn, stage, body);
@@ -2167,6 +2237,10 @@
 
   function isParentMode() {
     return Boolean(hubState.parentMode);
+  }
+
+  function isChatEnabled() {
+    return hubState.chatEnabled !== false;
   }
 
   function setParentMode(val) {
@@ -2238,6 +2312,7 @@
     isSfxEnabled,
     setSfxEnabled,
     toggleSfx,
+    isChatEnabled: () => hubState.chatEnabled !== false,
     setChatUnread,
     setLastDuel,
     pollChatUnreadOnce

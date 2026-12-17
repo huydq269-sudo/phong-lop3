@@ -4,7 +4,7 @@
 <link rel="icon" href="assets/v3/img/icon-192.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#3B82F6">
-<link rel="stylesheet" href="assets/core.css?v=4.2.0">
+<link rel="stylesheet" href="assets/core.css?v=4.3.0"><link rel="stylesheet" href="assets/leaderboard.css?v=4.3.0">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#ecf5ff;color:#183152;font:17px/1.5 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:16px}header,section{background:white;border:1px solid #bcd7ee;border-radius:14px;padding:14px;margin:10px 0}header{position:sticky;top:0;z-index:2}h1,h2,p{margin:0 0 8px}h1{font-size:1.45rem}h2{font-size:1.15rem}button,select,input{font:inherit;color:inherit;border:1px solid #869ebc;border-radius:7px;background:white;padding:7px;max-width:100%}button{cursor:pointer}button.primary{background:#174f9e;color:#fff}input[type=text]{width:min(100%,420px)}label{display:block;margin:4px 0}.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:4px}.choices label{background:#eff6ff;border-radius:8px;padding:4px 9px}.correct{color:#176344}.wrong{color:#993421}.guide{background:#fff6da;padding:8px;border-radius:8px;margin:8px 0 0}#timer{font-variant-numeric:tabular-nums;font-weight:bold}a{color:#16478c}
 .hub-v2-ribbon~main header{position:relative;top:auto}
@@ -17,7 +17,7 @@
 <button id="clock">Bắt đầu</button><span id="timer" aria-label="Thời gian còn lại"></span>
 <button id="parent">Chế độ Bố Mẹ</button><button id="report">Báo cáo Bố Mẹ</button></div></header>
 <div id="result" role="status"></div><div id="tin-post-actions"></div><form id="paper"></form><button class="primary" id="submit">Nộp bài</button>
-</main><script src="assets/v3/media/manifest-media.js?v=4.2.0"></script><script src="assets/vendor/zzfx.min.js?v=4.2.0"></script><script src="assets/vendor/confetti.min.js?v=4.2.0"></script><script src="assets/vendor/lz-string.min.js?v=4.2.0"></script><script src="assets/vendor/qrcode.min.js?v=4.2.0"></script><script src="assets/chat-config.js?v=4.2.0"></script><script src="assets/core.js?v=4.2.0"></script><script src="assets/sfx.js?v=4.2.0"></script><script src="assets/mastery.js?v=4.2.0"></script><script src="assets/duel-card.js?v=4.2.0"></script><script src="tin-hoc-data.js?v=4.2.0"></script>
+</main><script src="assets/v3/media/manifest-media.js?v=4.3.0"></script><script src="assets/vendor/zzfx.min.js?v=4.3.0"></script><script src="assets/vendor/confetti.min.js?v=4.3.0"></script><script src="assets/vendor/lz-string.min.js?v=4.3.0"></script><script src="assets/vendor/qrcode.min.js?v=4.3.0"></script><script src="assets/vendor/supabase.min.js?v=4.3.0"></script><script src="assets/chat-config.js?v=4.3.0"></script><script src="assets/core.js?v=4.3.0"></script><script src="assets/race-rules.js?v=4.3.0"></script><script src="assets/leaderboard.js?v=4.3.0"></script><script src="assets/sfx.js?v=4.3.0"></script><script src="assets/mastery.js?v=4.3.0"></script><script src="assets/duel-card.js?v=4.3.0"></script><script src="tin-hoc-data.js?v=4.3.0"></script>
 <script>
 "use strict";
 const key="phong_hk1_exams_v1", pick=document.querySelector("#pick"), paper=document.querySelector("#paper");
@@ -177,7 +177,9 @@ function submit(){
   else Mastery.recordWrong({id,subject:"tin",sourceLabel:"Tin học · "+(extra()?extra().title:"Đề "+(idx+1)),skillTag:"Tin học · "+q.skill,prompt:q.prompt,userAnswer:e.answers[i],correctAnswer:q.answers[0],acceptedAnswers:q.answers,explanation:q.why,options:q.opts});
  });
  Mastery.recordSession({subject:"tin",title:"Tin học HK1 · "+(extra()?extra().title:"Đề "+(idx+1)),score10:score,total:qs.length,correct:qs.filter((q,i)=>check(q,e.answers[i])).length,pct:score*10});
- if(window.HubV2&&typeof HubV2.showScoreReaction==="function")HubV2.showScoreReaction(score);
+ if(window.Leaderboard&&typeof window.Leaderboard.recordExamActivity==="function"){window.Leaderboard.recordExamActivity({examId:"tin:"+(idx+1),baseCoins:10+(score>=8?20:0),score10:score});}
+ if(activeDuel&&Number(activeDuel.examId)===idx+1&&window.DuelCard&&typeof window.DuelCard.notifyDuelSubmitted==="function"){window.DuelCard.notifyDuelSubmitted(activeDuel,{score,maxScore:10,sec:tinSec(e),examLabel:"Tin học "+(extra()?extra().title:"Đề "+(idx+1))});}
+ if(window.HubV2&&typeof HubV2.showScoreReaction==="function")HubV2.showScoreReaction(score,{subj:"tin",examKey:"tin:"+(idx+1),examLabel:"Tin học "+(extra()?extra().title:"Đề "+(idx+1))});
  tinJustSubmitted=true;draw();result.scrollIntoView({block:"center"});
 }
 function updateTimer(){

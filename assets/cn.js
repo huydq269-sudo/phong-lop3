@@ -376,7 +376,15 @@
     e.recorded = true; save();
     const sc = total(i, e);
     window.Mastery?.recordSession({ subject: 'cn', title: 'Công nghệ HK1 · ' + CN[i].title, score10: sc, total: 10, correct: sc, pct: sc * 10 });
-    if (window.HubV2 && typeof window.HubV2.showScoreReaction === 'function') window.HubV2.showScoreReaction(sc);
+    const st = window.Leaderboard?.getWeeklyStats?.();
+    if (st) {
+      st.bestScore = Math.max(Number(st.bestScore) || 0, sc);
+      window.HubV2?.saveState?.();
+      window.Leaderboard?.scheduleSync?.();
+    }
+    if (window.HubV2 && typeof window.HubV2.showScoreReaction === 'function') {
+      window.HubV2.showScoreReaction(sc, { subj: 'cn', examKey: 'cn:' + (i + 1), examLabel: 'Công nghệ ' + CN[i].title });
+    }
   }
   function mark(i, k, ok) {
     const e = entry(i);
@@ -396,6 +404,22 @@
       if (e.answers[k] === q.answer) window.Mastery.recordReviewResult(id, true);
       else window.Mastery.recordWrong({ id, subject: 'cn', sourceLabel: 'Công nghệ · ' + CN[i].title, skillTag: 'Công nghệ HK1', prompt: q.prompt, userAnswer: typeof e.answers[k] === 'number' ? q.opts[e.answers[k]] : '', correctAnswer: q.opts[q.answer], explanation: q.why, options: q.order.map(o => q.opts[o]) });
     });
+    const m = mcqScore(i, e);
+    const sc10 = Number(((m / 7) * 10).toFixed(1));
+    window.Leaderboard?.recordExamActivity?.({
+      examId: 'cn:' + (i + 1),
+      baseCoins: 10 + (m >= 6 ? 20 : 0),
+      score10: sc10
+    });
+    if (activeDuel && Number(activeDuel.examId) === i + 1 && window.DuelCard && typeof window.DuelCard.notifyDuelSubmitted === 'function') {
+      const tuple = getCnScoreTuple(i, e);
+      window.DuelCard.notifyDuelSubmitted(activeDuel, {
+        score: tuple.score,
+        maxScore: tuple.maxScore,
+        sec: tuple.sec,
+        examLabel: 'Công nghệ ' + CN[i].title
+      });
+    }
     justHit = true;
     render();
     $('grade-summary')?.scrollIntoView({ block: 'center' });

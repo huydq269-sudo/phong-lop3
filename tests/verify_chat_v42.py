@@ -292,13 +292,13 @@ def verify_offline_sw_chat(browser, base_url):
 
     p.goto(base_url + "index.html", wait_until="load")
     p.wait_for_function("navigator.serviceWorker.controller")
-    p.wait_for_function("caches.has('phong-lop3-v4.2.0')")
+    p.wait_for_function("caches.has('phong-lop3-v4.3.0')")
     p.wait_for_function("""async () => {
-        const c = await caches.open('phong-lop3-v4.2.0');
+        const c = await caches.open('phong-lop3-v4.3.0');
         return Boolean(
             await c.match('./chat.html') &&
-            await c.match('./assets/chat.js?v=4.2.0') &&
-            await c.match('./assets/vendor/supabase.min.js?v=4.2.0')
+            await c.match('./assets/chat.js?v=4.3.0') &&
+            await c.match('./assets/vendor/supabase.min.js?v=4.3.0')
         );
     }""")
     p.goto(base_url + "chat.html", wait_until="load")
