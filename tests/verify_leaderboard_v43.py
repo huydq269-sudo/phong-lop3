@@ -354,13 +354,13 @@ def verify_offline_sw_v43(browser, base_url):
 
     p.goto(base_url + "index.html", wait_until="load")
     p.wait_for_function("navigator.serviceWorker.controller")
-    p.wait_for_function("caches.has('phong-lop3-v4.3.0')")
+    p.wait_for_function("caches.has('phong-lop3-v4.4.0')")
     p.wait_for_function("""async () => {
-        const c = await caches.open('phong-lop3-v4.3.0');
+        const c = await caches.open('phong-lop3-v4.4.0');
         return Boolean(
-            await c.match('./assets/race-rules.js?v=4.3.0') &&
-            await c.match('./assets/leaderboard.js?v=4.3.0') &&
-            await c.match('./assets/leaderboard.css?v=4.3.0') &&
+            await c.match('./assets/race-rules.js?v=4.4.0') &&
+            await c.match('./assets/leaderboard.js?v=4.4.0') &&
+            await c.match('./assets/leaderboard.css?v=4.4.0') &&
             await c.match('./chat.html')
         );
     }""")

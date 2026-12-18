@@ -1491,6 +1491,9 @@
       return;
     }
     const wasSame = activeAudioBtn && activeAudioBtn === btnEl;
+    if (window.PhongAudio && typeof window.PhongAudio.stopAll === 'function') {
+      window.PhongAudio.stopAll();
+    }
     stopSpeakVi();
     if (wasSame) return;
 

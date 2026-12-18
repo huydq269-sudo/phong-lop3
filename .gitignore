@@ -9,6 +9,7 @@ Desktop.ini
 .DS_Store
 *.tmp
 __pycache__/
+node_modules/
 
 # Standalone single-file Zalo bundles (built from index.html)
 *-Gui-Zalo.html

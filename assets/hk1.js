@@ -708,6 +708,9 @@
 
     function stopSpeech() {
       stopOralTimer();
+      if (window.PhongAudio && typeof window.PhongAudio.stopAll === 'function') {
+        window.PhongAudio.stopAll();
+      }
       if (activeAudio) {
         try {
           activeAudio.pause();
@@ -799,48 +802,51 @@
           className: 'btn oral-speak-btn',
           text: '🔊 Nghe đọc mẫu'
         });
+        if (window.PhongAudio && typeof window.PhongAudio.loadManifest === 'function') {
+          window.PhongAudio.loadManifest(false);
+        }
         speakBtn.addEventListener('click', () => {
-          if (!('speechSynthesis' in window)) {
+          const wasSelf = activeOralSpeakBtn === speakBtn;
+          stopSpeech();
+          if (wasSelf) return;
+
+          const mp3Url = (window.PhongAudio && typeof window.PhongAudio.getCachedReadAloudUrl === 'function')
+            ? window.PhongAudio.getCachedReadAloudUrl(card.id)
+            : null;
+          const text = `${card.title}. ${card.passage}`;
+
+          if (!mp3Url && !('speechSynthesis' in window)) {
             showToast('Trình duyệt không hỗ trợ đọc giọng nói.');
             return;
           }
-          const wasSelf = activeOralSpeakBtn === speakBtn;
-          if (activeOralSpeakBtn) {
-            activeOralSpeakBtn.classList.remove('speaking');
-            activeOralSpeakBtn.textContent = '🔊 Nghe đọc mẫu';
-            activeOralSpeakBtn = null;
-          }
-          if (activeAudio) {
-            try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (e) {}
-            activeAudio = null;
-          }
-          if (window.HubV2 && typeof window.HubV2.stopSpeakVi === 'function') {
-            window.HubV2.stopSpeakVi();
-          } else {
-            try { window.speechSynthesis.cancel(); } catch (e) {}
-          }
-          if (wasSelf) return;
 
-          const utter = new SpeechSynthesisUtterance(`${card.title}. ${card.passage}`);
-          utter.lang = 'vi-VN';
-          utter.rate = 0.85;
           activeOralSpeakBtn = speakBtn;
           speakBtn.classList.add('speaking');
           speakBtn.textContent = '⏸ Dừng đọc mẫu';
-          utter.onend = () => {
+          const resetOralBtn = () => {
             if (activeOralSpeakBtn === speakBtn) {
               speakBtn.classList.remove('speaking');
               speakBtn.textContent = '🔊 Nghe đọc mẫu';
               activeOralSpeakBtn = null;
             }
           };
-          utter.onerror = () => {
-            if (activeOralSpeakBtn === speakBtn) {
-              speakBtn.classList.remove('speaking');
-              speakBtn.textContent = '🔊 Nghe đọc mẫu';
-              activeOralSpeakBtn = null;
-            }
-          };
+
+          if (window.PhongAudio && typeof window.PhongAudio.play === 'function') {
+            window.PhongAudio.play({
+              url: mp3Url || '',
+              text,
+              lang: 'vi-VN',
+              rate: 0.85,
+              onEnd: resetOralBtn
+            });
+            return;
+          }
+
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'vi-VN';
+          utter.rate = 0.85;
+          utter.onend = resetOralBtn;
+          utter.onerror = resetOralBtn;
           window.speechSynthesis.speak(utter);
         });
 
@@ -1308,6 +1314,15 @@
           const speakCurrent = () => {
             stopSpeech();
             const mp3Url = `assets/audio/tv/tv${num}-s${curSentIdx}.mp3`;
+            if (window.PhongAudio && typeof window.PhongAudio.play === 'function') {
+              window.PhongAudio.play({
+                url: mp3Url,
+                text: sentences[curSentIdx],
+                lang: 'vi-VN',
+                rate: ttsRate
+              });
+              return;
+            }
             const audio = new Audio(mp3Url);
             audio.playbackRate = ttsRate;
             activeAudio = audio;

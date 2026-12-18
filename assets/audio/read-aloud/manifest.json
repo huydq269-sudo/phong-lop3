@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-18T08:32:16.498Z",
+  "model": "gemini-3.8-flash-tts",
+  "defaultVoice": "Sulafat",
+  "entries": {
+    "ra-01": {
+      "file": "ra-01-cbf173cf.mp3",
+      "hash": "cbf173cf",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 219117
+    },
+    "ra-02": {
+      "file": "ra-02-d161d168.mp3",
+      "hash": "d161d168",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 192765
+    },
+    "ra-03": {
+      "file": "ra-03-a0832cef.mp3",
+      "hash": "a0832cef",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 209037
+    },
+    "ra-04": {
+      "file": "ra-04-3517368f.mp3",
+      "hash": "3517368f",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 291837
+    },
+    "ra-05": {
+      "file": "ra-05-a2585b0e.mp3",
+      "hash": "a2585b0e",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 200253
+    },
+    "ra-06": {
+      "file": "ra-06-ad430447.mp3",
+      "hash": "ad430447",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 209901
+    },
+    "ra-07": {
+      "file": "ra-07-4c0f4f04.mp3",
+      "hash": "4c0f4f04",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 201261
+    },
+    "ra-08": {
+      "file": "ra-08-38c0e7ab.mp3",
+      "hash": "38c0e7ab",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 245037
+    },
+    "ra-09": {
+      "file": "ra-09-606b8ada.mp3",
+      "hash": "606b8ada",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 196365
+    },
+    "ra-10": {
+      "file": "ra-10-1b2a308f.mp3",
+      "hash": "1b2a308f",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 202125
+    },
+    "ra-11": {
+      "file": "ra-11-bb4009ec.mp3",
+      "hash": "bb4009ec",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 214797
+    },
+    "ra-12": {
+      "file": "ra-12-e0ae35b8.mp3",
+      "hash": "e0ae35b8",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 281901
+    },
+    "ra-13": {
+      "file": "ra-13-d8c3bc21.mp3",
+      "hash": "d8c3bc21",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 198957
+    },
+    "ra-14": {
+      "file": "ra-14-2873af80.mp3",
+      "hash": "2873af80",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 224157
+    },
+    "ra-15": {
+      "file": "ra-15-72bb4501.mp3",
+      "hash": "72bb4501",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 200109
+    },
+    "ra-16": {
+      "file": "ra-16-e73f328c.mp3",
+      "hash": "e73f328c",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 256845
+    },
+    "ra-17": {
+      "file": "ra-17-cc92b5a5.mp3",
+      "hash": "cc92b5a5",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 202989
+    },
+    "ra-18": {
+      "file": "ra-18-8981079f.mp3",
+      "hash": "8981079f",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 226893
+    },
+    "ra-19": {
+      "file": "ra-19-42bc7980.mp3",
+      "hash": "42bc7980",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 212205
+    },
+    "ra-20": {
+      "file": "ra-20-b30ee12d.mp3",
+      "hash": "b30ee12d",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 258141
+    },
+    "ra-21": {
+      "file": "ra-21-46c59341.mp3",
+      "hash": "46c59341",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 209613
+    },
+    "ra-22": {
+      "file": "ra-22-65a728b1.mp3",
+      "hash": "65a728b1",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 262029
+    },
+    "ra-23": {
+      "file": "ra-23-3ea629a3.mp3",
+      "hash": "3ea629a3",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 238701
+    },
+    "ra-24": {
+      "file": "ra-24-11cd87b2.mp3",
+      "hash": "11cd87b2",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 286509
+    },
+    "ra-25": {
+      "file": "ra-25-96c5a365.mp3",
+      "hash": "96c5a365",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-tts",
+      "bytes": 208029
+    },
+    "ra-26": {
+      "file": "ra-26-eaf94a4b.mp3",
+      "hash": "eaf94a4b",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-lite-tts",
+      "bytes": 208893
+    },
+    "ra-27": {
+      "file": "ra-27-7c9ab41c.mp3",
+      "hash": "7c9ab41c",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-lite-tts",
+      "bytes": 226173
+    },
+    "ra-28": {
+      "file": "ra-28-2f1d7d23.mp3",
+      "hash": "2f1d7d23",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-lite-tts",
+      "bytes": 251229
+    },
+    "ra-29": {
+      "file": "ra-29-d3f6f3c0.mp3",
+      "hash": "d3f6f3c0",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-lite-tts",
+      "bytes": 208461
+    },
+    "ra-30": {
+      "file": "ra-30-d169b44a.mp3",
+      "hash": "d169b44a",
+      "voice": "Sulafat",
+      "model": "gemini-3.8-flash-lite-tts",
+      "bytes": 231933
+    }
+  }
+}

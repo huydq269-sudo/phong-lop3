@@ -184,6 +184,9 @@ function stopIoeAudio() {
     } catch (e) {}
     activeIoeAudio = null;
   }
+  if (window.PhongAudio && typeof window.PhongAudio.stopAll === "function") {
+    window.PhongAudio.stopAll();
+  }
   if ("speechSynthesis" in window) {
     try { window.speechSynthesis.cancel(); } catch (e) {}
   }
@@ -733,6 +736,17 @@ function speakViaSpeechSynthesis(text, times = 2, rate = 0.92) {
 
 function speakText(text, times = 2, rate = 0.92, audioSrc = "") {
   stopIoeAudio();
+  if (window.PhongAudio && typeof window.PhongAudio.play === "function") {
+    window.PhongAudio.play({
+      url: audioSrc || "",
+      text,
+      lang: "en-GB",
+      rate,
+      times,
+      gapMs: 700
+    });
+    return;
+  }
   if (!audioSrc) {
     speakViaSpeechSynthesis(text, times, rate);
     return;
